@@ -37,25 +37,39 @@ dialog{color:var(--fg);background:#132326;border:1px solid #546b67;border-radius
 .route-fields .extra{grid-row:4}#pairZone{width:100%;margin-top:7px;font-size:12px;padding:6px;background:#12282a;color:#f1e4c5}#campaign button{padding:6px 1px}#routeList .iscap{border-color:#947941}#planner .route-fields{gap:5px}
 .rose{color:#ffb7d9}.branchAction{width:100%;margin-top:6px;border-color:#734762;background:#372433;padding:6px;font-size:13px}.branchAction:hover{background:#54364d}#forkZone{width:100%;margin-top:7px;font-size:12px;padding:6px;background:#12282a;color:#f1e4c5}#branches{margin:9px 0;font-size:12px}#branches .chain{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:6px 0;border-left:2px solid #f393c8;padding-left:6px}#branches .chain button{padding:4px 6px;font-size:12px}#branches .chain .cut{color:#ffb7d9;margin-left:auto}#campaign button{font-size:12px}#campaign button[data-plan=capital]{flex:1.3}#quick .branchAction{min-height:33px}
 @media(max-width:720px){.legend span:nth-child(4){display:none}.legend span:nth-child(5),.legend span:nth-child(6){display:inline-flex}.legend{column-gap:7px}.legend i.route{width:11px}}
+#earnBtn{color:#9aebc6;background:#183934;border-color:#477969}#quickGain{font-size:12px;line-height:1.5;margin-top:4px}
+#cityGain{margin:7px 0 5px;padding:7px 10px;background:#102123;border:1px solid #2e4e4a;border-radius:8px;font-size:13px;line-height:1.6}
+#cityGain small{display:block;margin-top:2px;color:#b0c6bf}.explain{font-size:13px;line-height:1.65;color:#c4d6cf}.explain>summary{color:var(--gold);cursor:pointer;padding:4px 0}.explain>p,.explain>div{margin:6px 0}#cityGain .explain{font-size:12px}#cityGain .explain>summary{padding:3px 0 0}.rankRow,.tierRow{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:5px 0;border-bottom:1px solid var(--line)}
+#preview{display:flex;width:100%;text-align:left;align-items:center;justify-content:space-between;margin:10px 0 2px;padding:9px 11px;background:#102826;border-color:#355b51;white-space:normal;font-size:13px}#preview small{display:block;margin-top:4px}
+#advisor{width:min(832px,96vw);overflow:hidden;display:none}#advisor[open]{display:flex;flex-direction:column}#advisor .dh{padding:12px 18px;gap:8px}#advisor .dh button{font-size:13px;padding:6px 11px}#advisor .dh .icon{font-size:20px}#advisor .dh h2{margin-right:12px}
+.advbody{padding:15px 20px 20px;overflow:auto;overscroll-behavior:contain;font-size:14px;line-height:1.55;min-height:0}.advbody select{font-size:13px;padding:6px 8px;max-width:100%}.advbody .between{gap:5px;flex-wrap:wrap}.advbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;position:sticky;top:-15px;background:#132326;z-index:1;padding:11px 0 9px;border-bottom:1px solid #405553}.advnote{color:#b1c7c2;font-size:12px;margin:7px 0 9px}
+.scoring{display:grid;grid-template-columns:1fr 1fr 1fr;margin:11px 0 9px;border-radius:10px;overflow:hidden;background:#1b3333;border:1px solid #395754}.scoring>div{padding:10px 14px}.scoring>div+div{border-left:1px solid #395754}.scoring b{display:block;font-size:19px;color:#ffe0a1;font-weight:600}.scoring small{display:block;color:#bdd0c7}.scoreline{color:#dce9db;margin:4px 0;font-size:13px}.scoreline b{color:var(--mint)}.tierRow b{min-width:54px}.tierRow span:first-of-type{flex:1}.tierRow span:last-child{text-align:right}
+.earning{display:grid;grid-template-columns:minmax(119px,.85fr) minmax(180px,3fr) auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:11px 1px;font-size:13px}.earning>div>small{display:block;margin-top:3px;line-height:1.5}.earning button{font-size:13px;padding:6px 9px}.earning>div:first-child>button{padding:4px 7px}.earning b{font-weight:600}.earning .num{font-size:12px;color:#d9bd86}.earning .rose{border-color:#70495c}.earning small strong{color:#d4e4dc}.earning .choice{display:flex;flex-direction:column;gap:4px;text-align:center;align-items:center}.earning .choice small{margin:0}
+#campDetail{width:min(490px,94vw)}#campInfo p{margin:6px 0}#campInfo .rankRow{font-size:13px}#campInfo .flex{margin-top:12px}#campInfo .flex button{flex:1}
+#mapBenefit{width:100%;font-size:13px;padding:7px}#layers .advnote{margin:0 0 3px}.tableGain{white-space:normal;font-size:12px;color:#99dcbf;display:block;margin:2px 0}.repLine{font-size:12px;display:block;color:#cfb88b}#index{width:min(980px,95vw)}
+@media(max-width:1040px){header{gap:7px}.counts{display:none}#earnBtn{padding-inline:8px}.mapctrl>button{padding-inline:7px}}
+@media(max-width:850px){#earnBtn span{display:none}.mapctrl{gap:3px}.mapctrl select{width:87px}.mapctrl>button{padding:6px 5px}.mini{top:59px}}
+@media(max-width:720px){header{gap:4px}#advisor .dh{gap:5px;padding:9px 12px}#advisor .dh h2{font-size:17px;margin-right:2px}#advisor .dh button{padding:5px 7px}.advbody{padding:11px 12px 14px}.scoring>div{padding:6px 7px}.scoring b{font-size:16px}.scoring small{font-size:11px}.advbar{top:-11px;gap:4px}.advbody select{font-size:12px;padding:6px 4px}.earning{grid-template-columns:1fr auto;gap:5px 7px;padding:10px 0}.earning>div:first-child{display:flex;align-items:center;gap:7px}.earning>div:nth-child(2){grid-row:2;grid-column:1/3}.earning .choice{flex-direction:row;grid-row:1;grid-column:2}.earning .choice small{display:none}.earning>div>small{margin-top:1px}.tierRow{font-size:12px;gap:4px}.tierRow b{min-width:44px}#index td:first-child{max-width:120px}#index td button{padding-inline:4px;font-size:12px}#index .filters{gap:4px}#index .filters input{min-width:80px;padding-inline:6px}.tableGain{font-size:11px}.mapctrl{max-width:calc(100% - 14px)}.mapctrl select{flex:1 1 87px}}
+@media(max-width:390px){header>button,#earnBtn{font-size:12px;padding:6px 5px}.brand h1{font-size:16px}.mapctrl{padding:4px}.mapctrl>button{padding-inline:4px}.advbar #campCount{display:none}.earning>div:first-child{gap:4px}.earning button{padding-inline:6px}.earning .num{font-size:11px}}
 </style></head><body>
 <header><div class="brand"><div class="seal">令</div><div><h1>九州行軍圖</h1><small>S2　／　凌空對決</small></div></div><div class="counts"><b>142</b> 城 <b>33</b> 關 <b>216</b> 連線</div><div class="spacer"></div>
-<div class="search"><svg width="17" height="17" fill="none" stroke="#99b7af" stroke-width="1.7"><circle cx="7" cy="7" r="5.5"/><path d="M11 11l5 5"/></svg><input id="search" autocomplete="off" aria-label="搜尋城關、州或座標" placeholder="搜城關、州名或座標　/"><div id="results" class="results" hidden></div></div>
-<button id="dual" class="gold">雙盟推演</button><button id="indexBtn">城關總表</button><button id="helpBtn">說明</button></header>
+<div class="search"><svg width="17" height="17" fill="none" stroke="#99b7af" stroke-width="1.7"><circle cx="7" cy="7" r="5.5"/><path d="M11 11l5 5"/></svg><input id="search" autocomplete="off" aria-label="搜尋城關、州或座標" placeholder="搜城關、收益或座標　/"><div id="results" class="results" hidden></div></div>
+<button class="mint" data-advice="" id="earnBtn"><span>城池</span>收益</button><button id="dual" class="gold">雙盟推演</button><button id="indexBtn">城關總表</button><button id="helpBtn">說明</button></header>
 <main><div class="maparea" id="area"><canvas id="map" tabindex="0" aria-label="凌空對決沙盤。可拖曳、用滾輪或雙指縮放。所有城關也可以在城關總表查詢。"></canvas>
-<div class="mapctrl floating"><select id="province" aria-label="切換州別"></select><button id="lev1" aria-pressed="false" title="醒目標出所有 1 級城">1 級城</button><button id="layerBtn" aria-expanded="false">圖層 ▾</button><button id="home">全圖</button></div>
+<div class="mapctrl floating"><select id="province" aria-label="切換州別"></select><button id="lev1" aria-pressed="false" title="醒目標出所有 1 級城">1 級城</button><button data-camps id="toggleCamps" aria-pressed="false" aria-label="顯示或隱藏黑山營寨">黑山</button><button id="layerBtn" aria-expanded="false">圖層 ▾</button><button id="home">全圖</button></div>
 <div id="layers" class="floating" hidden></div><div class="hint floating" id="hint">點城設起終點　·　滾輪縮放　·　拖曳移動</div>
 <div class="mini floating" id="miniBox" hidden><canvas id="mini" width="310" height="250" aria-label="點擊小地圖移動"></canvas><small id="coords">全域位置</small></div>
 <div class="legend floating"><span><i></i>城池</span><span><i class="cap"></i>首府</span><span><i class="gate"></i>關口</span><span><i class="road"></i>直連</span><span><i class="route"></i>主線</span><span class="rose"><i class="route" style="background:#ff91ca"></i>支線</span><span id="pinleg" class="duoLegend" hidden><i class="route" style="background:#65f6ee"></i>友盟</span><span><i class="ridge"></i>山障</span><span><i class="water"></i>水域</span></div>
 <div class="zoom floating"><button id="plus" aria-label="放大">+</button><small id="percent"></small><button id="minus" aria-label="縮小">−</button><button id="center" title="聚焦所選地點" aria-label="聚焦所選地點">◎</button></div>
 <div id="quick" role="dialog" aria-labelledby="quickName" hidden>
 <div class="between"><div class="flex"><h3 id="quickName"></h3><span class="chip" id="quickLevel"></span></div><button id="closeQuick" class="icon bare" aria-label="關閉選單">×</button></div>
-<small id="quickPlace"></small>
+<small id="quickPlace"></small><div id="quickGain" class="mint"></div>
 <div class="actions"><button data-set="start" class="primary">設為起點</button><button data-set="via">途經</button><button data-set="end" class="gold">設為終點</button></div><button class="branchAction rose" data-fork>加入支線</button></div>
 <div id="tip" class="floating" hidden></div><div class="status" role="status" id="toast" hidden></div></div>
 <aside id="side"><section id="info"></section><div id="duoBox" hidden></div><section id="planner">
 <div class="between"><h3>進軍規劃</h3><button id="clear" class="bare compact muted">清空路線</button></div>
 <div class="march"><div class="between"><b>1 級城 → 許都</b><button class="bare compact mint" id="why">怎麼選的？</button></div>
-<div id="campaign"><button data-plan="fork">分兵</button><button data-plan="pair">單線</button><button data-plan="rise">逐級</button><button data-plan="rush">直攻</button><button data-plan="capital">取晉陽</button></div><select id="forkZone" aria-label="分兵攻取州府的六州方案"></select><select id="pairZone" aria-label="先拿 4、9 級州府的六州方案"><option value="">選州比較 · 先拿 4 級及 9 級州府</option><option value="pair5011">幽州 · 令支 → 廣陽 → 晉陽  18段</option><option value="pair1011">揚州 · 句章 → 豫章 → 汝南  18段</option><option value="pair3008">巴蜀 · 嚴道 → 廣漢 → 南陽  18段</option><option value="pair6012">青徐 · 海西 → 琅琊 → 晉陽  19段</option><option value="pair2010">交州 · 居風 → 蒼梧郡 → 汝南  19段</option><option value="pair4012">涼州 · 上祿 → 安定 → 晉陽  19段</option></select><p class="notice" id="rationale"></p></div><div id="branches"></div>
+<div id="campaign"><button data-plan="fork">分兵</button><button data-plan="pair">單線</button><button data-plan="rise">逐級</button><button data-plan="rush">直攻</button><button data-plan="capital">取晉陽</button></div><select id="forkZone" aria-label="分兵攻取州府的六州方案"></select><select id="pairZone" aria-label="先拿 4、9 級州府的六州方案"><option value="">選州比較 · 先拿 4 級及 9 級州府</option><option value="pair5011">幽州 · 令支 → 廣陽 → 晉陽  18段</option><option value="pair1011">揚州 · 句章 → 豫章 → 汝南  18段</option><option value="pair3008">巴蜀 · 嚴道 → 廣漢 → 南陽  18段</option><option value="pair6012">青徐 · 海西 → 琅琊 → 晉陽  19段</option><option value="pair2010">交州 · 居風 → 蒼梧郡 → 汝南  19段</option><option value="pair4012">涼州 · 上祿 → 安定 → 晉陽  19段</option></select><p class="notice" id="rationale"></p></div><button id="preview" data-advice=""></button><div id="branches"></div>
 <div class="route-fields"><label>起點<select id="start"></select></label><button class="swap icon" id="swap" title="交換起終點" aria-label="交換起終點">⇅</button><label>終點<select id="end"></select></label><label class="via">途經 1<select id="via"></select></label><label class="via extra">途經 2<select id="via2"></select></label></div>
 <div class="between"><div class="flex"><button data-cost="steps" class="compact">最少連線</button><button data-cost="gates" class="compact">最少過關</button></div><button class="compact bare mint" id="alternative">看備線</button></div>
 <label class="capline">關口等級上限<select id="ceiling"><option value="99">不限</option><option value="4">4 級 · 出生州出關</option><option value="8">8 級 · 鄰州增援</option><option value="9">9 級 · 進司隸</option><option value="11">11 級 · 司隸內轉進</option><option value="12">12 級 · 許都</option></select></label><div id="routeSummary"></div><div id="routeList"></div><div id="blocked" class="flex"></div>
@@ -65,7 +79,30 @@ dialog{color:var(--fg);background:#132326;border:1px solid #546b67;border-radius
 <section><div class="between"><h3>六州出關</h3><button class="compact mint" data-guide>選州與分工</button></div><p class="notice" style="margin-top:4px">點出生州，試排州府到二級州首府的路線。</p><div id="preset"></div><div id="outlets"></div></section>
 <section id="team"></section>
 </aside></main>
-<dialog id="index"><div class="dh"><h2>城關總表</h2><span id="rowCount" class="muted"></span><div class="spacer"></div><button class="icon bare" data-close aria-label="關閉">×</button></div><div class="filters"><input placeholder="搜尋名稱或相鄰地點" id="filter" aria-label="篩選城關"><select id="stateFilter" aria-label="篩選州別"></select><select id="kindFilter" aria-label="篩選種類"><option value="">全部類型</option><option value="city">城池</option><option value="lev1">1 級城</option><option value="gate">關口</option><option value="cap">首府</option><option value="boss">神獸城</option><option value="tag">已標記</option></select></div><div class="tablebox"><table><thead><tr><th>等級 · 地點</th><th>州別</th><th>座標</th><th>直接相連的城關</th></tr></thead><tbody id="rows"></tbody></table></div></dialog>
+<dialog id="advisor" aria-labelledby="advTitle">
+<div class="dh"><h2 id="advTitle">收益規劃</h2><button data-pane="city">城池</button><button data-pane="camp">黑山營寨</button><div class="spacer"></div><button class="icon bare" data-close aria-label="關閉">×</button></div>
+<div class="advbody">
+<div id="cityPane">
+<div class="between"><b class="gold">聯盟結算試算</b><select id="basis" aria-label="試算依據"><option value="plan">規劃路線＋我盟標記</option><option value="own">僅我盟標記</option></select></div>
+<div id="outlook"></div>
+<details class="explain" id="levels"><summary>五檔獎勵與酒肆尋訪規則</summary><div id="rewardChart"></div>
+<p>結算時依本盟持有的城池，取符合條件的最高一檔。兩檔問鼎另列「群英薈萃」稱謂與問鼎勳章。9 級城指晉陽、南陽、汝南。12 級城共 9 座，河內郡、弘農郡、潁川郡是關口，均不計入。個人結算另計。</p>
+<p>酒肆（酒館）提供全盟免費尋訪。同級只生效一座，不同級可各自尋訪。失去同級最後一座就無法再用該級。Ⅰ、Ⅱ、Ⅲ 的基礎時間按表換算約 20、10、6 小時。</p>
+<p>三檔尋訪顯示機率相同。傳說共 36%（武將或兵書 5.6%、將符或殘卷 30.4%），稀有共 64%（武將或兵書 21.3%、將符或殘卷 42.7%）。已擁有的武將、已解鎖的兵書會轉成相應將符、殘卷。</p>
+<p>聯盟聲望依各城配置值加總，可供攻城排行與寶箱規劃參考。與賽季問鼎分開計算。未含活動、討伐等其他來源，也不代表伺服器的實際餘額。</p></details>
+<div class="advbar"><select id="goal" aria-label="比較目標">
+<option value="extra">建議加打</option><option value="on">已排城關</option><option value="gate">關口</option><option value="rep">聲望效率</option><option value="settle">問鼎／霸業</option><option value="pub">酒肆／酒館</option><option value="fight">對玩家攻防</option><option value="drill">預備兵徵募</option><option value="res">資源產出</option><option value="wood">木材</option><option value="food">糧草</option><option value="metal">石料</option><option value="coin">銅幣</option><option value="boss">神獸城</option><option value="all">全部城關</option></select>
+<select id="revenueZone" aria-label="城池所在州"></select><span class="spacer"></span><span id="cityCount" class="muted"></span></div>
+<p class="advnote" id="costnote"></p><div id="candidates"></div>
+</div>
+<div id="campPane" hidden><div class="between"><b class="gold">黑山軍營寨 · 78 處</b><button class="compact" data-camps>顯示黑山</button></div>
+<p class="advnote">先掃蕩營地再討伐首領。依同州規劃城關的直線座標距離排序，僅供選點，山脈、河道與通行條件請看地圖。營寨沒有城關連線，可另排討伐。</p>
+<div id="campPlan"></div><div class="advbar"><select id="campZone" aria-label="營寨所在州"></select><select id="campLv" aria-label="營寨等級"><option value="">全部等級</option></select><select id="campSort" aria-label="篩選營寨"><option value="">全部營寨</option><option value="picked">已排討伐</option><option value="near">路線所在州</option></select><span class="spacer"></span><span id="campCount" class="muted"></span></div>
+<div id="campRows"></div></div>
+<p class="advnote">依台版 S2「凌空對決」客戶端配置試算。實際領取資格、次數與結算以遊戲公告及「天下大勢」為準。</p>
+</div></dialog>
+<dialog id="campDetail" aria-labelledby="campTitle"><div class="dh"><h2 id="campTitle">黑山軍營寨</h2><div class="spacer"></div><button class="icon bare" data-close aria-label="關閉">×</button></div><div class="advbody" id="campInfo"></div></dialog>
+<dialog id="index"><div class="dh"><h2>城關總表</h2><span id="rowCount" class="muted"></span><div class="spacer"></div><button class="icon bare" data-close aria-label="關閉">×</button></div><div class="filters"><input placeholder="搜尋名稱或相鄰地點" id="filter" aria-label="篩選城關"><select id="stateFilter" aria-label="篩選州別"></select><select id="kindFilter" aria-label="篩選種類"><option value="">全部類型</option><option value="city">城池</option><option value="lev1">1 級城</option><option value="gate">關口</option><option value="cap">首府</option><option value="pub">酒肆／酒館</option><option value="settle">問鼎／霸業</option><option value="fight">對玩家攻防</option><option value="drill">預備兵徵募</option><option value="res">資源產出</option><option value="rep">城池聲望</option><option value="boss">神獸城</option><option value="tag">已標記</option></select></div><div class="tablebox"><table><thead><tr><th>城關 · 收益</th><th>州別</th><th>座標</th><th>直接相連的城關</th></tr></thead><tbody id="rows"></tbody></table></div></dialog>
 <dialog id="logic" style="max-width:590px"><div class="dh"><h2>主線和支線怎麼分？</h2><div class="spacer"></div><button class="icon bare" data-close aria-label="關閉說明">×</button></div><div class="article">
 <h3>分兵 · 幽州令支，主線 14 段、支線各 1 段</h3>
 <p>金線直攻許都。到漁陽分一隊攻廣陽，主力直接走涿郡。到太原郡再分一隊拿晉陽，主力繼續往中山。兩座州府都與主線直接相連，不需先接回主線。若關中擁擠，揚州句章、巴蜀永昌也能各分一段攻兩座州府。</p>
@@ -82,7 +119,7 @@ dialog{color:var(--fg);background:#132326;border:1px solid #546b67;border-radius
 <dialog id="guide" style="max-width:730px"><div class="dh"><h2>S2 選州與分工</h2><div class="spacer"></div><button class="icon bare" data-close aria-label="關閉">×</button></div>
 <div class="article">
 <h3>兼取 4、9 級首府，優先幽州</h3><p>主力沿令支、涿郡一路往許都，從漁陽分兵打廣陽，再從太原郡分兵打晉陽。主線 14 段，兩條支線各 1 段。若無力分兵，切到「單線」可用 18 段依序攻取。</p><h3>逐級推進到許都，優先青徐</h3><p>若首要目標是逐級推進到許都，選青徐下密，走平原郡、廣成關、河內郡。若要爭二級州首府，可從中山轉太原郡、晉陽，或依各盟落州重新選線。</p>
-<h3>選出生州，先看能去哪個二級州</h3>
+<h3>六州分兵的收益比較</h3><p>以六套預設分兵方案、無封鎖、全線守住計算，每套都是 14 城、3 關，城池聲望合計 4,150，其中許都占 1,500。都能拿三種酒肆、兩座徵募城，以及三個等級的攻防增益。</p><p>幽州、揚州、巴蜀直接在主線取得二級酒肆。青徐、交州、涼州則靠支線取得。每人每小時的資源差別來自起點，幽州、揚州多 4,000 銅幣，青徐、交州多 4,000 石料，巴蜀、涼州多 4,000 木材。</p><h3>保住收益的順序</h3><p>幽州主線經漁陽、太原郡，已涵蓋一、二級酒肆。若主盟拿許都，先談妥本盟持有晉陽和河東郡，結算時兩城都在可爭霸業Ⅰ。廣陽適合搶首占防守幽州。出生州各有 4 座一級、2 座二級黑山，開關前可順路討伐取得摧城霹靂，進二級州後再挑三級營寨補募兵與攻城計策。</p><h3>選出生州，先看能去哪個二級州</h3>
 <p>若還沒決定要打江漢或中州，可以選交州。可往西打江漢，也可往東打中州。若已談妥由你們拿江漢南陽，改選巴蜀，兩個 4 級關都通江漢，州府到南陽各 6 段，任一路受阻仍有另一條。幽州打晉陽、揚州打汝南也有同樣優勢。</p>
 <h3>六州的 12 個出關選擇</h3>
 <p class="muted">點下表試排指定關口。段數按無封鎖時，從出生州府到二級州首府的最少連線計算。實際耗時還要看守軍、鋪路與到場率。</p>
@@ -98,13 +135,13 @@ dialog{color:var(--fg);background:#132326;border:1px solid #546b67;border-radius
 </div></dialog>
 <dialog id="help"><div class="dh"><h2>讀圖與資料說明</h2><div class="spacer"></div><button class="icon bare" data-close aria-label="關閉">×</button></div><div class="article">
 <h3>從 1 級城排路線</h3><p>按「1 級城」標出起手城，再點地圖上的城或地名，從小框選「設為起點」。點目標城選「設為終點」，也能用「途經」指定要走的關口。按空白處或 Esc 可關閉小框。若地名重疊，放大或從「城關總表」篩選 1 級城。</p><h3>白線查直連，金線看主力，粉線看分兵</h3><p>點城或關後選「加入支線」，可額外攻城而保留主線。粉紅線指向分兵目標。亮起的白線與右側清單就是全部直接鄰點。金線是你選定的進軍順序，線條相交處不代表能轉向。綠色圓環標起點，橘紅圓環標終點。全圖會避讓文字，放大即可讀取所有地名。按 / 搜尋，雙擊地圖放大，雙指可縮放。</p>
-<h3>州別與地勢</h3><p>六個出生州包圍關中、江漢、中州。司隸細分南、西、東與中央許都。橙色菱形為關口，含名稱沒有「關」的地點。黑綠起伏為山脈、岩壁與阻擋地，藍色為水域。白色州界依地圖格重繪。橋、限時通道、黑山軍、神獸城與地道可在圖層切換。</p>
+<h3>收益與討伐</h3><p>點城名可查聯盟聲望、效果與首占獎勵。上方「收益」可換算守城結果、挑選支線與安排黑山討伐。「圖層」可把地名加上酒肆、聲望、攻防、徵募或結算標籤。黑山可獨立開關，點紅色營寨看獎勵與建議兵力。金圈表示已排討伐，隱藏圖層不會取消計畫。</p><p>收益依 S2 城池、關口、酒肆、神獸、黑山軍、聯盟計策與聯盟結算表及繁中說明。資源為每位成員產出。攻防按配置比例換算，未找到各城對特定兵種的獨立固定加成。有效加成、排名與結算以遊戲當季顯示為準。</p><h3>州別與地勢</h3><p>六個出生州包圍關中、江漢、中州。司隸細分南、西、東與中央許都。橙色菱形為關口，含名稱沒有「關」的地點。黑綠起伏為山脈、岩壁與阻擋地，藍色為水域。白色州界依地圖格重繪。橋、限時通道、黑山軍、神獸城與地道可在圖層切換。</p>
 <h3>如何比較方案</h3><p>依序指定起點、終點，可依順序加兩個必經點。點地圖上的「途經」會先取代推薦方案的預設途經點，再點第二座城的「途經」即可接續。最少連線以段數為先，同段數優先少過關。最少過關則相反。開季可將「關口等級上限」設為 4 級，避開經過 8 級關的備線。此設定只限制關口，城池等級不受影響。備線在主線上逐段排除一段後重算，選成本最低的不同走法，仍可能共用部分路段。封鎖標記才會排除路線，敵盟標記只改顏色。途經支線可能需要原路折返。</p>
 <p>虛線對應遊戲大地圖的城關關係。城池接壤、烽火台範圍、橋梁通行、賽季進度與外交權限請以當下遊戲為準。地道顯示配置內群組與出入口，不納入城關最短路。限時通道另列，未假設已開放。</p>
 <h3>雙盟推演</h3><p>點上方「雙盟推演」可開啟兩盟同攻江漢的試排。你也可以排好友盟路線後按「把這條線設為友盟路線」，再改自己的起終點。青色代表固定的友盟計畫，金色代表目前編輯中的路線。右側列出共同經過的城關，若你標記封鎖，固定的友盟路線只會提示風險，不會自動變更。</p>
 <h3>資料範圍</h3><p>已核對 MuMu APK 及 PC 更新包，兩者的城池與關口資料表逐位元組一致。圖中以繁中 PC 更新版「凌空對決」的城關、州別與連線表，以及官方同劇本 3648 × 3648 地形格重繪。內部地圖編號 3 對應本批 S2。142 城與 33 關共 175 個節點，216 條雙向關係。座標為遊戲 X、Z，北方數值較大。圖示與山脈陰影是示意繪製，未包含伺服器即時佔領情況。</p>
 <p>依<a href="https://str.uj.com.tw/guide.php?class=194&id=992" target="_blank" rel="noopener">官方賽季預告</a>，司隸首府為問鼎目標，未問鼎而持有二級州首府的聯盟可得霸業。</p>
-<p class="muted">地圖資料已內嵌在網頁。規劃和標記只保留在本頁記憶體中，重新載入會重設。關閉前可複製規劃文字。</p></div></dialog>
+<p>另見<a href="https://str.uj.com.tw/guide.php?class=194&id=995" target="_blank" rel="noopener">台版氣象計策說明</a>。營寨與規劃點的遠近以座標比較，實際發動討伐前須確認接壤。</p><p class="muted">地圖資料已內嵌在網頁。規劃和標記只保留在本頁記憶體中，重新載入會重設。關閉前可複製規劃文字。</p></div></dialog>
 <dialog id="compare" style="max-width:560px"><div class="dh"><h2>雙盟推演</h2><div class="spacer"></div><button class="icon bare" data-close aria-label="關閉">×</button></div>
 <div class="article"><div class="between"><b class="gold">兩盟的出生州與目標</b><button class="compact mint" data-guide>選州與分工</button></div><p>依目前關口等級上限與封鎖標記試排。</p>
 <div class="route-fields" style="grid-template-columns:1fr 1fr"><label style="color:#f2d99b">我盟<select id="myFrom"></select></label><label style="color:#7aebeb">友盟<select id="allyFrom"></select></label><label>目標<select id="myTo"></select></label><label>目標<select id="allyTo"></select></label></div>
@@ -200,7 +237,7 @@ function terrainOverlays(){
  if(L.bridge&&K>.28)for(let [x,z,s] of br){let u=worldX(x),v=worldY(z);ctx.save();ctx.translate(u,v);ctx.rotate(Math.atan(-s*R));let l=Math.max(4,K*5.8);
  line(-l,0,l,0,'#442f1d',6);line(-l,0,l,0,'#d3b578',4);line(-l,0,l,0,'#7d5c39',3,[1,3]);ctx.restore()}
  if(L.pass)for(let [x,z] of passes){let u=worldX(x),v=worldY(z);disk(u,v,6,'#142633','#a8deef',2);if(K>.52)nameAt('限時',u,v-14,11,'#a8deef','#142633')}
- if(L.camp)for(let [x,z,l] of camps){let u=worldX(x),v=worldY(z);disk(u,v,K<.32?3.5:8,'#89382e','#f4ad8b',1.1);if(K>=.32)nameAt(l,u,v+.4,11,'#fff3cf');if(K>1.5)nameAt('黑山軍',u,v+18,11,'#ffe1bd','#442622')}
+ if(L.camp)for(let {x,z,lv:l,i} of outposts){let u=worldX(x),v=worldY(z),r=K<.32?4.6:K<.6?7.2:9;disk(u,v,r,'#9f3d31','#ffe0b6',1.3);if(campPicks.has(i))disk(u,v,r+3,null,'#ffe170',2);if(K>=.32)nameAt(l,u,v+.4,11,'#fff3cf');if(K>1.5)nameAt('黑山軍',u,v+18,11,'#ffe1bd','#442622')}
 }
 function glyph(o,x,y,r,active){
  let color=o.gate?'#ffad68':o.cap?'#ffda6c':'#fff7d9',dark=o.gate?'#643920':o.cap?'#4d3921':'#24322b';let mark=tags[o.id];
@@ -241,10 +278,11 @@ function draw(){
   else{line(x,y,u,v,'#13221e88',size+1.8,d);line(x,y,u,v,h===0?'#f98477bb':(K<.32?'#ffffffe0':'#fffdf3ef'),size,d)}
  }
  markers=[];let occupied=[],bump=(x,y,w,h)=>[x-w/2,y-h/2,x+w/2,y+h/2],hits=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
+ if(L.camp)for(let c of outposts)occupied.push(bump(worldX(c.x),worldY(c.z),K<.32?10:19,K<.32?10:19));
  for(let o of A){let x=worldX(o.x),y=worldY(o.z);if(x<-40||x>W+40||y<-30||y>H+30)continue;
-  let active=o.id===selected,hot=forkNodes.has(o.id)||lowCities&&o.lv===1||adj.includes(o.id)||rs.has(o.id)||pin.includes(o.id)||active;
+  let active=o.id===selected,hot=!!overlayText(o)||forkNodes.has(o.id)||lowCities&&o.lv===1||adj.includes(o.id)||rs.has(o.id)||pin.includes(o.id)||active;
   if(!(o.gate?L.gate:L.city)&&!hot)continue;
-  let r=Math.max(2.5,Math.min(15,K*11))+(o.cap?2.3:o.gate?1:0)+(active?1.8:0),p=(lowCities&&o.lv===1?460:0)+(active?900:0)+(forkNodes.has(o.id)?370:rs.has(o.id)?300:pin.includes(o.id)?255:0)+(adj.includes(o.id)?200:0)+(tags[o.id]?125:0)+(o.cap?97:o.gate?49:0)+o.lv;
+  let r=Math.max(2.5,Math.min(15,K*11))+(o.cap?2.3:o.gate?1:0)+(active?1.8:0),p=(overlayText(o)?425:0)+(lowCities&&o.lv===1?460:0)+(active?900:0)+(forkNodes.has(o.id)?370:rs.has(o.id)?300:pin.includes(o.id)?255:0)+(adj.includes(o.id)?200:0)+(tags[o.id]?125:0)+(o.cap?97:o.gate?49:0)+o.lv;
   markers.push({o,x,y,r,p,active,hot});occupied.push(bump(x,y,r*2+1,r*2+1))
  }
  markers.sort((a,b)=>b.p-a.p);
@@ -255,12 +293,12 @@ function draw(){
   if(K<.221&&!hot&&!o.cap&&!o.gate&&o.lv<7&&!tags[o.id])continue;
   if(K<.17&&!hot&&!o.cap&&!tags[o.id])continue;
   let size=K<.29?11:K<.62?12:K<1?13:15;if(active)size+=1;
-  let number=K>.32||hot||o.cap,txt=o.name,chip=number?size+6:0,w=txt.length*size+chip+10,h=size+7,pad=r+4;
+  let number=K>.32||hot||o.cap,txt=o.name+(overlayText(o)?' '+overlayText(o):''),chip=number?size+6:0,w=txt.length*size+chip+10,h=size+7,pad=r+4;
   let opts=[[x,y+pad+h/2],[x,y-pad-h/2],[x+w/2+pad,y],[x-w/2-pad,y],[x+w/2+r,y+pad+h/2],[x-w/2-r,y-pad-h/2],[x-w/2-r,y+pad+h/2],[x+w/2+r,y-pad-h/2]];
   let pos;for(let [tx,ty] of opts){let b=bump(tx,ty,w+2,h+2);if(b[0]<0||b[2]>W||b[1]<0||b[3]>H)continue;if(!occupied.some(a=>hits(a,b))){pos=[tx,ty,b];break}}
   if(!pos)continue;let [tx,ty,b]=pos;occupied.push(b);m.box=b;
   if(Math.abs(tx-x)>w/2)line(x+Math.sign(tx-x)*r,y,tx-Math.sign(tx-x)*w/2,ty,'#ffedc6a8',.9);
-  box(tx-w/2,ty-h/2,w,h,4,active?'#ffe096':forkNodes.has(o.id)?'#632948':lowCities&&o.lv===1?'#004e39':rs.has(o.id)?'#433112f5':pin.includes(o.id)?'#073939fc':hot?'#163b35f5':'#08191cdb');
+  box(tx-w/2,ty-h/2,w,h,4,active?'#ffe096':overlayText(o)?'#114851':forkNodes.has(o.id)?'#632948':lowCities&&o.lv===1?'#004e39':rs.has(o.id)?'#433112f5':pin.includes(o.id)?'#073939fc':hot?'#163b35f5':'#08191cdb');
   if(number){let j=tx-w/2+chip/2+1;box(j-chip/2,ty-h/2+1,chip,h-2,3,o.cap?'#956b29':o.gate?'#914e2b':'#40554b');nameAt(o.lv,j,ty+.5,size-1,'#fff3df')}
   nameAt(txt,tx+chip/2,ty+.5,size,active?'#172425':o.cap?'#ffde80':o.gate?'#ffbf89':'#fffcf2')
  }
@@ -271,12 +309,13 @@ function draw(){
  if(zoom>=1.2){mc.drawImage(small,0,0,310,250);mc.fillStyle='#07151988';let a=invX(0)/N*310,b=(N-invZ(0))/N*250,u=W/(K*N)*310,v=H/(K*R*N)*250;mc.beginPath();mc.rect(0,0,310,250);mc.rect(a,b,u,v);mc.fill('evenodd');mc.strokeStyle='#ffedba';mc.lineWidth=3;mc.strokeRect(a,b,u,v);$('coords').textContent=Math.round(cx)+' , '+Math.round(cz)}
 }
 const around=o=>o.adj.map(by),cls=o=>o.cap?'iscap':o.gate?'isgate':'',flag=o=>tags[o.id]?'<i class="dot" style="background:'+tagColors[tags[o.id]]+'"></i>':'';
-function nb(o,short=false){return '<button data-jump="'+o.id+'" class="'+cls(o)+'" title="'+title(o)+' · '+typ(o)+'">'+flag(o)+(short?'':'<span class="num">'+o.lv+'</span>')+o.name+'</button>'}
+function nb(o,short=false){return '<button data-jump="'+o.id+'" class="'+cls(o)+'" title="'+title(o)+' · '+typ(o)+' · '+bonusName(o)+' · 聲望 '+o.rep+'">'+flag(o)+(short?'':'<span class="num">'+o.lv+'</span>')+o.name+'</button>'}
 function hideQuick(){$('quick').hidden=true}
 function openQuick(id){
  const o=by(id),el=$('quick'),x=worldX(o.x),y=worldY(o.z),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  $('quickName').textContent=o.name;$('quickLevel').textContent=o.lv+' 級 '+typ(o);
  $('quickPlace').textContent=title(o)+'　('+o.x+', '+o.z+')　直連 '+o.adj.length+' 處';
+ $('quickGain').textContent=bonusName(o)+'　聲望 '+fmt(o.rep)+(badge(o)?' · '+badge(o):'');
  $('tip').hidden=true;el.hidden=false;
  const w=el.offsetWidth,h=el.offsetHeight,left=clamp(x-w/2,8,W-w-8),below=y<h+32&&H-y>y;
  el.classList.toggle('below',below);el.style.left=left+'px';el.style.top=clamp(below?y+23:y-h-23,8,H-h-8)+'px';el.style.setProperty('--tail',clamp(x-left,16,w-16)+'px')
@@ -284,7 +323,7 @@ function openQuick(id){
 function choose(id,recenter=true){hideQuick();selected=+id;hover=0;let o=by(id);if(recenter)focus(id);renderInfo();renderPlan();$('side').scrollTop=0;$('tip').hidden=true;refresh()}
 function renderInfo(){
  let o=by(selected);
- $('info').innerHTML='<div class="between"><span class="eyebrow">'+title(o)+'</span><button class="bare compact muted" id="locate">'+o.x+' , '+o.z+'　◎</button></div><div class="name"><h2>'+o.name+'</h2><span class="chip">'+o.lv+' 級 '+typ(o)+'</span>'+(o.boss?'<span class="chip">神獸</span>':'')+flag(o)+'</div><div class="between" style="margin-top:11px"><small>直接相連　'+o.adj.length+' 處</small><button class="bare compact mint" id="near">看周邊</button></div><div class="rels">'+around(o).sort((a,b)=>a.lv-b.lv).map(n=>nb(n)).join('')+'</div><div class="actions"><button class="mint" data-set="start">設為起點</button><button data-set="via">途經</button><button class="gold" data-set="end">設為終點</button></div><button class="branchAction rose" data-fork>加入支線</button><div class="flex" style="margin-top:10px"><small>標記</small>'+Object.keys(tagNames).map(k=>'<button class="tag" data-tag="'+k+'" aria-pressed="'+(tags[selected]===k)+'"><i class="dot" style="background:'+tagColors[k]+'"></i>'+tagNames[k]+'</button>').join('')+'</div>';
+ $('info').innerHTML='<div class="between"><span class="eyebrow">'+title(o)+'</span><button class="bare compact muted" id="locate">'+o.x+' , '+o.z+'　◎</button></div><div class="name"><h2>'+o.name+'</h2><span class="chip">'+o.lv+' 級 '+typ(o)+'</span>'+(o.boss?'<span class="chip">神獸</span>':'')+flag(o)+'</div><div id="cityGain">'+cityDetails(o)+'</div><div class="between" style="margin-top:11px"><small>直接相連　'+o.adj.length+' 處</small><button class="bare compact mint" id="near">看周邊</button></div><div class="rels">'+around(o).sort((a,b)=>a.lv-b.lv).map(n=>nb(n)).join('')+'</div><div class="actions"><button class="mint" data-set="start">設為起點</button><button data-set="via">途經</button><button class="gold" data-set="end">設為終點</button></div><button class="branchAction rose" data-fork>加入支線</button><div class="flex" style="margin-top:10px"><small>標記</small>'+Object.keys(tagNames).map(k=>'<button class="tag" data-tag="'+k+'" aria-pressed="'+(tags[selected]===k)+'"><i class="dot" style="background:'+tagColors[k]+'"></i>'+tagNames[k]+'</button>').join('')+'</div>';
  $('near').onclick=$('locate').onclick=()=>focus(o.id)
 }
 const zoneCap=i=>A.find(o=>o.states[0]===i&&o.cap),exits=i=>A.filter(o=>o.gate&&o.states.includes(i)&&o.lv===4).sort((a,b)=>a.id-b.id);
@@ -351,7 +390,7 @@ function buildForks(){
  for(let id of targets){const path=findFork(linked,id);forks.push({id,path});
   for(let j=1;j<path.length;j++){let i=path[j];linked.add(i);forkNodes.add(i);spurLinks.set(key(path[j-1],i),path[j-1])}
  }
- let lines=forks.map(({id,path})=>'<div class="chain">'+(path.length?path.map(i=>nb(by(i),true)).join('<span class="rose">→</span>')+(path.length===1?'<span class="muted">已在路線上</span>':'<span class="rose">＋'+(path.length-1)+' 段</span>'):'<span class="red">'+by(id).name+(route.length?' 暫時無法連通':' 等待主線')+'</span>')+'<button class="cut" data-cut="'+id+'" aria-label="移除'+by(id).name+'支線">×</button></div>').join('');
+ let lines=forks.map(({id,path})=>'<div class="chain">'+(path.length?path.map(i=>nb(by(i),true)).join('<span class="rose">→</span>')+(path.length===1?'<span class="muted">已在路線上</span>':'<span class="rose">＋'+(path.length-1)+' 段 · 聲望 +'+fmt(tally(path.slice(1).map(by).filter(n=>!tags[n.id])))+'</span>'):'<span class="red">'+by(id).name+(route.length?' 暫時無法連通':' 等待主線')+'</span>')+'<button class="cut" data-cut="'+id+'" aria-label="移除'+by(id).name+'支線">×</button></div>').join('');
  $('branches').innerHTML=targets.length?'<div class="between"><b class="rose">分兵支線 · '+spurLinks.size+' 段</b><span class="muted">'+(route.length?'主線 '+(route.length-1)+' 段　合計 '+(route.length-1+spurLinks.size)+' 段':'')+'</span><button class="compact bare muted" data-cut="all">清除</button></div>'+lines+(forkNodes.size&&[...forkNodes].some(i=>tags[i]==='foe')?'<div class="red">支線經敵盟標記</div>':''):'<p class="notice">點城選「加入支線」，可以分兵攻城，保留原本的主線。</p>';
  for(let b of document.querySelectorAll('[data-fork]')){let isTarget=targets.includes(selected),onLine=route.includes(selected);b.disabled=!isTarget&&(!route.length||onLine);b.textContent=isTarget?'移除支線 · '+by(selected).name:onLine?'已在主線上':!route.length?'請先設起點和終點':'加入支線 · '+by(selected).name}
 }
@@ -390,9 +429,9 @@ function renderPlan(){
  $('alternative').disabled=!b.length;$('alternative').textContent=second?'回主線':'看備線';
  document.querySelectorAll('[data-cost]').forEach(t=>t.setAttribute('aria-pressed',t.dataset.cost===weight));
  $('routeSummary').innerHTML=route.length?'<div class="routetitle"><span class="gold">'+(second?'備線':'主線')+'</span>　<b>'+(route.length-1)+'</b> 段　<b>'+gates.length+'</b> 關　'+(gates.length?'最高 '+Math.max(...gates.map(i=>by(i).lv))+' 級關':(route.length===1?'起終點相同':'無須過關'))+'</div>'+(danger.length?'<p class="red">經敵盟標記　'+danger.map(i=>by(i).name).join('、')+'</p>':'')+(new Set(route).size<route.length?'<p class="gold">途經點需折返，部分路段重複經過。</p>':''):'<p class="notice">'+(!s||!e?'請指定起點與終點。':[s,e,v,w].some(id=>tags[id]==='avoid')?'起點、終點或途經點已被封鎖。':'找不到連通路線，請檢查關口等級上限與封鎖標記。')+'</p>';
- $('routeList').innerHTML=route.map(i=>'<button data-jump="'+i+'" class="'+cls(by(i))+(i===selected?' current':'')+'" title="'+by(i).lv+' 級 · '+title(by(i))+'">'+flag(by(i))+'<span class="num">'+by(i).lv+'</span>'+by(i).name+'</button>').join('<span class="arrow">›</span>');
+ $('routeList').innerHTML=route.map(i=>'<button data-jump="'+i+'" class="'+cls(by(i))+(i===selected?' current':'')+'" title="'+by(i).lv+' 級 · '+title(by(i))+' · '+bonusName(by(i))+' · 聲望 '+by(i).rep+'">'+flag(by(i))+'<span class="num">'+by(i).lv+'</span>'+by(i).name+'</button>').join('<span class="arrow">›</span>');
  $('blocked').innerHTML=Object.keys(tags).filter(k=>tags[k]==='avoid').map(i=>'<button class="compact red" data-unblock="'+i+'">'+by(i).name+' ×</button>').join('');
- $('fit').disabled=!route.length;$('copy').disabled=!route.length&&!pin.length&&!Object.keys(tags).length;renderDuo();buildForks();showCampaign();refresh()
+ $('fit').disabled=!route.length;$('copy').disabled=!route.length&&!pin.length&&!campPicks.size&&!Object.keys(tags).length;renderDuo();buildForks();showCampaign();updateGains();refresh()
 }
 function viewRoute(){if(route.length<=1&&!forkNodes.size){if(route.length)focus(route[0]);return}focusPoints(route.concat([...forkNodes]).map(by),104,2.1);$('province').value=''}
 function copyPlan(){
@@ -406,18 +445,19 @@ function copyPlan(){
   if(pin.some(over))s+='\n注意，友盟原路線超過關口等級上限。';
   if(pin.some(i=>tags[i]==='avoid'))s+='\n注意，友盟原路線有封鎖點。'
  }
+ s+=planBenefits();
  for(let k of Object.keys(tagNames)){let ids=Object.keys(tags).filter(i=>tags[i]===k);if(ids.length)s+='\n'+tagNames[k]+'　'+ids.map(i=>by(i).name).join('、')}
  s+='\n城關順序僅供規劃，開關與地形以遊戲為準。';
  function fallback(){$('planText').value=s;$('share').showModal();$('planText').select()}
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(()=>toast('已複製進軍計畫與標記')).catch(fallback);else fallback()
 }
 function norm(s){return s.trim().toLowerCase().replace(/[穀谷]/g,'谷').replace(/郁/g,'鬱').replace(/臺/g,'台').replace(/郎/g,'朗').replace(/[縣郡關州]/g,'')}
-function matches(o,q){return !q||o.name.includes(q)||title(o).includes(q)||!!norm(q)&&(norm(o.name).includes(norm(q))||norm(title(o)).includes(norm(q)))}
+function matches(o,q){return !q||bonusName(o).includes(q)||badge(o).includes(q)||(o.effect==='pub'&&q==='酒館')||(o.boss&&q==='神獸')||(q==='聲望'&&o.rep>0)||o.name.includes(q)||title(o).includes(q)||!!norm(q)&&(norm(o.name).includes(norm(q))||norm(title(o)).includes(norm(q)))}
 function filterTable(){
- let q=$('filter').value.trim(),i=$('stateFilter').value,k=$('kindFilter').value,rows=A.filter(o=>(!i||o.states.includes(+i))&&(!k||({gate:o.gate,lev1:o.lv===1,city:!o.gate,cap:o.cap,boss:o.boss,tag:tags[o.id]})[k])&&(matches(o,q)||around(o).some(e=>e.name.includes(q)||norm(q)&&norm(e.name).includes(norm(q)))));
- rows.sort((a,b)=>a.states[0]-b.states[0]||a.gate-b.gate||b.lv-a.lv);
+ let q=$('filter').value.trim(),i=$('stateFilter').value,k=$('kindFilter').value,rows=A.filter(o=>(!i||o.states.includes(+i))&&(!k||benefitMatch(o,k)||({gate:o.gate,lev1:o.lv===1,city:!o.gate,cap:o.cap,boss:o.boss,tag:tags[o.id]})[k])&&(matches(o,q)||around(o).some(e=>e.name.includes(q)||norm(q)&&norm(e.name).includes(norm(q)))));
+ rows.sort((a,b)=>(k==='rep'?b.rep-a.rep:0)||a.states[0]-b.states[0]||a.gate-b.gate||b.lv-a.lv);
  $('rowCount').textContent=rows.length+' ／ 175 處';
- $('rows').innerHTML=rows.map(o=>'<tr><td>'+nb(o)+'</td><td>'+title(o)+'</td><td class="muted">'+o.x+', '+o.z+'</td><td>'+around(o).map(n=>nb(n,true)).join('')+'</td></tr>').join('')||'<tr><td colspan="4">沒有符合的城關</td></tr>'
+ $('rows').innerHTML=rows.map(o=>'<tr><td>'+nb(o)+'<span class="tableGain">'+bonusName(o)+'</span><span class="repLine">聲望 '+fmt(o.rep)+' · 首占 '+award(o).yuan+' 元寶</span></td><td>'+title(o)+'</td><td class="muted">'+o.x+', '+o.z+'</td><td>'+around(o).map(n=>nb(n,true)).join('')+'</td></tr>').join('')||'<tr><td colspan="4">沒有符合的城關</td></tr>'
 }
 function search(){
  let q=$('search').value.trim(),r=$('results'),xy=q.match(/^(\d{1,4})[\s,，、]+(\d{1,4})$/);
@@ -426,9 +466,203 @@ function search(){
  if(xy&&+xy[1]<N&&+xy[2]<N)html='<button data-coord="'+xy[1]+','+xy[2]+'">定位 '+xy[1]+' , '+xy[2]+'</button>';
  html+=Z.map((z,i)=>z.includes(q)?'<button data-zone="'+i+'">查看'+z+'全境</button>':'').join('');
  let arr=A.filter(o=>matches(o,q)).sort((a,b)=>Number(b.name.includes(q))-Number(a.name.includes(q))||b.lv-a.lv);
- html+=arr.slice(0,15).map(o=>'<button data-jump="'+o.id+'" class="'+cls(o)+'"><span class="num">'+o.lv+'</span>'+o.name+'<span class="spacer"></span><small>'+title(o)+'</small></button>').join('');
+ html+=arr.slice(0,15).map(o=>'<button data-jump="'+o.id+'" class="'+cls(o)+'"><span class="num">'+o.lv+'</span>'+o.name+'<span class="spacer"></span><small>'+title(o)+' · '+bonusName(o)+'</small></button>').join('');
  r.innerHTML=html||'<button disabled>找不到地點</button>';r.hidden=false
 }
+const bonuses={"1001":["fight",2,60,8,200,100,1000],"1002":["pub",1,30,5,120,75,0],"1003":["pub",1,30,5,120,75,0],"1004":["food",4000,20,4,100,60,0],"1005":["food",4000,20,4,100,60,0],"1006":["food",4000,20,4,100,60,0],"1007":["food",4000,20,4,100,60,0],"1009":["wood",4000,10,3,80,50,0],"1010":["metal",4000,10,3,80,50,0],"1011":["coin",4000,10,3,80,50,0],"1013":["wood",4000,10,3,80,50,0],"2001":["fight",2,60,8,200,100,1000],"2002":["pub",1,30,5,120,75,0],"2003":["pub",1,30,5,120,75,0],"2004":["food",4000,20,4,100,60,0],"2005":["food",4000,20,4,100,60,0],"2006":["food",4000,20,4,100,60,0],"2007":["food",4000,20,4,100,60,0],"2009":["wood",4000,10,3,80,50,0],"2010":["metal",4000,10,3,80,50,0],"2011":["coin",4000,10,3,80,50,0],"2012":["wood",4000,10,3,80,50,0],"3001":["fight",2,60,8,200,100,1000],"3002":["pub",1,30,5,120,75,0],"3003":["pub",1,30,5,120,75,0],"3004":["food",4000,20,4,100,60,0],"3005":["food",4000,20,4,100,60,0],"3006":["food",4000,20,4,100,60,0],"3007":["food",4000,20,4,100,60,0],"3008":["wood",4000,10,4,80,50,0],"3009":["metal",4000,10,3,80,50,0],"3011":["coin",4000,10,3,80,50,0],"3012":["wood",4000,10,3,80,50,0],"4001":["fight",2,60,8,200,100,1000],"4002":["pub",1,30,5,120,75,0],"4003":["pub",1,30,5,120,75,0],"4004":["food",4000,20,4,100,60,0],"4005":["food",4000,20,4,100,60,0],"4006":["food",4000,20,4,100,60,0],"4007":["food",4000,20,4,100,60,0],"4009":["wood",4000,10,3,80,50,0],"4010":["metal",4000,10,3,80,50,0],"4011":["coin",4000,10,3,80,50,0],"4012":["wood",4000,10,3,80,50,0],"5001":["fight",2,60,8,200,100,1000],"5002":["pub",1,30,5,120,75,0],"5003":["pub",1,30,5,120,75,0],"5004":["food",4000,20,4,100,60,0],"5005":["food",4000,20,4,100,60,0],"5006":["food",4000,20,4,100,60,0],"5007":["food",4000,20,4,100,60,0],"5008":["wood",4000,10,4,80,50,0],"5010":["metal",4000,10,3,80,50,0],"5011":["coin",4000,10,3,80,50,0],"5012":["wood",4000,10,3,80,50,0],"6001":["fight",2,60,8,200,100,1000],"6002":["pub",1,30,5,120,75,0],"6003":["pub",1,30,5,120,75,0],"6004":["food",4000,20,4,100,60,0],"6005":["food",4000,20,4,100,60,0],"6006":["food",4000,20,4,100,60,0],"6007":["food",4000,20,4,100,60,0],"6009":["wood",4000,10,3,80,50,0],"6010":["metal",4000,10,3,80,50,0],"6011":["coin",4000,10,3,80,50,0],"6012":["wood",4000,10,3,80,50,0],"7001":["fight",4,360,15,250,150,2700],"7002":["pub",2,180,8,200,100,2400],"7003":["pub",2,180,8,200,100,2400],"7004":["food",7000,180,6,200,100,2400],"7005":["food",7000,180,6,200,100,2400],"7006":["coin",7000,180,6,200,100,2400],"7007":["coin",7000,180,5,200,100,2400],"7008":["drill",5,150,5,180,90,2200],"7009":["drill",5,150,5,180,90,2200],"7010":["drill",5,150,5,180,90,2200],"7011":["metal",7000,100,5,140,80,1800],"7012":["metal",7000,100,5,140,80,1800],"7013":["metal",7000,100,5,140,80,1800],"7014":["metal",7000,100,5,140,80,1800],"7015":["wood",7000,80,5,120,75,1300],"7016":["wood",7000,80,5,120,75,1300],"7017":["wood",7000,80,5,120,75,1300],"7018":["wood",7000,80,5,120,75,1300],"8001":["fight",4,360,15,250,150,2700],"8002":["pub",2,180,8,200,100,2400],"8003":["pub",2,180,8,200,100,2400],"8004":["food",7000,180,6,200,100,2400],"8005":["food",7000,180,6,200,100,2400],"8006":["coin",7000,180,6,200,100,2400],"8007":["coin",7000,180,5,200,100,2400],"8008":["drill",5,150,5,180,90,2200],"8009":["drill",5,150,5,180,90,2200],"8010":["drill",5,150,5,180,90,2200],"8011":["metal",7000,100,5,140,80,1800],"8012":["metal",7000,100,5,140,80,1800],"8013":["metal",7000,100,5,140,80,1800],"8014":["metal",7000,100,5,140,80,1800],"8015":["wood",7000,80,5,120,75,1300],"8016":["wood",7000,80,5,120,75,1300],"8017":["wood",7000,80,5,120,75,1300],"8018":["wood",7000,80,5,120,75,1300],"9001":["fight",4,360,15,250,150,2700],"9002":["pub",2,180,8,200,100,2400],"9003":["pub",2,180,8,200,100,2400],"9004":["food",7000,180,6,200,100,2400],"9005":["food",7000,180,6,200,100,2400],"9006":["coin",7000,180,6,200,100,2400],"9007":["coin",7000,180,5,200,100,2400],"9008":["drill",5,150,5,180,90,2200],"9009":["drill",5,150,5,180,90,2200],"9010":["drill",5,150,5,180,90,2200],"9011":["metal",7000,100,5,140,80,1800],"9012":["metal",7000,100,5,140,80,1800],"9013":["metal",7000,100,5,140,80,1800],"9014":["metal",7000,100,5,140,80,1800],"9015":["wood",7000,80,5,120,75,1300],"9016":["wood",7000,80,5,120,75,1300],"9017":["wood",7000,80,5,120,75,1300],"9018":["wood",7000,80,5,120,75,1300],"10001":["fight",6,800,20,300,240,3500],"10002":["food",13000,800,10,300,240,3500],"10003":["food",13000,800,10,300,240,3500],"10004":["drill",10,500,10,240,200,3400],"10005":["drill",10,500,10,240,200,3400],"10006":["food",10000,400,10,240,200,3000],"10007":["food",10000,400,10,240,200,3000],"11001":["fight",6,800,10,300,240,3500],"11002":["food",13000,800,10,300,240,3500],"11003":["food",13000,800,10,300,240,3500],"11004":["drill",10,500,10,240,200,3400],"11005":["drill",10,500,10,240,200,3400],"11006":["food",10000,400,10,240,200,3000],"11007":["food",10000,400,10,240,200,3000],"12001":["fight",6,800,10,300,240,3500],"12002":["food",13000,800,10,300,240,3500],"12003":["food",13000,800,10,300,240,3500],"12004":["drill",10,500,10,240,200,3400],"12005":["drill",10,500,10,240,200,3400],"12006":["food",10000,400,10,240,200,3000],"12007":["food",10000,400,10,240,200,3000],"13001":["pub",3,1500,10,400,300,4000]},campRanks=[[1,50,2,5500,460000,[[7,2],[6,1]]],[2,50,2,6500,600000,[[1,2],[6,1]]],[3,70,3,10000,700000,[[1,2],[6,2],[5,2]]],[4,70,3,13000,840000,[[2,1],[7,2],[4,2]]],[5,70,4,16000,1100000,[[2,1],[7,2],[4,2]]],[6,100,4,16000,1400000,[[2,1],[3,1],[7,2]]],[7,100,5,19000,1500000,[[1,2],[3,1],[6,2]]],[8,100,5,22000,1600000,[[3,1],[5,1],[4,2]]]],boxThresholds=[30,120,300,1170,1570,4370];
+const resources={coin:'銅幣',wood:'木材',food:'糧草',metal:'石料'},pubName=['','Ⅰ','Ⅱ','Ⅲ'],hours=[0,20,10,6],fmt=n=>n.toLocaleString('en-US');
+for(const o of A){
+ let [effect,v,rep,,supply,science,beastExp]=bonuses[o.id]||['gate',0,0];
+ Object.assign(o,{effect,v,rep,supply,science,beastExp});
+}
+const settleNames=['割據','霸業Ⅱ','霸業Ⅰ','問鼎Ⅱ','問鼎Ⅰ'],requirements=['未達以上條件','持有 9 級城','9 級城＋任一 12 級城','持有許都','許都＋任意 5 座 12 級城'];
+const prize=t=>fmt((t+1)*200)+' 元寶 · 免費招募 '+(t+1)*2+' 次';
+const bonusName=o=>o.gate?'關口 · 不計結算':o.effect==='pub'?'酒肆 '+pubName[o.v]+' · '+hours[o.v]+' 小時':o.effect==='fight'?'對玩家攻防各 +'+o.v+'%':o.effect==='drill'?'預備兵徵募 +'+o.v+'%':resources[o.effect]+' +'+fmt(o.v)+'/時';
+const badge=o=>o.gate?'':o.lv===13?'問鼎':o.lv===12?'結算加碼':o.lv===9?'霸業':o.lv===4?'首占州內增減傷':'';
+function award(o){
+ const lv=Math.min(12,o.lv),yuan=lv<=4?80:lv<=9?100:120,grain=125000+25000*lv;
+ return {lv,yuan,grain,desc:yuan+' 元寶、糧草 '+fmt(grain)}
+}
+const tally=rows=>rows.reduce((s,o)=>s+o.rep,0),sourceSet=()=>new Set([...route,...forkNodes]);
+function ledger(marked=false){
+ const linked=sourceSet(),ids=new Set(A.filter(o=>!o.gate&&(tags[o.id]==='own'||(!marked&&linked.has(o.id)&&!tags[o.id]))).map(o=>o.id));
+ const rows=[...ids].map(by),xu=ids.has(13001),nines=rows.filter(o=>o.lv===9),tw=rows.filter(o=>o.lv===12),hold9=nines.length>0;
+ const fallback=hold9?(tw.length?2:1):0,tier=xu?(tw.length>=5?4:3):fallback;
+ const pubs=[1,2,3].map(v=>rows.filter(o=>o.effect==='pub'&&o.v===v)),income=Object.entries(resources).map(([k,name])=>{
+  const n=rows.filter(o=>o.effect===k).reduce((s,o)=>s+o.v,0);return n?name+' +'+fmt(n):''
+ }).filter(Boolean);
+ const detail=pubs.map((r,i)=>r.length?pubName[i+1]+' '+r.map(o=>o.name).join('、'):'').filter(Boolean);
+ const next=xu?(tw.length>=5?'已達問鼎Ⅰ門檻，優先保許都和 5 座 12 級城':'問鼎Ⅰ還差 '+(5-tw.length)+' 座 12 級城'):!hold9?'先守住一座 9 級城可保霸業Ⅱ'+(tw.length?'，搭配現有 12 級城可達霸業Ⅰ':''):!tw.length?'再拿一座 12 級城可升霸業Ⅰ':'已達霸業Ⅰ，問鼎還需許都';
+ return {ids,rows,xu,nines,tw,fallback,tier,pubs,detail,income,next,rep:tally(rows),linked}
+}
+function seasonRole(o){
+ return o.gate?'關口可作通道，沒有城池持有加成，聲望為 0。':o.lv===13?'結算時本盟守住可得問鼎Ⅱ，另守 5 座 12 級城升問鼎Ⅰ。':o.lv===12?'持有 9 級城再守此城可得霸業Ⅰ。問鼎Ⅰ需許都和 5 座 12 級城。':o.lv===9?'未拿許都時，持有此城可得霸業Ⅱ，再守任一 12 級城升霸業Ⅰ。':o.lv===4?'限首占聯盟在'+title(o)+'與其他玩家交戰時，部曲增傷、減傷各 +10%。':''
+}
+function passive(o){
+ if(o.effect==='pub')return '全盟可免費尋訪。此級基礎約 '+hours[o.v]+' 小時一次，同級只生效一座，不同級可分別尋訪。傳說武將或兵書合計 5.6%。';
+ if(o.effect==='fight')return '全盟成員攻擊其他玩家時，部曲攻擊、防禦各 +'+o.v+'%。同級增益只生效一座。';
+ if(o.effect==='drill')return '全盟預備兵徵募速度提升 '+o.v+'%。';
+ return o.gate?'':'全盟每位成員每小時增加 '+fmt(o.v)+' '+resources[o.effect]+'。'
+}
+function extraHint(o,s){
+ const duplicate=s.rows.find(n=>n.id!==o.id&&n.effect===o.effect&&n.v===o.v);
+ if(o.gate)return '看通行需求，關口不增加結算城數';
+ if(o.lv===13)return '問鼎必守，也是唯一的三級酒肆';
+ if(o.lv===9)return s.nines.some(n=>n.id!==o.id)?'已有其他 9 級城，保留作備援':'未拿許都時的霸業保障，建議優先守';
+ if(o.lv===12){
+  let n=s.tw.filter(x=>x.id!==o.id).length;
+  if(n===0&&s.nines.length)return '配合 9 級城，失去許都仍可保霸業Ⅰ';
+  if(s.xu&&n<5)return '計入問鼎Ⅰ所需的 5 座'+(n<4?'，'+(s.ids.has(o.id)?'還差 ':'拿下後還差 ')+(4-n)+' 座':'，可達問鼎Ⅰ')+(o.effect==='fight'&&duplicate?'。攻防與'+duplicate.name+'重複':'');
+  if(!s.xu&&!s.nines.length)return '單拿未達霸業，需再配一座 9 級城';
+  if(o.effect!=='fight')return '結算門檻已足，依糧草需求取捨'
+ }
+ if(o.effect==='pub')return duplicate?'與'+duplicate.name+'同級，尋訪不增加，可作備援':'可獨立尋訪，建議守住這一級';
+ if(o.effect==='fight')return (duplicate?'與'+duplicate.name+'同級，攻防不疊加':'可補對玩家攻防')+(o.lv===4?'，搶首占可強化州內作戰':'');
+ if(o.effect==='drill')return '補兵吃緊時優先，提升全盟徵募速度';
+ return '可補'+resources[o.effect]+'，優先看每小時產量'
+}
+function cityDetails(o){
+ const a=award(o);
+ return '<b class="mint">'+bonusName(o)+'</b>　<span class="gold">聲望 '+(o.rep?'+':'')+fmt(o.rep)+'</span><small id="judgement"></small><details class="explain"><summary>首占 '+a.yuan+' 元寶 · 查看獎勵與條件</summary>'+
+ [passive(o),seasonRole(o),o.boss?'可選擇挑戰北冥玄武、罡煞白虎或赤煉麒麟。挑戰成功才解鎖神獸，初始 '+(o.lv===7?45:1)+' 級。':'',o.beastExp?'聯盟首占可得仙丹 '+fmt(o.beastExp)+'，用於提升神獸等級。':'',!o.gate?'持有期間可取得聯盟戰略、科研物資。':''].filter(Boolean).map(v=>'<p>'+v+'</p>').join('')+
+ '<p><b>首占參戰成員</b>　'+a.desc+'</p><b>傷害承傷榜、摧城榜各檔獎勵</b>'+
+ ['1–5','6–15','16–30'].map((r,j)=>'<div class="rankRow"><span>'+r+' 名</span><span>'+fmt(6000+2000*a.lv-2000*j)+' 技能經驗 · '+(2*a.lv+2-j)+' 箱</span></div>').join('')+
+ '<p>兩榜分開列名次，依實際發獎為準。每個自選資源箱可選木材、石料或銅幣 1 萬。以上只計首次攻下的獎勵。</p><button class="compact mint" data-advice="'+(o.effect==='pub'?'pub':badge(o)&&o.lv>=9?'settle':o.gate?'gate':o.effect)+'">比較同類收益</button></details>'
+}
+function branchLedger(s){
+ const main=tally(s.rows.filter(o=>route.includes(o.id))),branch=tally(s.rows.filter(o=>!route.includes(o.id)&&forkNodes.has(o.id))),other=s.rep-main-branch;
+ return '主線 '+fmt(main)+' ＋ 支線 '+fmt(branch)+(other?' ＋ 線外我盟 '+fmt(other):'')
+}
+function metrics(s){
+ const nextBox=boxThresholds.find(n=>n>s.rep),excluded=[...s.linked].map(by).filter(o=>!o.gate&&!s.ids.has(o.id)&&tags[o.id]);
+ const groups=['fight','drill'].map(k=>[...new Set(s.rows.filter(o=>o.effect===k).map(o=>o.v))].sort((a,b)=>a-b).map(v=>(k==='fight'?'對玩家攻防各':'徵募')+' +'+v+'% ×'+s.rows.filter(o=>o.effect===k&&o.v===v).length).join('、')).filter(Boolean);
+ const projected=$('basis').value!=='own';
+ return '<div class="scoring"><div><small>若結算時守住</small><b>'+settleNames[s.tier]+'</b><small>'+fmt((s.tier+1)*200)+' 元寶 · '+(s.tier+1)*2+' 抽</small></div><div><small>城池聲望合計</small><b>'+fmt(s.rep)+'</b><small>'+s.rows.length+' 城 · 12 級 '+s.tw.length+'/5</small></div><div><small>不含許都</small><b>'+settleNames[s.fallback]+'</b><small>'+fmt((s.fallback+1)*200)+' 元寶 · '+(s.fallback+1)*2+' 抽</small></div></div>'+
+ '<div class="scoreline"><b>'+s.next+'</b></div><div class="scoreline">聲望　'+branchLedger(s)+'</div><div class="scoreline">9 級城　'+(s.nines.map(o=>o.name).join('、')||'無')+'　／　12 級城　'+(s.tw.map(o=>o.name).join('、')||'無')+'</div>'+
+ '<div class="scoreline"><b>酒肆</b>　'+(s.detail.join('　')||'尚未列入')+'　<small>同級只計一座</small></div>'+
+ (s.income.length?'<div class="scoreline"><b>每人每時</b>　'+s.income.join('、')+'</div>':'')+
+ (groups.length?'<div class="scoreline">'+groups.join('、')+'　<small>列出城數，攻防同級不疊加</small></div>':'')+
+ '<p class="advnote">'+(projected?'假設能守住主線、支線與我盟標記的城，重複只算一次。友盟、敵盟、封鎖標記均排除。'+(excluded.length?'已排除'+excluded.map(o=>o.name).join('、')+'。':'')+(pin.length?'若兩盟路線重疊，請標明歸屬。':''):'只採用地圖上標為「我盟」的城池。')+'不含關口及黑山。'+(nextBox?'按城池聲望距下個寶箱參考門檻 '+fmt(nextBox)+' 差 '+fmt(nextBox-s.rep)+'。':'城池聲望已達表列最高寶箱參考門檻 '+fmt(boxThresholds.at(-1))+'。')+'實際門檻依伺服器為準。</p>'
+}
+
+function optionFor(o,s){
+ const path=findFork(s.linked,o.id),steps=path.length-1,exists=s.ids.has(o.id),conflict=path.some(id=>tags[id]&&tags[id]!=='own'),dupe=s.rows.some(n=>n.id!==o.id&&o.effect===n.effect&&o.v===n.v);
+ const adds=path.slice(1).map(by).filter(n=>!n.gate&&!s.ids.has(n.id)&&!tags[n.id]),rep=tally(adds);
+ let priority=o.lv===13?9:o.lv===9&&!s.nines.length?8:o.lv===12&&(s.xu&&s.tw.length<5||s.nines.length&&!s.tw.length)?7:o.effect==='pub'&&!dupe?6:o.effect==='fight'&&!dupe?5:o.effect==='drill'?4:o.lv===4?3:o.effect==='pub'||o.effect==='fight'?0:2;
+ let effort=steps>0?rep/steps:0;
+ return {o,path,steps,exists,conflict,rep,priority,effort}
+}
+function showChoices(){
+ const goal=$('goal').value,zone=$('revenueZone').value,own=$('basis').value==='own',s=ledger(own),p=ledger();
+ $('outlook').innerHTML=metrics(s);
+ $('rewardChart').innerHTML=[4,3,2,1,0].map(t=>'<div class="tierRow '+(t===s.tier?'mint':'')+'"><b>'+settleNames[t]+'</b><span>'+requirements[t]+'</span><span>'+prize(t)+'</span></div>').join('');
+ const isNew=goal==='extra'||goal==='rep',order=[...p.linked];
+ let rows=A.filter(o=>(!zone||o.states.includes(+zone))&&(isNew?!o.gate&&!p.linked.has(o.id)&&!tags[o.id]:goal==='on'?p.linked.has(o.id):goal==='res'?resources[o.effect]:goal==='settle'?!o.gate&&[9,12,13].includes(o.lv):goal==='boss'?o.boss:goal==='all'||goal===o.effect)).map(o=>optionFor(o,p));
+ if(isNew)rows=rows.filter(x=>x.steps>0&&!x.conflict);
+ const rank=x=>x.steps<0||x.conflict?3:x.steps===0||x.exists?0:1;
+ rows.sort((a,b)=>goal==='on'?order.indexOf(a.o.id)-order.indexOf(b.o.id):rank(a)-rank(b)||(goal==='rep'?b.effort-a.effort:goal==='extra'?(a.steps>2)-(b.steps>2)||b.priority-a.priority:0)||a.steps-b.steps||b.o.rep-a.o.rep||a.o.id-b.o.id);
+ $('cityCount').textContent=rows.length+' 處';
+ $('costnote').textContent=(own?'上方只算我盟標記。下方分支從地圖上的規劃路線接出。':'')+(goal==='extra'?'先列兩段內可補的結算城、新級酒肆、攻防與徵募城。排除沿線有其他勢力標記的支線。':goal==='rep'?'按整條新增支線的城池聲望 ÷ 新增段數排序，已規劃和我盟標記的城不重算。':'點城名看地圖與首占獎勵。')+'段數按城關連線計算，未估守軍與行軍時間。';
+ $('candidates').innerHTML=rows.map(({o,path,steps,exists,conflict,rep,effort})=>{
+  let planned=targets.includes(o.id),label=tags[o.id]?tagNames[tags[o.id]]:route.includes(o.id)?'主線':p.linked.has(o.id)?'支線':steps<0?'無路線':'＋'+steps+' 段';
+  let btn=planned?'<button class="rose" data-cut="'+o.id+'">移除支線</button>':steps>0&&!exists&&!conflict?'<button class="rose" data-extra="'+o.id+'">加入支線</button>':'';
+  return '<div class="earning" data-node="'+o.id+'"><div>'+nb(o)+'<small>'+title(o)+' · '+label+'</small></div><div><b class="mint">'+bonusName(o)+'</b>　<span class="gold">聲望 '+(o.rep?'+':'')+fmt(o.rep)+'</span>'+(badge(o)?'　'+badge(o):'')+'<small>'+extraHint(o,p)+(o.boss?' · 神獸初始 '+(o.lv===7?45:1)+' 級':'')+'</small>'+
+  (steps>0?'<small class="'+(conflict?'red':'')+'">'+path.map(i=>by(i).name).join(' → ')+(conflict?' · 須協調歸屬':' · 全支線 +'+fmt(rep)+' 聲望'+(goal==='rep'?'（每段 '+fmt(Math.round(effort))+'）':''))+'</small>':'')+'</div><div class="choice">'+btn+'<small>首占 '+award(o).yuan+' 元寶</small></div></div>'
+ }).join('')||'<p class="advnote">'+(!p.linked.size&&isNew?'請先設定起點和終點，再試算加打支線。':'沒有符合的城關，請切換州別或類型。')+'</p>'
+}
+function updateGains(){
+ const o=by(selected),s=ledger(),path=findFork(s.linked,o.id),planned=s.linked.has(o.id),idx=tags[o.id];
+ const pos=idx?tagNames[idx]+'標記':planned?route.includes(o.id)?'主線':'支線':!path.length?'':by(path[0]).name+'接出 ＋'+(path.length-1)+' 段';
+ const judgement=$('judgement');
+ if(judgement)judgement.textContent=(pos?pos+' · ':'')+extraHint(o,s)+(o.boss?' · 神獸初始 '+(o.lv===7?45:1)+' 級':'');
+ $('preview').innerHTML='<span><b class="gold">規劃 '+settleNames[s.tier]+'</b>　聲望 '+fmt(s.rep)+'<small>無許都 '+settleNames[s.fallback]+'　酒肆 '+s.detail.length+'/3　黑山 '+campPicks.size+'</small></span><b class="mint">看收益 ›</b>';
+ if($('advisor').open)drawAdvice()
+}
+function planBenefits(){
+ const s=ledger();
+ return (s.rows.length?'\n本盟若守住規劃與我盟標記　'+settleNames[s.tier]+'（'+prize(s.tier)+'），不含許都為'+settleNames[s.fallback]+'。\n城池聲望參考合計 '+fmt(s.rep)+'（'+branchLedger(s)+'），12 級城 '+s.tw.length+' 座。'+(s.detail.length?'\n酒肆　'+s.detail.join('、')+'（同級只生效一座）':'')+(s.income.length?'\n每人每時　'+s.income.join('、'):''):'')+
+ (campPicks.size?'\n黑山討伐（另排，須接壤）　'+[...campPicks].map(i=>campLabel(outposts[i])).join('、')+'\n'+huntValue():'')
+}
+function benefitMatch(o,k){
+ return k==='rep'?!!o.rep:k==='settle'?!o.gate&&[9,12,13].includes(o.lv):k==='res'?!!resources[o.effect]:!!k&&o.effect===k
+}
+function overlayText(o){
+ const k=$('mapBenefit')?.value;
+ if(!benefitMatch(o,k))return '';
+ return k==='rep'?'+'+o.rep:k==='settle'?o.lv===9?'霸業':o.lv===12?'加碼':'問鼎':k==='pub'?'酒'+pubName[o.v]:k==='fight'?'攻防'+o.v+'%':k==='drill'?'徵'+o.v+'%':resources[o.effect][0]+'+'+o.v/1000+'千'
+}
+const tactics=['','烽燧不破','堅城禦守','兵員廣進','潰退疾行','募勇速征','摧城霹靂','烽火繕固'],tacticUse=['','烽火臺保護 2 小時','城關免被宣戰 24 小時（已宣無效）','全盟各補 5 萬預備兵','潰敗移速 +50% 1 小時','募兵基礎速度 +100% 12 小時','全盟部曲與投石車攻城值 +50% 1 小時','烽火臺耐久恢復速度 +150% 8 小時'];
+const outposts=camps.map(([x,z,lv,state],i)=>{
+ const [,gold,troop,soldiers,wall,plans]=campRanks[lv-1],sector=terrain[(N-1-z)*N+x]>>4;
+ return {x,z,i,lv,state:state===9&&sector>=9&&sector<=11?sector:state,gold,troop,soldiers,wall,plans}
+}),campPicks=new Set();
+let activeCamp=-1;
+const campLabel=c=>Z[c.state]+' '+c.lv+' 級 ('+c.x+', '+c.z+')',campTactics=(c,more=false)=>c.plans.map(([k,n])=>tactics[k]+' ×'+n+(more?'（'+tacticUse[k]+'）':'')).join('、');
+function nearCamp(c,ids){
+ let near=null,dist=Infinity;
+ for(let id of ids){let n=by(id),d=Math.hypot(n.x-c.x,n.z-c.z);if(n.states.includes(c.state)&&d<dist){dist=d;near=n}}
+ return {near,dist}
+}
+const campButton=c=>'<button class="compact '+(campPicks.has(c.i)?'rose':'mint')+'" data-hunt="'+c.i+'">'+(campPicks.has(c.i)?'取消討伐':'排入討伐')+'</button>';
+function campText(c){return '建議 '+c.troop+' 級兵 · '+fmt(c.soldiers)+' 兵力　寨門 '+c.wall/10000+' 萬'}
+function syncCamp(value){
+ L.camp=+value;
+ document.querySelector('[data-layer="camp"]').checked=!!L.camp;
+ for(let el of document.querySelectorAll('[data-camps]')){
+  el.setAttribute('aria-pressed',!!L.camp);el.title=L.camp?'隱藏黑山營寨':'顯示黑山營寨';
+  el.textContent=el.id==='toggleCamps'?'黑山':L.camp?'隱藏黑山':'顯示黑山'
+ }
+ $('tip').hidden=true;refresh()
+}
+function huntValue(){
+ let counts=new Map(),sum=0;
+ for(let i of campPicks){const c=outposts[i];sum+=c.gold;for(let [k,n] of c.plans)counts.set(k,(counts.get(k)||0)+n)}
+ return campPicks.size?'若全程參戰並成功，每人合計 '+fmt(sum)+' 元寶、聚義令 ×'+campPicks.size+'。聯盟可得氣象令 ×'+campPicks.size+'、'+[...counts].map(([k,n])=>tactics[k]+' ×'+n).join('、')+'。':''
+}
+function renderCamps(){
+ let zone=$('campZone').value,lv=$('campLv').value,mode=$('campSort').value,ids=sourceSet();
+ let rows=outposts.filter(c=>(!zone||c.state===+zone)&&(!lv||c.lv===+lv)&&(mode!=='picked'||campPicks.has(c.i))).map(c=>({c,...nearCamp(c,ids)})).filter(o=>mode!=='near'||o.near).sort((a,b)=>a.dist-b.dist||a.c.lv-b.c.lv||a.c.i-b.c.i);
+ $('campCount').textContent=rows.length+' 處';
+ $('campPlan').innerHTML='<div class="between"><span class="mint">另排討伐 '+campPicks.size+' 處</span>'+(campPicks.size?'<button class="bare compact" data-emptyhunts>清空討伐</button>':'')+'</div>'+
+ '<div class="scoreline">'+huntValue()+'</div><p class="advnote">每處列聚義令 1 枚、聯盟氣象令 1 枚。3 級起另有聯盟拍賣品。聲望點數未列，不計入城池合計。點座標在地圖定位。</p>';
+ $('campRows').innerHTML=rows.map(({c,near})=>'<div class="earning"><div><button data-field="'+c.i+'">'+c.x+', '+c.z+'</button><small>'+Z[c.state]+' · '+c.lv+' 級</small></div><div><b class="gold">'+c.gold+' 元寶</b>　'+campText(c)+'<small>'+campTactics(c)+'</small><small>'+(near?'同州最近路線點　'+near.name:'此州沒有規劃路線')+'</small></div><div class="choice">'+campButton(c)+'</div></div>').join('')||'<p class="advnote">沒有符合的營寨。</p>'
+}
+function viewCamp(i,locate=false){
+ let c=outposts[i];activeCamp=i;hideQuick();$('tip').hidden=true;
+ if(locate){$('advisor').close();syncCamp(true);setView(c.x,c.z,Math.max(zoom,1.25/fitK))}
+ const {near}=nearCamp(c,sourceSet());
+ $('campTitle').textContent=c.lv+' 級黑山軍營寨';
+ $('campInfo').innerHTML='<div class="between"><b class="gold">'+Z[c.state]+'　('+c.x+', '+c.z+')</b><small>'+(near?'同州路線最近 '+near.name:'此州尚無路線')+'</small></div><p>'+campText(c)+'</p><p class="mint">參與討伐獎勵　'+c.gold+' 元寶、聚義令 ×1</p><p>聯盟氣象令 ×1'+(c.lv>=3?'，另有聯盟拍賣品（紫星石 ×'+(c.lv>=7?6:4)+'、橙星石 ×'+(c.lv>=7?2:1)+' 等）':'')+'。黑山聲望數值未列，未加入聲望試算。</p>'+
+ c.plans.map(([k,n])=>'<div class="rankRow"><span class="gold">'+tactics[k]+' ×'+n+'</span><span>'+tacticUse[k]+'</span></div>').join('')+
+ '<p class="advnote">須與聯盟領地接壤。破寨門後限時約 60 分鐘，先清精銳、頭目和弩臺，再擊敗首領才有獎勵。成功後不再恢復，失敗則重置。氣象效果敵我皆受，使用前先確認冷卻與次數。</p><div class="flex">'+campButton(c)+'<button data-pane="camp" class="compact">全部營寨</button></div>';
+ if(!$('campDetail').open)$('campDetail').showModal()
+}
+function campAt(x,y,gap=0){
+ let best=-1,d=9+gap;
+ if(L.camp)for(let c of outposts){let l=Math.hypot(x-worldX(c.x),y-worldY(c.z));if(l<d){best=c.i;d=l}}
+ return best
+}
+function drawAdvice(){
+ const isCity=!$('cityPane').hidden;
+ for(let b of $('advisor').querySelectorAll('[data-pane]'))b.setAttribute('aria-pressed',(b.dataset.pane==='city')===isCity);
+ isCity?showChoices():renderCamps()
+}
+function showAdvice(pane='city',goal=''){
+ hideQuick();$('campDetail').close();
+ $('cityPane').hidden=pane!=='city';$('campPane').hidden=pane==='city';
+ if(goal){$('goal').value=goal;$('revenueZone').value=''}
+ drawAdvice();if(!$('advisor').open)$('advisor').showModal();
+ $('advisor').querySelector('.advbody').scrollTop=0
+}
+function setupBonuses(){
+ const zones='<option value="">全部州別</option>'+Z.map((s,j)=>'<option value="'+j+'">'+s+'</option>').join('');
+ $('campZone').innerHTML=zones.slice(0,zones.lastIndexOf('<option'));
+ $('revenueZone').innerHTML=zones;$('campLv').innerHTML+=campRanks.map(([l])=>'<option value="'+l+'">'+l+' 級</option>').join('');
+ for(let k of ['basis','goal','revenueZone','campZone','campLv','campSort'])$(k).onchange=drawAdvice;
+ $('mapBenefit').onchange=()=>{refresh()};
+ syncCamp(L.camp)
+}
+
 function listInit(){
  initCompare();
  $('ceiling').onchange=()=>{second=false;renderPlan()};
@@ -441,8 +675,9 @@ function listInit(){
  splitInit();$('start').value=5011;$('end').value=13001;$('via').value=$('via2').value='';
  $('pairZone').onchange=()=>{if($('pairZone').value)setCampaign($('pairZone').value);else showCampaign()};
  $('why').onclick=()=>$('logic').showModal();
- $('layers').innerHTML=Object.keys(L).map(k=>'<label><input type="checkbox" data-layer="'+k+'" '+(L[k]?'checked':'')+'>'+label[k]+'</label>').join('')+'<p class="notice">選中地點、相鄰點和規劃路線優先顯示。神獸城以紫點標出。地道用淡紫虛線。</p>';
- $('layers').onchange=e=>{let k=e.target.dataset.layer;if(!k)return;L[k]=+e.target.checked;if(k==='ridge'||k==='zone')build();refresh()};
+ $('layers').innerHTML='<div class="advnote">地圖收益標籤</div><select id="mapBenefit" aria-label="地圖收益標籤"><option value="">不加標籤</option><option value="pub">酒肆／酒館</option><option value="settle">問鼎／霸業</option><option value="fight">對玩家攻防</option><option value="drill">預備兵徵募</option><option value="res">資源產出</option><option value="rep">城池聲望</option></select>'+Object.keys(L).map(k=>'<label><input type="checkbox" data-layer="'+k+'" '+(L[k]?'checked':'')+'>'+label[k]+'</label>').join('')+'<p class="notice">選中地點、相鄰點和規劃路線優先顯示。神獸城以紫點標出。地道用淡紫虛線。</p>';
+ setupBonuses();
+ $('layers').onchange=e=>{let k=e.target.dataset.layer;if(!k)return;L[k]=+e.target.checked;if(k==='camp')syncCamp(L.camp);if(k==='ridge'||k==='zone')build();refresh()};
  $('layerBtn').onclick=()=>{$('layers').hidden=!$('layers').hidden;$('layerBtn').setAttribute('aria-expanded',!$('layers').hidden)};
  $('closeQuick').onclick=()=>{hideQuick();C.focus({preventScroll:true})};
  $('lev1').onclick=()=>{lowCities=!lowCities;$('lev1').setAttribute('aria-pressed',lowCities);if(lowCities){L.label=1;$('layers').querySelector('[data-layer=label]').checked=true;toast('點綠圈中的 1 級城，再選「設為起點」')}refresh()};
@@ -463,15 +698,24 @@ function listInit(){
   if(e.target.tagName==='DIALOG')e.target.close();
   if(!el)return;
   if('close' in d)el.closest('dialog').close();
+  if('advice' in d)showAdvice('city',d.advice);
+  if('camps' in d)syncCamp(!L.camp);
+  if(d.pane)showAdvice(d.pane);
+  if('field' in d)viewCamp(+d.field,true);
+  if('hunt' in d||'emptyhunts' in d){
+   let i=+d.hunt;
+   if('emptyhunts' in d)campPicks.clear();else if(campPicks.has(i))campPicks.delete(i);else campPicks.add(i);
+   renderPlan();if($('campDetail').open)viewCamp(i)
+  }
   if(d.jump){el.closest('dialog')?.close();choose(d.jump)}
   if('zone' in d)toZone(d.zone);
   if(d.coord){let [x,z]=d.coord.split(',').map(Number);setView(x,z,Math.max(zoom,6));point={x,z};toast('已定位 '+x+' , '+z)}
   if(el.closest('#results')){$('search').value='';$('search').blur()}
   if(d.plan)setCampaign(d.plan);
-  if('fork'in d||d.cut){
-   hideQuick();autoFork=false;let id=d.cut?+d.cut:selected;
+  if('fork'in d||d.cut||d.extra){
+   hideQuick();autoFork=false;let id=d.extra?+d.extra:d.cut?+d.cut:selected;
    if(d.cut==='all')targets=[];else if(targets.includes(id))targets=targets.filter(i=>i!==id);else if(route.length&&!route.includes(id))targets.push(id);
-   renderPlan();toast(targets.includes(id)?'已加入支線，主線不變':'已移除支線')
+   renderPlan();if(!$('advisor').open)toast(targets.includes(id)?'已加入支線，主線不變':'已移除支線')
   }
   if(d.set){hideQuick();if(d.set!=='via'||presetVia)dropAutoVia();let field=d.set;if(field==='via'&&$('via').value&&+$('via').value!==selected)field='via2';$(field).value=selected;second=false;renderPlan();toast(by(selected).name+' 已設為'+({start:'起點',via:'途經點',end:'終點'})[d.set])}
   if(d.tag||d.unblock||d.reset){
@@ -501,20 +745,25 @@ function measure(){let p=Array.from(pointers.values()),[x,y]=p[0],q=p[1];return 
 function resetDrag(){if(!pointers.size)return;let [x,y,l]=measure();origin={x,y,l,zoom,x0:invX(x),z0:invZ(y)}}
 function look(x,y){
  if(!$("quick").hidden)return;
- let id=hit(x,y),tip=$('tip'),o=by(id);if(hover!==id){hover=id;refresh()}C.style.cursor=id?'pointer':'grab';
+ let id=hit(x,y),tip=$('tip'),o=by(id),camp=outposts[campAt(x,y)];
+ if(camp&&(!o||Math.hypot(x-worldX(camp.x),y-worldY(camp.z))<Math.hypot(x-worldX(o.x),y-worldY(o.z)))){
+  C.style.cursor='pointer';tip.innerHTML='<b>'+camp.lv+' 級黑山軍營寨</b> · '+Z[camp.state]+'<br>'+camp.gold+' 元寶、聚義令 ×1<br>('+camp.x+', '+camp.z+') · 點開看計策';tip.hidden=false;
+  tip.style.left=Math.max(3,Math.min(x+16,W-tip.offsetWidth-5))+'px';tip.style.top=Math.max(3,Math.min(y+14,H-tip.offsetHeight-5))+'px';return
+ }
+ if(hover!==id){hover=id;refresh()}C.style.cursor=id?'pointer':'grab';
  let X=Math.round(invX(x)),Y=Math.round(invZ(y)),g=terrain[(N-1-Y)*N+X];
  if(X<0||Y<0||X>=N||Y>=N||g>>4>12){tip.hidden=true;return}
  let detail='';
  if(!o&&K>.32){
   let a=(u,v)=>Math.hypot(worldX(u)-x,worldY(v)-y)<11;
-  if(L.camp){let camp=camps.find(([u,v])=>a(u,v));if(camp)detail=camp[2]+' 級黑山軍營寨'}
+
   if(L.bridge&&br.some(([u,v])=>a(u,v)))detail='橋梁';
   if(L.pass&&passes.some(([u,v])=>a(u,v)))detail='限時通道 · 開放依遊戲';
   if(L.tunnel){let t=tgs.find(([i,n,u,v])=>a(u,v));if(t)detail=t[1]+'地道 → '+t[4].map(i=>tgs[i-1][1]).join('、')}
  }
  if(!o&&!detail&&K<.52){tip.hidden=true;return}
  let kind=['平地','阻擋區','橋梁','山脈','水域','岩壁','城寨','斜坡','城防','關口','深水','淺水'][g&15];
- tip.innerHTML=o?'<b>'+o.name+'</b>　'+o.lv+' 級'+typ(o)+'<br>'+title(o)+'　('+o.x+', '+o.z+')<br>直連　'+around(o).map(m=>m.name).join('、'):(detail||kind)+'　'+Z[g>>4]+'<br>('+X+', '+Y+')';
+ tip.innerHTML=o?'<b>'+o.name+'</b>　'+o.lv+' 級'+typ(o)+'<br>'+title(o)+'　('+o.x+', '+o.z+')<br>'+bonusName(o)+' · 聲望 '+fmt(o.rep)+'<br>直連　'+around(o).map(m=>m.name).join('、'):(detail||kind)+'　'+Z[g>>4]+'<br>('+X+', '+Y+')';
  tip.hidden=false;tip.style.left=Math.max(3,Math.min(x+16,W-tip.offsetWidth-7))+'px';tip.style.top=Math.max(3,Math.min(y+19,H-tip.offsetHeight-6))+'px'
 }
 C.onpointerdown=e=>{if(e.button!==0)return;hideQuick();C.setPointerCapture(e.pointerId);pointers.set(e.pointerId,pos(e));moved=pointers.size>1;resetDrag();$('tip').hidden=true;C.style.cursor='grabbing'};
@@ -524,7 +773,7 @@ C.onpointermove=e=>{let [x,y]=pos(e);if(!pointers.has(e.pointerId)){if(e.pointer
  moved=true;hover=0;let q=Math.min(35,Math.max(1,origin.zoom*(l&&origin.l?l/origin.l:1)));setView(origin.x0-(u-W/2)/(q*fitK),origin.z0+(v-H/2)/(q*fitK*R),q)
 };
 C.onpointerup=e=>{if(!pointers.has(e.pointerId))return;let [x,y]=pos(e);pointers.delete(e.pointerId);
- if(!moved){let id=hit(x,y,e.pointerType==='touch'?8:0);if(id){point=null;choose(id,false);openQuick(id)}else if(e.pointerType==='touch'){look(x,y);setTimeout(()=>$('tip').hidden=true,2600)}}
+ if(!moved){let id=hit(x,y,e.pointerType==='touch'?8:0);let ci=campAt(x,y,e.pointerType==='touch'?6:0);if(ci>=0&&(!id||Math.hypot(x-worldX(outposts[ci].x),y-worldY(outposts[ci].z))<Math.hypot(x-worldX(by(id).x),y-worldY(by(id).z)))){viewCamp(ci)}else if(id){point=null;choose(id,false);openQuick(id)}else if(e.pointerType==='touch'){look(x,y);setTimeout(()=>$('tip').hidden=true,2600)}}
  if(pointers.size)resetDrag();C.style.cursor='grab'
 };
 C.onpointercancel=e=>{pointers.delete(e.pointerId);moved=true;resetDrag()};C.onpointerleave=()=>{$('tip').hidden=true;hover=0;refresh()};
