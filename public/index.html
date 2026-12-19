@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="dark"><title>AS26 九州行軍圖 · 三國群英傳：策定九州 S2 凌空對決</title><meta name="description" content="S2 凌空對決互動地圖。從 1 級城規劃進軍路線，查詢 142 座城池、33 個關口與 216 條連線，支援雙盟推演與封鎖改道。">
+<meta name="color-scheme" content="dark"><title>九州行軍圖 · 三國群英傳：策定九州 S2 凌空對決</title><meta name="description" content="S2 凌空對決互動地圖。從 1 級城規劃進軍路線，查詢 142 座城池、33 個關口與 216 條連線，支援雙盟推演與封鎖改道。">
 <style>
 :root{--fg:#edf2e9;--muted:#9eb4af;--bg:#101d20;--card:#17292b;--line:#2b4142;--gold:#f1c67a;--mint:#8fe0c1;--red:#ff998e;--serif:"Noto Serif TC","Songti TC","PMingLiU",serif}
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden}body{font:14px/1.45 "Microsoft JhengHei",system-ui,sans-serif;background:var(--bg);color:var(--fg);display:flex;flex-direction:column}button,input,select{font:inherit;color:inherit}button,select,input{background:#192c2e;border:1px solid #365052;border-radius:7px;padding:8px 11px;min-width:0}button,select{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}button:hover,select:hover{background:#294145;border-color:#78938b}button:active{transform:translateY(1px)}button:disabled{opacity:.43;cursor:default}button[aria-pressed=true],button.active{color:var(--gold);border-color:#b0945f;background:#393626}input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}input[type=checkbox]{accent-color:var(--gold);width:17px;height:17px;margin:0}
@@ -33,8 +33,10 @@ dialog{color:var(--fg);background:#132326;border:1px solid #546b67;border-radius
 @media(max-width:850px){.mapctrl{gap:4px}.mapctrl>button{padding:6px}.mapctrl select{width:94px}}
 @media(max-width:445px){.mini{top:60px}}
 @media(max-width:355px){.mapctrl{gap:3px;padding:4px}.mapctrl select{width:84px}.mapctrl>button{font-size:12px;padding:6px 4px}}
+.march{padding:9px 10px;margin-top:8px;border-radius:8px;background:#1b3331;border:1px solid #334d48}.march b{color:#f8d99c;font-size:14px}.march .notice{margin:7px 0 0}.march .bare{padding:2px 0}#campaign{display:flex;gap:5px;margin-top:7px}#campaign button{flex:1;padding:6px 2px;font-size:12px}#routeList button{gap:4px}#routeList .num{min-width:15px;font-size:10px;line-height:16px}#routeList button{font-size:12px;padding:3px 5px}
+.route-fields .extra{grid-row:4}#pairZone{width:100%;margin-top:7px;font-size:12px;padding:6px;background:#12282a;color:#f1e4c5}#campaign button{padding:6px 1px}#routeList .iscap{border-color:#947941}#planner .route-fields{gap:5px}
 </style></head><body>
-<header><div class="brand"><div class="seal">令</div><div><h1>九州行軍圖</h1><small>AS26　／　S2 凌空對決</small></div></div><div class="counts"><b>142</b> 城 <b>33</b> 關 <b>216</b> 連線</div><div class="spacer"></div>
+<header><div class="brand"><div class="seal">令</div><div><h1>九州行軍圖</h1><small>S2　／　凌空對決</small></div></div><div class="counts"><b>142</b> 城 <b>33</b> 關 <b>216</b> 連線</div><div class="spacer"></div>
 <div class="search"><svg width="17" height="17" fill="none" stroke="#99b7af" stroke-width="1.7"><circle cx="7" cy="7" r="5.5"/><path d="M11 11l5 5"/></svg><input id="search" autocomplete="off" aria-label="搜尋城關、州或座標" placeholder="搜城關、州名或座標　/"><div id="results" class="results" hidden></div></div>
 <button id="dual" class="gold">雙盟推演</button><button id="indexBtn">城關總表</button><button id="helpBtn">說明</button></header>
 <main><div class="maparea" id="area"><canvas id="map" tabindex="0" aria-label="凌空對決沙盤。可拖曳、用滾輪或雙指縮放。所有城關也可以在城關總表查詢。"></canvas>
@@ -50,7 +52,9 @@ dialog{color:var(--fg);background:#132326;border:1px solid #546b67;border-radius
 <div id="tip" class="floating" hidden></div><div class="status" role="status" id="toast" hidden></div></div>
 <aside id="side"><section id="info"></section><div id="duoBox" hidden></div><section id="planner">
 <div class="between"><h3>進軍規劃</h3><button id="clear" class="bare compact muted">清空路線</button></div>
-<div class="route-fields"><label>起點<select id="start"></select></label><button class="swap icon" id="swap" title="交換起終點" aria-label="交換起終點">⇅</button><label>終點<select id="end"></select></label><label class="via">途經<select id="via"></select></label></div>
+<div class="march"><div class="between"><b>1 級城 → 許都</b><button class="bare compact mint" id="why">怎麼選的？</button></div>
+<div id="campaign"><button data-plan="pair">雙州府</button><button data-plan="rise">逐級</button><button data-plan="rush">直攻</button><button data-plan="capital">取晉陽</button></div><select id="pairZone" aria-label="先拿 4、9 級州府的六州方案"><option value="">選州比較 · 先拿 4 級及 9 級州府</option><option value="pair5011">幽州 · 令支 → 廣陽 → 晉陽  18段</option><option value="pair1011">揚州 · 句章 → 豫章 → 汝南  18段</option><option value="pair3008">巴蜀 · 嚴道 → 廣漢 → 南陽  18段</option><option value="pair6012">青徐 · 海西 → 琅琊 → 晉陽  19段</option><option value="pair2010">交州 · 居風 → 蒼梧郡 → 汝南  19段</option><option value="pair4012">涼州 · 上祿 → 安定 → 晉陽  19段</option></select><p class="notice" id="rationale"></p></div>
+<div class="route-fields"><label>起點<select id="start"></select></label><button class="swap icon" id="swap" title="交換起終點" aria-label="交換起終點">⇅</button><label>終點<select id="end"></select></label><label class="via">途經 1<select id="via"></select></label><label class="via extra">途經 2<select id="via2"></select></label></div>
 <div class="between"><div class="flex"><button data-cost="steps" class="compact">最少連線</button><button data-cost="gates" class="compact">最少過關</button></div><button class="compact bare mint" id="alternative">看備線</button></div>
 <label class="capline">關口等級上限<select id="ceiling"><option value="99">不限</option><option value="4">4 級 · 出生州出關</option><option value="8">8 級 · 鄰州增援</option><option value="9">9 級 · 進司隸</option><option value="11">11 級 · 司隸內轉進</option><option value="12">12 級 · 許都</option></select></label><div id="routeSummary"></div><div id="routeList"></div><div id="blocked" class="flex"></div>
 <div class="flex" style="margin-top:12px"><button id="fit" class="primary" style="flex:1">看整條路線</button><button id="copy">複製計畫</button></div>
@@ -60,8 +64,18 @@ dialog{color:var(--fg);background:#132326;border:1px solid #546b67;border-radius
 <section id="team"></section>
 </aside></main>
 <dialog id="index"><div class="dh"><h2>城關總表</h2><span id="rowCount" class="muted"></span><div class="spacer"></div><button class="icon bare" data-close aria-label="關閉">×</button></div><div class="filters"><input placeholder="搜尋名稱或相鄰地點" id="filter" aria-label="篩選城關"><select id="stateFilter" aria-label="篩選州別"></select><select id="kindFilter" aria-label="篩選種類"><option value="">全部類型</option><option value="city">城池</option><option value="lev1">1 級城</option><option value="gate">關口</option><option value="cap">首府</option><option value="boss">神獸城</option><option value="tag">已標記</option></select></div><div class="tablebox"><table><thead><tr><th>等級 · 地點</th><th>州別</th><th>座標</th><th>直接相連的城關</th></tr></thead><tbody id="rows"></tbody></table></div></dialog>
-<dialog id="guide" style="max-width:730px"><div class="dh"><h2>AS26 選州與分工</h2><div class="spacer"></div><button class="icon bare" data-close aria-label="關閉">×</button></div>
+<dialog id="logic" style="max-width:590px"><div class="dh"><h2>先拿兩座州府，還是直攻許都？</h2><div class="spacer"></div><button class="icon bare" data-close aria-label="關閉說明">×</button></div><div class="article">
+<h3>雙州府 · 幽州令支，18 段、3 關</h3><p>先取 4 級廣陽和 9 級晉陽，再往許都。從漁陽入廣陽、走上穀離開，從雁門郡入晉陽、走太原郡離開。這樣沒有重複城關，途中會回到較低等級的城。代郡、廣成關和河內郡是需要另外攻下的關口。</p>
+<p>試算 24 座 1 級城，依序經本州首府、一座二級州首府到許都。優先少走連線，其次少重複城關、少過關，再比座標直線總長。幽州、揚州、巴蜀皆可 18 段且不折返，令支這條的座標總長最短。關中若有強盟，揚州句章或巴蜀嚴道也值得考慮。</p>
+<p>若已落青徐，從海西經琅琊、晉陽走 19 段可不折返。若要從下密起步，改走琅琊、汝南亦可 19 段不折返。下拉選單可直接比較六州主線。</p>
+<h3>逐級 · 青徐下密，14 段、3 關</h3><p>比較 24 座 1 級城，先找出等級不倒退、不跳級、城關不重複的路線，再比段數和關口數。12 條路線同為 14 段、3 關。按遊戲座標把每一段的直線長度相加，下密這條最短。地形、守軍和敵盟會影響實際耗時。</p>
+<p>從青徐經 4 級平原郡進關中，再破 9 級廣成關到司隸東。取 10 級臨汾後，經東垣、河東郡，最後過 12 級河內郡進許都。這條路不經州府，平原郡和廣成關是關口。</p>
+<h3>直攻許都 · 13 段，3 關</h3><p>若能直接打 11 級東垣，廣成關後可以跳過臨汾，省一段。逐級方案適合逐步提升攻城強度，並非遊戲強制要求。</p>
+<h3>先取晉陽 · 17 段，3 關</h3><p>若優先爭取霸業，在中山轉向太原郡、晉陽。這條方案再經太原郡和中山回到主線，之後直攻東垣。比直攻多 4 段，需評估接防和回援人力。</p>
+<p class="muted">上列為未封鎖時的路線。使用預設按鈕會保留勢力標記、取消關口等級上限並重新計算。臨時封鎖可能改變結果。</p></div></dialog>
+<dialog id="guide" style="max-width:730px"><div class="dh"><h2>S2 選州與分工</h2><div class="spacer"></div><button class="icon bare" data-close aria-label="關閉">×</button></div>
 <div class="article">
+<h3>兼取 4、9 級首府，優先幽州</h3><p>令支出發，先後拿廣陽、晉陽，從太原郡續攻廣成關。全程 18 段，不折返。關中爭奪激烈時可切換同為 18 段的揚州或巴蜀。</p><h3>逐級推進到許都，優先青徐</h3><p>若首要目標是逐級推進到許都，選青徐下密，走平原郡、廣成關、河內郡。若要爭二級州首府，可從中山轉太原郡、晉陽，或依各盟落州重新選線。</p>
 <h3>選出生州，先看能去哪個二級州</h3>
 <p>若還沒決定要打江漢或中州，可以選交州。可往西打江漢，也可往東打中州。若已談妥由你們拿江漢南陽，改選巴蜀，兩個 4 級關都通江漢，州府到南陽各 6 段，任一路受阻仍有另一條。幽州打晉陽、揚州打汝南也有同樣優勢。</p>
 <h3>六州的 12 個出關選擇</h3>
@@ -79,11 +93,11 @@ dialog{color:var(--fg);background:#132326;border:1px solid #546b67;border-radius
 <dialog id="help"><div class="dh"><h2>讀圖與資料說明</h2><div class="spacer"></div><button class="icon bare" data-close aria-label="關閉">×</button></div><div class="article">
 <h3>從 1 級城排路線</h3><p>按「1 級城」標出起手城，再點地圖上的城或地名，從小框選「設為起點」。點目標城選「設為終點」，也能用「途經」指定要走的關口。按空白處或 Esc 可關閉小框。若地名重疊，放大或從「城關總表」篩選 1 級城。</p><h3>白線查直連，金線排進軍</h3><p>點城或關，亮起的白線與右側清單就是全部直接鄰點。金線是你選定的進軍順序，線條相交處不代表能轉向。綠色圓環標起點，橘紅圓環標終點。全圖會避讓文字，放大即可讀取所有地名。按 / 搜尋，雙擊地圖放大，雙指可縮放。</p>
 <h3>州別與地勢</h3><p>六個出生州包圍關中、江漢、中州。司隸細分南、西、東與中央許都。橙色菱形為關口，含名稱沒有「關」的地點。黑綠起伏為山脈、岩壁與阻擋地，藍色為水域。白色州界依地圖格重繪。橋、限時通道、黑山軍、神獸城與地道可在圖層切換。</p>
-<h3>如何比較方案</h3><p>依序指定起點、終點，可加一個必經點。最少連線以段數為先，同段數優先少過關。最少過關則相反。開季可將「關口等級上限」設為 4 級，避開經過 8 級關的備線。此設定只限制關口，城池等級不受影響。備線在主線上逐段排除一段後重算，選成本最低的不同走法，仍可能共用部分路段。封鎖標記才會排除路線，敵盟標記只改顏色。途經支線可能需要原路折返。</p>
+<h3>如何比較方案</h3><p>依序指定起點、終點，可依順序加兩個必經點。點地圖上的「途經」會先取代推薦方案的預設途經點，再點第二座城的「途經」即可接續。最少連線以段數為先，同段數優先少過關。最少過關則相反。開季可將「關口等級上限」設為 4 級，避開經過 8 級關的備線。此設定只限制關口，城池等級不受影響。備線在主線上逐段排除一段後重算，選成本最低的不同走法，仍可能共用部分路段。封鎖標記才會排除路線，敵盟標記只改顏色。途經支線可能需要原路折返。</p>
 <p>虛線對應遊戲大地圖的城關關係。城池接壤、烽火台範圍、橋梁通行、賽季進度與外交權限請以當下遊戲為準。地道顯示配置內群組與出入口，不納入城關最短路。限時通道另列，未假設已開放。</p>
 <h3>雙盟推演</h3><p>點上方「雙盟推演」可開啟兩盟同攻江漢的試排。你也可以排好友盟路線後按「把這條線設為友盟路線」，再改自己的起終點。青色代表固定的友盟計畫，金色代表目前編輯中的路線。右側列出共同經過的城關，若你標記封鎖，固定的友盟路線只會提示風險，不會自動變更。</p>
 <h3>資料範圍</h3><p>已核對 MuMu APK 及 PC 更新包，兩者的城池與關口資料表逐位元組一致。圖中以繁中 PC 更新版「凌空對決」的城關、州別與連線表，以及官方同劇本 3648 × 3648 地形格重繪。內部地圖編號 3 對應本批 S2。142 城與 33 關共 175 個節點，216 條雙向關係。座標為遊戲 X、Z，北方數值較大。圖示與山脈陰影是示意繪製，未包含伺服器即時佔領情況。</p>
-<p>依<a href="https://str.uj.com.tw/guide.php?class=194&id=992" target="_blank" rel="noopener">官方賽季預告</a>，司隸首府為問鼎目標，未問鼎而持有二級州首府的聯盟可得霸業。<a href="https://str.uj.com.tw/news-content.php?news=12046&class=02" target="_blank" rel="noopener">AS26 分組公告</a></p>
+<p>依<a href="https://str.uj.com.tw/guide.php?class=194&id=992" target="_blank" rel="noopener">官方賽季預告</a>，司隸首府為問鼎目標，未問鼎而持有二級州首府的聯盟可得霸業。</p>
 <p class="muted">地圖資料已內嵌在網頁。規劃和標記只保留在本頁記憶體中，重新載入會重設。關閉前可複製規劃文字。</p></div></dialog>
 <dialog id="compare" style="max-width:560px"><div class="dh"><h2>雙盟推演</h2><div class="spacer"></div><button class="icon bare" data-close aria-label="關閉">×</button></div>
 <div class="article"><div class="between"><b class="gold">兩盟的出生州與目標</b><button class="compact mint" data-guide>選州與分工</button></div><p>依目前關口等級上限與封鎖標記試排。</p>
@@ -147,7 +161,7 @@ function build(){
  }
  con.putImageData(buf,0,0);small.width=small.height=1300;let a=small.getContext('2d');a.imageSmoothingQuality='high';a.drawImage(field,0,0,1300,1300);
 }
-let W,H,fitK,K,cx=1824,cz=1824,zoom=1,dpr,selected=3001,hover=0,pin=[],route=[],second=false,weight='steps',tags={},pickedZone=-1,markers=[],frame=0,point=null,tm,lowCities=false;
+let W,H,fitK,K,cx=1824,cz=1824,zoom=1,dpr,selected=5011,hover=0,pin=[],route=[],second=false,weight='steps',tags={},pickedZone=-1,markers=[],frame=0,point=null,tm,lowCities=false;
 const tagColors={own:'#6af2bc',ally:'#6bbdff',foe:'#ff8386',avoid:'#ff5f53'},tagNames={own:'我盟',ally:'友盟',foe:'敵盟',avoid:'封鎖'};
 let worldX=x=>W/2+(x-cx)*K,worldY=z=>H/2+(cz-z)*K*R,invX=x=>cx+(x-W/2)/K,invZ=y=>cz-(y-H/2)/(K*R);
 function toast(t){$('toast').hidden=false;$('toast').textContent=t;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,2500)}
@@ -241,7 +255,8 @@ function draw(){
  }
  if(point){let x=worldX(point.x),y=worldY(point.z);disk(x,y,10,null,'#fff1a3',2);line(x-16,y,x+16,y,'#fff1a3',1);line(x,y-16,x,y+16,'#fff1a3',1)}
  $('percent').textContent=Math.round(zoom*100)+'%';$('minus').disabled=zoom<=1;$('plus').disabled=zoom>=35;
- $('miniBox').hidden=zoom<1.2;$('hint').hidden=zoom>=1.2;
+ const miniConflict=markers.some(m=>(m.hot||m.active)&&m.x>W-(W<=850?136:192)&&m.y<(W<=445?156:W<=850?117:192));
+ $('miniBox').hidden=zoom<1.2||miniConflict;$('hint').hidden=zoom>=1.2;
  if(zoom>=1.2){mc.drawImage(small,0,0,310,250);mc.fillStyle='#07151988';let a=invX(0)/N*310,b=(N-invZ(0))/N*250,u=W/(K*N)*310,v=H/(K*R*N)*250;mc.beginPath();mc.rect(0,0,310,250);mc.rect(a,b,u,v);mc.fill('evenodd');mc.strokeStyle='#ffedba';mc.lineWidth=3;mc.strokeRect(a,b,u,v);$('coords').textContent=Math.round(cx)+' , '+Math.round(cz)}
 }
 const around=o=>o.adj.map(by),cls=o=>o.cap?'iscap':o.gate?'isgate':'',flag=o=>tags[o.id]?'<i class="dot" style="background:'+tagColors[tags[o.id]]+'"></i>':'';
@@ -266,7 +281,7 @@ function presets(i=2){
  $('preset').innerHTML=[3,4,5,2,1,0].map(j=>'<button class="'+(i===j?'active':'')+'" data-preset="'+j+'">'+Z[j]+'<small>'+[...new Set(exits(j).map(o=>Z[o.states[1]]))].join('／')+'</small></button>').join('');
  $('outlets').innerHTML='<p class="notice">'+Z[i]+' · 選擇指定出口</p><div class="flex" style="margin-top:5px">'+exits(i).map(o=>'<button class="compact isgate" data-exit="'+o.id+'">'+o.name+' → '+Z[o.states[1]]+'</button>').join('')+'</div>'
 }
-function presetGo(i,gateID){let a=zoneCap(i),gate=gateID?by(gateID):exits(i)[0],b=zoneCap(gate.states[1]);$('start').value=a.id;$('end').value=b.id;$('via').value=gateID||'';second=false;presets(i);choose(a.id,false);viewRoute()}
+function presetGo(i,gateID){presetVia=false;$('via2').value='';let a=zoneCap(i),gate=gateID?by(gateID):exits(i)[0],b=zoneCap(gate.states[1]);$('start').value=a.id;$('end').value=b.id;$('via').value=gateID||'';second=false;presets(i);choose(a.id,false);viewRoute()}
 function renderTeam(){
  let V=Object.keys(tags);$('team').innerHTML='<div class="between"><h3>勢力標記</h3>'+(V.length?'<button class="bare compact muted" data-reset="marks">清空標記</button>':'')+'</div>'+(V.length?Object.keys(tagNames).map(t=>{let ns=V.filter(id=>tags[id]===t);return ns.length?'<div class="flex" style="margin-top:8px"><small>'+tagNames[t]+'</small>'+ns.map(i=>nb(by(i),true)).join('')+'</div>':''}).join(''):'<p class="notice">選取城關後點我盟、友盟、敵盟或封鎖，再點一次即可取消。封鎖會觸發改道。</p>')+'<p class="notice">標記與路線只保留至本頁關閉或重載。</p>'
 }
@@ -279,11 +294,14 @@ function shortest(s,e,ban){
   for(let v of by(u).adj){if(ban===key(u,v)||tags[v]==='avoid'||over(v))continue;let n=[...p,v],a=price(n);if((d.get(v)??Infinity)<=a)continue;d.set(v,a);q.push(n)}
  }return []
 }
-function findroute(s,e,v,ban){
- if(!v||s===v||e===v)return shortest(s,e,ban);
- let a=shortest(s,v,ban),b=shortest(v,e,ban);return a.length&&b.length?[...a,...b.slice(1)]:[]
+const viaPairs=[[5011,5001,9001,[5011,5006,5003,5001,5002,109,9017,9014,9003,9001,9002,9008,9006,9004,113,12004,12001,127,13001]],[1011,1001,7001,[1011,1007,1003,1001,1002,101,7016,7014,7002,7001,7003,7010,7007,7005,114,12005,12001,127,13001]],[3008,3001,8001,[3008,3004,3002,3001,3003,105,8017,8014,8003,8001,8002,8008,8006,8004,117,11004,11001,126,13001]],[6012,6001,9001,[6012,6006,6003,6001,6002,111,9015,9011,9008,9002,9001,9003,9010,9007,9005,118,11005,11001,126,13001]],[2010,2001,7001,[2010,2005,2002,2001,2003,103,7015,7011,7008,7002,7001,7003,7010,7007,7005,114,12005,12001,127,13001]],[4012,4001,9001,[4012,4007,4003,4001,4002,108,9018,9012,9010,9003,9001,9002,9008,9006,9004,113,12004,12001,127,13001]]];
+function findroute(s,e,v,ban,w){
+ if(!s||!e)return [];
+ const path=viaPairs.find(([i,a,b])=>s===i&&e===13001&&v===a&&w===b)?.[3];
+ if(path&&path.every((i,j)=>tags[i]!=='avoid'&&!over(i)&&(!j||key(i,path[j-1])!==ban)))return path.slice();
+ let all=[s];for(let dest of [v,w,e].filter(Boolean)){let section=shortest(all.at(-1),dest,ban);if(!section.length)return [];all.push(...section.slice(1))}return all
 }
-function plans(s,e,v){let a=findroute(s,e,v),b=[];for(let j=1;j<a.length;j++){let p=findroute(s,e,v,key(a[j],a[j-1]));if(p.length&&(!b.length||price(p)<price(b)))b=p}return [a,b]}
+function plans(s,e,v,w){let a=findroute(s,e,v,null,w),b=[];for(let j=1;j<a.length;j++){let p=findroute(s,e,v,key(a[j],a[j-1]),w);if(p.length&&(!b.length||price(p)<price(b)))b=p}return [a,b]}
 const commonStops=()=>[...new Set(route.filter(i=>pin.includes(i)))];
 function renderDuo(){
  $('pin').disabled=!route.length;
@@ -304,24 +322,42 @@ function initCompare(){
  $('goCompare').onclick=()=>{
   let m=+$('myFrom').value,e=+$('myTo').value,f=+$('allyFrom').value,t=+$('allyTo').value,b=shortest(f,t);
   if(!shortest(m,e).length||!b.length){$('compareWarn').textContent='有路線不通，請檢查等級上限與封鎖標記。';return}
-  pin=b;$('start').value=m;$('end').value=e;$('via').value='';second=false;$('compare').close();presets(by(m).states[0]);choose(m,false);fitBoth()
+  presetVia=false;$('via2').value='';pin=b;$('start').value=m;$('end').value=e;$('via').value='';second=false;$('compare').close();presets(by(m).states[0]);choose(m,false);fitBoth()
  }
 }
+const campaignPaths={"rise":[6010,6004,6002,111,9015,9011,9008,9006,9004,113,12006,12004,12001,127,13001],"rush":[6010,6004,6002,111,9015,9011,9008,9006,9004,113,12004,12001,127,13001],"capital":[6010,6004,6002,111,9015,9011,9008,9002,9001,9002,9008,9006,9004,113,12004,12001,127,13001]},through={rise:12006,rush:0,capital:9001};
+for(let [i,a,b,p] of viaPairs){campaignPaths['pair'+i]=p;through['pair'+i]=a}
+let presetVia=true;
+function dropAutoVia(){if(presetVia)$('via').value=$('via2').value='';presetVia=false}
+function setCampaign(k){
+ if(k==='pair')k='pair5011';
+ const start=campaignPaths[k][0],both=k.startsWith('pair');
+ $('start').value=start;$('end').value=13001;$('via').value=through[k]||'';$('via2').value=both?viaPairs.find(p=>p[0]===start)[2]:'';$('ceiling').value='99';
+ presetVia=true;second=false;weight='steps';presets(by(start).states[0]);choose(start,false);if(route.length)viewRoute();else home()
+}
+function showCampaign(){
+ let match=Object.keys(campaignPaths).find(k=>campaignPaths[k].join(',')===route.join(','));
+ let pair=match?.startsWith('pair');$('pairZone').value=pair?match:'';
+ for(let t of document.querySelectorAll('[data-plan]'))t.setAttribute('aria-pressed',t.dataset.plan===(pair?'pair':match));
+ $('rationale').hidden=!match;
+ $('rationale').textContent=pair?'先拿 4 級'+by(through[match]).name+'、9 級'+by(+$('via2').value).name+'，全程不折返。':({rise:'1 至 13 級逐級推進，經臨汾、不折返。',rush:'廣成關直上 11 級東垣，省下臨汾一段。',capital:'先取關中首府，再回中山，比直攻多 4 段。'})[match]||''
+}
 function renderPlan(){
- let s=+$('start').value,e=+$('end').value,v=+$('via').value,[a,b]=plans(s,e,v);
+ let s=+$('start').value,e=+$('end').value,v=+$('via').value,w=+$('via2').value,[a,b]=plans(s,e,v,w);
  if(!b.length)second=false;
  route=second?b:a;let gates=route.filter(i=>by(i).gate),danger=route.filter(i=>tags[i]==='foe');
  $('alternative').disabled=!b.length;$('alternative').textContent=second?'回主線':'看備線';
  document.querySelectorAll('[data-cost]').forEach(t=>t.setAttribute('aria-pressed',t.dataset.cost===weight));
- $('routeSummary').innerHTML=route.length?'<div class="routetitle"><span class="gold">'+(second?'備線':'主線')+'</span>　<b>'+(route.length-1)+'</b> 段　<b>'+gates.length+'</b> 關　'+(gates.length?'最高 '+Math.max(...gates.map(i=>by(i).lv))+' 級關':(route.length===1?'起終點相同':'無須過關'))+'</div>'+(danger.length?'<p class="red">經敵盟標記　'+danger.map(i=>by(i).name).join('、')+'</p>':'')+(new Set(route).size<route.length?'<p class="gold">途經點需折返，部分路段重複經過。</p>':''):'<p class="notice">'+(!s||!e?'請指定起點與終點。':[s,e,v].some(id=>tags[id]==='avoid')?'起點、終點或途經點已被封鎖。':'找不到連通路線，請檢查關口等級上限與封鎖標記。')+'</p>';
- $('routeList').innerHTML=route.map(i=>'<button data-jump="'+i+'" class="'+cls(by(i))+(i===selected?' current':'')+'" title="'+by(i).lv+' 級 · '+title(by(i))+'">'+flag(by(i))+by(i).name+'</button>').join('<span class="arrow">›</span>');
+ $('routeSummary').innerHTML=route.length?'<div class="routetitle"><span class="gold">'+(second?'備線':'主線')+'</span>　<b>'+(route.length-1)+'</b> 段　<b>'+gates.length+'</b> 關　'+(gates.length?'最高 '+Math.max(...gates.map(i=>by(i).lv))+' 級關':(route.length===1?'起終點相同':'無須過關'))+'</div>'+(danger.length?'<p class="red">經敵盟標記　'+danger.map(i=>by(i).name).join('、')+'</p>':'')+(new Set(route).size<route.length?'<p class="gold">途經點需折返，部分路段重複經過。</p>':''):'<p class="notice">'+(!s||!e?'請指定起點與終點。':[s,e,v,w].some(id=>tags[id]==='avoid')?'起點、終點或途經點已被封鎖。':'找不到連通路線，請檢查關口等級上限與封鎖標記。')+'</p>';
+ $('routeList').innerHTML=route.map(i=>'<button data-jump="'+i+'" class="'+cls(by(i))+(i===selected?' current':'')+'" title="'+by(i).lv+' 級 · '+title(by(i))+'">'+flag(by(i))+'<span class="num">'+by(i).lv+'</span>'+by(i).name+'</button>').join('<span class="arrow">›</span>');
  $('blocked').innerHTML=Object.keys(tags).filter(k=>tags[k]==='avoid').map(i=>'<button class="compact red" data-unblock="'+i+'">'+by(i).name+' ×</button>').join('');
- $('fit').disabled=!route.length;$('copy').disabled=!route.length&&!pin.length&&!Object.keys(tags).length;renderDuo();refresh()
+ $('fit').disabled=!route.length;$('copy').disabled=!route.length&&!pin.length&&!Object.keys(tags).length;renderDuo();showCampaign();refresh()
 }
 function viewRoute(){if(route.length<=1){if(route.length)focus(route[0]);return}focusPoints(route.map(by),104,2.1);$('province').value=''}
 function copyPlan(){
- let s='AS26 ｜ S2 凌空對決\n';
+ let s='九州行軍圖 ｜ S2 凌空對決\n';
  if(route.length){let g=route.filter(i=>by(i).gate);s+=(second?'備線':'主線')+' · '+(route.length-1)+' 段，'+g.length+' 關\n'+route.map(i=>by(i).name+'('+by(i).lv+')').join(' → ')+'\n'+g.map(i=>by(i).name+'　'+title(by(i))+'　('+by(i).x+','+by(i).z+')').join('\n')}
+ if(route.length){let caps=route.filter(i=>by(i).cap&&by(i).lv<13);if(caps.length)s+='\n沿途州府　'+caps.map(i=>by(i).name+'（'+by(i).lv+' 級）').join(' → ')}
  if(pin.length){
   s+='\n友盟路線　'+pin.map(i=>by(i).name+'('+by(i).lv+')').join(' → ');
   if(route.length)s+='\n共同城關　'+(commonStops().map(i=>by(i).name).join('、')||'無');
@@ -359,8 +395,10 @@ function listInit(){
  for(let id of ['province','stateFilter'])$(id).innerHTML='<option value="">全部州別</option>'+options;
  let group=Z.map((n,i)=>'<optgroup label="'+n+'">'+A.filter(o=>!o.gate&&o.states[0]===i).map(o=>'<option value="'+o.id+'">'+o.name+'  ·  '+n+'  '+o.lv+'級</option>').join('')+'</optgroup>').join('')+
  '<optgroup label="關口">'+A.filter(o=>o.gate).sort((a,b)=>a.lv-b.lv).map(o=>'<option value="'+o.id+'">'+o.name+' · '+o.lv+'級關 '+title(o)+'</option>').join('')+'</optgroup>';
- for(let id of ['start','end','via']){$(id).innerHTML='<option value="">'+(id==='via'?'不限':'選擇城關')+'</option>'+group;$(id).onchange=()=>{second=false;renderPlan();if(route.length)viewRoute()}}
- $('start').value=3001;$('end').value=8001;
+ for(let id of ['start','end','via','via2']){$(id).innerHTML='<option value="">'+(id.startsWith('via')?'不限':'選擇城關')+'</option>'+group;$(id).onchange=()=>{if(!id.startsWith('via'))dropAutoVia();else presetVia=false;second=false;renderPlan();if(route.length)viewRoute()}}
+ $('start').value=5011;$('end').value=13001;$('via').value=5001;$('via2').value=9001;
+ $('pairZone').onchange=()=>{if($('pairZone').value)setCampaign($('pairZone').value);else showCampaign()};
+ $('why').onclick=()=>$('logic').showModal();
  $('layers').innerHTML=Object.keys(L).map(k=>'<label><input type="checkbox" data-layer="'+k+'" '+(L[k]?'checked':'')+'>'+label[k]+'</label>').join('')+'<p class="notice">選中地點、相鄰點和規劃路線優先顯示。神獸城以紫點標出。地道用淡紫虛線。</p>';
  $('layers').onchange=e=>{let k=e.target.dataset.layer;if(!k)return;L[k]=+e.target.checked;if(k==='ridge'||k==='zone')build();refresh()};
  $('layerBtn').onclick=()=>{$('layers').hidden=!$('layers').hidden;$('layerBtn').setAttribute('aria-expanded',!$('layers').hidden)};
@@ -372,8 +410,8 @@ function listInit(){
  $('search').oninput=search;$('search').onfocus=search;$('search').onkeydown=e=>{if(e.key==='Enter')$('results').querySelector('button')?.click()};
  $('indexBtn').onclick=()=>{$('index').showModal();filterTable()};$('helpBtn').onclick=()=>$('help').showModal();
  for(let id of ['filter','stateFilter','kindFilter'])$(id).oninput=filterTable;
- $('swap').onclick=()=>{let s=$('start').value;$('start').value=$('end').value;$('end').value=s;second=false;renderPlan()};
- $('clear').onclick=()=>{for(let i of ['start','end','via'])$(i).value='';second=false;renderPlan()};
+ $('swap').onclick=()=>{let s=$('start').value;$('start').value=$('end').value;$('end').value=s;let x=$('via').value;if($('via2').value){$('via').value=$('via2').value;$('via2').value=x}second=false;renderPlan()};
+ $('clear').onclick=()=>{for(let i of ['start','end','via','via2'])$(i).value='';second=false;renderPlan()};
  $('alternative').onclick=()=>{second=!second;renderPlan();viewRoute()};$('copy').onclick=copyPlan;
  document.addEventListener('click',e=>{
   let el=e.target.closest('button'),d=el?.dataset||{};
@@ -387,9 +425,11 @@ function listInit(){
   if('zone' in d)toZone(d.zone);
   if(d.coord){let [x,z]=d.coord.split(',').map(Number);setView(x,z,Math.max(zoom,6));point={x,z};toast('已定位 '+x+' , '+z)}
   if(el.closest('#results')){$('search').value='';$('search').blur()}
-  if(d.set){hideQuick();$(d.set).value=selected;second=false;renderPlan();toast(by(selected).name+' 已設為'+({start:'起點',via:'途經點',end:'終點'})[d.set])}
+  if(d.plan)setCampaign(d.plan);
+  if(d.set){hideQuick();dropAutoVia();let field=d.set;if(field==='via'&&$('via').value&&+$('via').value!==selected)field='via2';$(field).value=selected;second=false;renderPlan();toast(by(selected).name+' 已設為'+({start:'起點',via:'途經點',end:'終點'})[d.set])}
   if(d.tag||d.unblock||d.reset){
    if(d.reset)tags={};else if(d.unblock)delete tags[d.unblock];else if(tags[selected]===d.tag)delete tags[selected];else tags[selected]=d.tag;
+   if(presetVia&&+$('via').value===12006&&tags[12006]==='avoid')dropAutoVia();
    second=false;renderInfo();renderPlan();renderTeam()
   }
   if(d.cost){weight=d.cost;second=false;renderPlan()}
@@ -444,5 +484,5 @@ C.onpointercancel=e=>{pointers.delete(e.pointerId);moved=true;resetDrag()};C.onp
 C.ondblclick=e=>{let [x,y]=pos(e);if(hit(x,y))return;zoomAt(x,y,1.8)};
 C.onwheel=e=>{e.preventDefault();$('tip').hidden=true;hover=0;zoomAt(...pos(e),Math.exp(-Math.max(-240,Math.min(240,e.deltaY*(e.deltaMode===1?16:1)))*.002))};
 mini.onclick=e=>{let [x,y]=pos(e,mini);setView(N*x/mini.clientWidth,N*(1-y/mini.clientHeight),zoom)};
-listInit();presets();renderInfo();renderPlan();renderTeam();build();resize();new ResizeObserver(resize).observe(area);
+listInit();presets(4);renderInfo();renderPlan();renderTeam();build();resize();new ResizeObserver(resize).observe(area);
 </script></body></html>
