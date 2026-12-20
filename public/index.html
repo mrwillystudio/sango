@@ -204,7 +204,7 @@ function build(){
  }
  con.putImageData(buf,0,0);small.width=small.height=1300;let a=small.getContext('2d');a.imageSmoothingQuality='high';a.drawImage(field,0,0,1300,1300);
 }
-let W,H,fitK,K,cx=1824,cz=1824,zoom=1,dpr,selected=5011,hover=0,pin=[],route=[],targets=[5001,9001],forks=[],forkNodes=new Set(),spurLinks=new Map(),autoFork=true,second=false,weight='steps',tags={},pickedZone=-1,markers=[],frame=0,point=null,tm,lowCities=false;
+let W,H,fitK,K,cx=1824,cz=1824,zoom=1,dpr,selected=0,hover=0,pin=[],route=[],targets=[],forks=[],forkNodes=new Set(),spurLinks=new Map(),autoFork=false,second=false,weight='steps',tags={},pickedZone=-1,markers=[],frame=0,point=null,tm,lowCities=false;
 const tagColors={own:'#6af2bc',ally:'#6bbdff',foe:'#ff8386',avoid:'#ff5f53'},tagNames={own:'我盟',ally:'友盟',foe:'敵盟',avoid:'封鎖'};
 let worldX=x=>W/2+(x-cx)*K,worldY=z=>H/2+(cz-z)*K*R,invX=x=>cx+(x-W/2)/K,invZ=y=>cz-(y-H/2)/(K*R);
 function toast(t){$('toast').hidden=false;$('toast').textContent=t;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,2500)}
@@ -259,7 +259,7 @@ function glyph(o,x,y,r,active){
 function draw(){
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.lineCap='round';ctx.lineJoin='round';ctx.imageSmoothingQuality='high';
  let src=K<.32?small:field;ctx.drawImage(src,worldX(0),worldY(N-1),N*K,N*K*R);
- terrainOverlays();const adj=by(selected).adj,showID=hover||selected,rs=new Set(route),ways=new Set(route.slice(1).map((k,i)=>key(k,route[i])));
+ terrainOverlays();const adj=by(selected)?.adj??[],showID=hover||selected,rs=new Set(route),ways=new Set(route.slice(1).map((k,i)=>key(k,route[i])));
  let pact=new Set(pin.slice(1).map((v,i)=>key(pin[i],v)));let paths=E.map(([a,b])=>[a,b,spurLinks.has(key(a,b))?4:ways.has(key(a,b))?3:(a===showID||b===showID)?2:tags[a]==='avoid'||tags[b]==='avoid'?0:1]).sort((a,b)=>a[2]-b[2]);
  for(let [a,b,h] of paths){
   let shared=pact.has(key(a,b));if(!L.road&&h<2&&!shared)continue;
@@ -323,13 +323,15 @@ function openQuick(id){
 function choose(id,recenter=true){hideQuick();selected=+id;hover=0;let o=by(id);if(recenter)focus(id);renderInfo();renderPlan();$('side').scrollTop=0;$('tip').hidden=true;refresh()}
 function renderInfo(){
  let o=by(selected);
+ $('center').disabled=$('info').hidden=!o;
+ if(!o)return;
  $('info').innerHTML='<div class="between"><span class="eyebrow">'+title(o)+'</span><button class="bare compact muted" id="locate">'+o.x+' , '+o.z+'　◎</button></div><div class="name"><h2>'+o.name+'</h2><span class="chip">'+o.lv+' 級 '+typ(o)+'</span>'+(o.boss?'<span class="chip">神獸</span>':'')+flag(o)+'</div><div id="cityGain">'+cityDetails(o)+'</div><div class="between" style="margin-top:11px"><small>直接相連　'+o.adj.length+' 處</small><button class="bare compact mint" id="near">看周邊</button></div><div class="rels">'+around(o).sort((a,b)=>a.lv-b.lv).map(n=>nb(n)).join('')+'</div><div class="actions"><button class="mint" data-set="start">設為起點</button><button data-set="via">途經</button><button class="gold" data-set="end">設為終點</button></div><button class="branchAction rose" data-fork>加入支線</button><div class="flex" style="margin-top:10px"><small>標記</small>'+Object.keys(tagNames).map(k=>'<button class="tag" data-tag="'+k+'" aria-pressed="'+(tags[selected]===k)+'"><i class="dot" style="background:'+tagColors[k]+'"></i>'+tagNames[k]+'</button>').join('')+'</div>';
  $('near').onclick=$('locate').onclick=()=>focus(o.id)
 }
 const zoneCap=i=>A.find(o=>o.states[0]===i&&o.cap),exits=i=>A.filter(o=>o.gate&&o.states.includes(i)&&o.lv===4).sort((a,b)=>a.id-b.id);
-function presets(i=2){
+function presets(i=-1){
  $('preset').innerHTML=[3,4,5,2,1,0].map(j=>'<button class="'+(i===j?'active':'')+'" data-preset="'+j+'">'+Z[j]+'<small>'+[...new Set(exits(j).map(o=>Z[o.states[1]]))].join('／')+'</small></button>').join('');
- $('outlets').innerHTML='<p class="notice">'+Z[i]+' · 選擇指定出口</p><div class="flex" style="margin-top:5px">'+exits(i).map(o=>'<button class="compact isgate" data-exit="'+o.id+'">'+o.name+' → '+Z[o.states[1]]+'</button>').join('')+'</div>'
+ $('outlets').innerHTML=i<0?'':'<p class="notice">'+Z[i]+' · 選擇指定出口</p><div class="flex" style="margin-top:5px">'+exits(i).map(o=>'<button class="compact isgate" data-exit="'+o.id+'">'+o.name+' → '+Z[o.states[1]]+'</button>').join('')+'</div>'
 }
 function presetGo(i,gateID){resetForks();presetVia=false;$('via2').value='';let a=zoneCap(i),gate=gateID?by(gateID):exits(i)[0],b=zoneCap(gate.states[1]);$('start').value=a.id;$('end').value=b.id;$('via').value=gateID||'';second=false;presets(i);choose(a.id,false);viewRoute()}
 function renderTeam(){
@@ -392,6 +394,7 @@ function buildForks(){
  }
  let lines=forks.map(({id,path})=>'<div class="chain">'+(path.length?path.map(i=>nb(by(i),true)).join('<span class="rose">→</span>')+(path.length===1?'<span class="muted">已在路線上</span>':'<span class="rose">＋'+(path.length-1)+' 段 · 聲望 +'+fmt(tally(path.slice(1).map(by).filter(n=>!tags[n.id])))+'</span>'):'<span class="red">'+by(id).name+(route.length?' 暫時無法連通':' 等待主線')+'</span>')+'<button class="cut" data-cut="'+id+'" aria-label="移除'+by(id).name+'支線">×</button></div>').join('');
  $('branches').innerHTML=targets.length?'<div class="between"><b class="rose">分兵支線 · '+spurLinks.size+' 段</b><span class="muted">'+(route.length?'主線 '+(route.length-1)+' 段　合計 '+(route.length-1+spurLinks.size)+' 段':'')+'</span><button class="compact bare muted" data-cut="all">清除</button></div>'+lines+(forkNodes.size&&[...forkNodes].some(i=>tags[i]==='foe')?'<div class="red">支線經敵盟標記</div>':''):'<p class="notice">點城選「加入支線」，可以分兵攻城，保留原本的主線。</p>';
+ if(!selected)return;
  for(let b of document.querySelectorAll('[data-fork]')){let isTarget=targets.includes(selected),onLine=route.includes(selected);b.disabled=!isTarget&&(!route.length||onLine);b.textContent=isTarget?'移除支線 · '+by(selected).name:onLine?'已在主線上':!route.length?'請先設起點和終點':'加入支線 · '+by(selected).name}
 }
 function setSplit(id){
@@ -571,10 +574,12 @@ function showChoices(){
  }).join('')||'<p class="advnote">'+(!p.linked.size&&isNew?'請先設定起點和終點，再試算加打支線。':'沒有符合的城關，請切換州別或類型。')+'</p>'
 }
 function updateGains(){
- const o=by(selected),s=ledger(),path=findFork(s.linked,o.id),planned=s.linked.has(o.id),idx=tags[o.id];
- const pos=idx?tagNames[idx]+'標記':planned?route.includes(o.id)?'主線':'支線':!path.length?'':by(path[0]).name+'接出 ＋'+(path.length-1)+' 段';
- const judgement=$('judgement');
- if(judgement)judgement.textContent=(pos?pos+' · ':'')+extraHint(o,s)+(o.boss?' · 神獸初始 '+(o.lv===7?45:1)+' 級':'');
+ const s=ledger(),o=by(selected),judgement=$('judgement');
+ if(o&&judgement){
+  const path=findFork(s.linked,o.id),planned=s.linked.has(o.id),idx=tags[o.id];
+  const pos=idx?tagNames[idx]+'標記':planned?route.includes(o.id)?'主線':'支線':!path.length?'':by(path[0]).name+'接出 ＋'+(path.length-1)+' 段';
+  judgement.textContent=(pos?pos+' · ':'')+extraHint(o,s)+(o.boss?' · 神獸初始 '+(o.lv===7?45:1)+' 級':'');
+ }
  $('preview').innerHTML='<span><b class="gold">規劃 '+settleNames[s.tier]+'</b>　聲望 '+fmt(s.rep)+'<small>無許都 '+settleNames[s.fallback]+'　酒肆 '+s.detail.length+'/3　黑山 '+campPicks.size+'</small></span><b class="mint">看收益 ›</b>';
  if($('advisor').open)drawAdvice()
 }
@@ -672,7 +677,7 @@ function listInit(){
  let group=Z.map((n,i)=>'<optgroup label="'+n+'">'+A.filter(o=>!o.gate&&o.states[0]===i).map(o=>'<option value="'+o.id+'">'+o.name+'  ·  '+n+'  '+o.lv+'級</option>').join('')+'</optgroup>').join('')+
  '<optgroup label="關口">'+A.filter(o=>o.gate).sort((a,b)=>a.lv-b.lv).map(o=>'<option value="'+o.id+'">'+o.name+' · '+o.lv+'級關 '+title(o)+'</option>').join('')+'</optgroup>';
  for(let id of ['start','end','via','via2']){$(id).innerHTML='<option value="">'+(id.startsWith('via')?'不限':'選擇城關')+'</option>'+group;$(id).onchange=()=>{if(!id.startsWith('via'))dropAutoVia();else presetVia=false;second=false;renderPlan();if(route.length)viewRoute()}}
- splitInit();$('start').value=5011;$('end').value=13001;$('via').value=$('via2').value='';
+ splitInit();
  $('pairZone').onchange=()=>{if($('pairZone').value)setCampaign($('pairZone').value);else showCampaign()};
  $('why').onclick=()=>$('logic').showModal();
  $('layers').innerHTML='<div class="advnote">地圖收益標籤</div><select id="mapBenefit" aria-label="地圖收益標籤"><option value="">不加標籤</option><option value="pub">酒肆／酒館</option><option value="settle">問鼎／霸業</option><option value="fight">對玩家攻防</option><option value="drill">預備兵徵募</option><option value="res">資源產出</option><option value="rep">城池聲望</option></select>'+Object.keys(L).map(k=>'<label><input type="checkbox" data-layer="'+k+'" '+(L[k]?'checked':'')+'>'+label[k]+'</label>').join('')+'<p class="notice">選中地點、相鄰點和規劃路線優先顯示。神獸城以紫點標出。地道用淡紫虛線。</p>';
@@ -688,7 +693,7 @@ function listInit(){
  $('indexBtn').onclick=()=>{$('index').showModal();filterTable()};$('helpBtn').onclick=()=>$('help').showModal();
  for(let id of ['filter','stateFilter','kindFilter'])$(id).oninput=filterTable;
  $('swap').onclick=()=>{let s=$('start').value;$('start').value=$('end').value;$('end').value=s;let x=$('via').value;if($('via2').value){$('via').value=$('via2').value;$('via2').value=x}second=false;renderPlan()};
- $('clear').onclick=()=>{resetForks();for(let i of ['start','end','via','via2'])$(i).value='';second=false;renderPlan()};
+ $('clear').onclick=()=>{resetForks();presetVia=false;presets();for(let i of ['start','end','via','via2'])$(i).value='';second=false;renderPlan()};
  $('alternative').onclick=()=>{second=!second;renderPlan();viewRoute()};$('copy').onclick=copyPlan;
  document.addEventListener('click',e=>{
   let el=e.target.closest('button'),d=el?.dataset||{};
@@ -780,5 +785,5 @@ C.onpointercancel=e=>{pointers.delete(e.pointerId);moved=true;resetDrag()};C.onp
 C.ondblclick=e=>{let [x,y]=pos(e);if(hit(x,y))return;zoomAt(x,y,1.8)};
 C.onwheel=e=>{e.preventDefault();$('tip').hidden=true;hover=0;zoomAt(...pos(e),Math.exp(-Math.max(-240,Math.min(240,e.deltaY*(e.deltaMode===1?16:1)))*.002))};
 mini.onclick=e=>{let [x,y]=pos(e,mini);setView(N*x/mini.clientWidth,N*(1-y/mini.clientHeight),zoom)};
-listInit();presets(4);renderInfo();renderPlan();renderTeam();build();resize();new ResizeObserver(resize).observe(area);
+listInit();presets();renderInfo();renderPlan();renderTeam();build();resize();new ResizeObserver(resize).observe(area);
 </script></body></html>
