@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="策定九州 S2 凌空對決攻略，查行軍地圖與破軍、濟世、詭謀、玄工的 52 個技能點法，比較九種特殊兵種與配將，模擬武將天賦。"><meta name="version" content="s2-guide-20261223.10"><title>九州攻略誌 · 三國群英傳：策定九州</title>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><link rel="icon" type="image/png" href="/heroes/mark/shu.png"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="策定九州 S2 凌空對決攻略，查武將、兵書覺醒及逐級係數、行軍地圖與破軍、濟世、詭謀、玄工的 52 個技能點法，比較九種特殊兵種與配將，模擬武將天賦。"><meta name="version" content="s2-guide-20261223.11"><title>九州攻略誌 · 三國群英傳：策定九州</title>
 <style>
 /* Shared frame */
 :root{color-scheme:dark;--g:#f2ce8d;--l:#345050;--ink:#f6efdd;--sub:#b1cbc2;--paper:#162b2d;--serif:"Noto Serif TC","Songti TC",serif}
@@ -372,6 +372,7 @@ html:lang(en) #guide .line{row-gap:4px}
  html:lang(en) #choices strong{font-size:14px}
 }
 </style>
+<link rel="stylesheet" href="/heroes/guide.css">
 </head><body>
 <a class="skip" href="#main">跳至主內容</a>
 <div id="dock">
@@ -388,6 +389,7 @@ html:lang(en) #guide .line{row-gap:4px}
     <div id="links">
       <a href="#home">攻略首頁</a>
       <small>武將養成</small>
+      <a href="#heroes"><img class="glyph officerSeal" alt="" src="/heroes/skill/10031.png">武將介紹</a>
       <a href="#special"><span data-icon="22000"></span>兵種與陣容</a>
       <a href="#talent"><span data-icon="icon_talent_type_04"></span>武將天賦</a>
       <small>聯盟協作</small>
@@ -411,6 +413,10 @@ html:lang(en) #guide .line{row-gap:4px}
     <h1 class="sr">九州攻略誌</h1>
     <h2 class="groupTitle">武將養成</h2>
     <div class="portals">
+      <a class="heroGate" href="#heroes">
+        <div><strong>武將介紹</strong><small>查武將、兵書與逐級係數</small></div>
+        <div aria-hidden="true" class="gateArt"><img src="/heroes/portrait/1013.png" alt=""><img src="/heroes/portrait/1003.png" alt=""><img src="/heroes/portrait/1032.png" alt=""></div>
+      </a>
       <a href="#special"><span data-icon="22000"></span><div><strong>兵種與陣容</strong><small>選兵種、找隊伍</small></div></a>
       <a href="#talent"><span data-icon="icon_talent_type_04"></span><div><strong>武將天賦</strong><small>模擬五點天賦</small></div></a>
     </div>
@@ -435,6 +441,7 @@ html:lang(en) #guide .line{row-gap:4px}
     </a>
   </div>
 
+  <div id="heroes" data-page hidden></div>
   <section id="classics" data-page hidden>
     <h2>典籍天職</h2>
     <div class="grid" id="jobs"></div>
@@ -518,12 +525,14 @@ html:lang(en) #guide .line{row-gap:4px}
   <footer>
     <span>三國群英傳：策定九州 · 玩家攻略站</span>
     <a href="#home" id="footerHome">回到分類</a>
-    <small>遊戲圖示與題字著作權屬原權利人。</small>
+    <small>遊戲立繪、圖示與題字著作權屬原權利人。</small>
   </footer>
 </main>
 </div>
 <script src="/game-icons.js"></script><script src="/skills.js"></script>
 <script src="/guide-en.js"></script>
+<script src="/heroes/catalog.js"></script>
+<script src="/heroes/guide.js"></script>
 <script src="/books-en.js"></script>
 <script src="/formations.js"></script>
 <script src="/formations-en.js"></script>
@@ -778,6 +787,7 @@ function buildCatalog(){
   const zh=Object.keys(guideEN).find(key=>guideEN[key]===a.textContent)||a.textContent
   addEntry(a.textContent,a.getAttribute('href'),extra,zh+' '+guideEN[zh])
  }
+ heroGuide.searchIndex(addEntry)
  roles.forEach(([id,name,tag,desc,tip,i],r)=>{
   addEntry(tr('典籍 · ','Profession · ')+name,'#'+id,[tag,desc,tip].join(' '),zhRoles[r][1]+' '+englishRoles[r][1])
   bookSkills[i].forEach(([skill,,effect],j)=>addEntry(name+' · '+skill,'#'+id+'-'+(j+1),effect,skills[i][j][0]+' '+englishSkills[i][j][0]))
@@ -803,6 +813,7 @@ function buildCatalog(){
      '<span>'+roster+'</span><small class="'+(source===tr('推演','Theory')?'theory':'')+'">'+source+'</small></summary>'+
      '<p class="review"><b>'+tr('短評　','Assessment · ')+'</b>'+assessment+'</p>'+
      '<p><b>'+tr('主將 ','Lead ')+lead+'</b>'+tr('　副將 ',' · Deputies ')+left+tr('、',', ')+right+'</p><p>'+tip+'</p>'
+    heroGuide.linkLineup(team,zhRoster)
     card.append(team)
     addEntry(title+' · '+name+'　'+roster,'#'+team.id,tip+' '+label,team.dataset.aliases)
    })
@@ -924,7 +935,7 @@ function markCurrent(link,current){
 }
 const pages=[...document.querySelectorAll('[data-page]')]
 const sectionLinks=[...el('links').querySelectorAll('a[href^="#"]')]
-const titles={home:'九州攻略誌',classics:'典籍天職',special:'兵種與陣容',talent:'武將天賦',alliance:'聯盟分配'}
+const titles={home:'九州攻略誌',heroes:'武將介紹',classics:'典籍天職',special:'兵種與陣容',talent:'武將天賦',alliance:'聯盟分配'}
 function route(){
  const hash=location.hash.slice(1)
  const [slug,number]=hash.split('-')
@@ -933,6 +944,7 @@ function route(){
  if(role||['jobs','classics','guide'].includes(slug))page='classics'
  else if(slug==='special'||Object.hasOwn(formations,slug))page='special'
  else if(slug==='talent'||slug==='growth')page='talent'
+ else if(slug==='heroes')page='heroes'
  else if(slug==='alliance')page='alliance'
  menu(false)
  lookup.value=''
@@ -943,6 +955,7 @@ function route(){
  lookup.placeholder=page==='special'?tr('搜尋全站攻略…','Search guides…'):tr('搜武將、技能…','Search…')
  el('back').hidden=el('footerHome').hidden=page==='home'
  document.title=tr(titles[page]+' · 三國群英傳：策定九州',guideEN[titles[page]]+' · S2 Guide')
+ if(page==='heroes')heroGuide.show(number)
  if(page==='classics')showBook(role,Number(number))
  if(page==='special')chooseUnit(hash)
  if(hash==='growth')el('growth').open=true
@@ -952,6 +965,7 @@ function route(){
  if(!exact)focus.tabIndex=-1
  focus.focus({preventScroll:true})
  window.scrollTo(0,0)
+ if(page==='heroes'&&(!number||number==='next'))heroGuide.restore()
  if(exact && target.getBoundingClientRect().bottom>window.innerHeight-16-el('dock').offsetHeight)target.scrollIntoView({block:'center'})
 }
 history.scrollRestoration='manual'
@@ -964,7 +978,7 @@ function applyLanguage(next){
  const bookAdvice=guide.querySelector('details')?.open
  const question=lookup.value
  const activeView=document.querySelector('[data-page]:not([hidden])')
- const anchor=[...activeView.querySelectorAll('.row,details[open],#cardList details,#choices button')].find(item=>item.getBoundingClientRect().bottom>80)
+ const anchor=[...activeView.querySelectorAll('.hSkill,.hTile,.row,details[open]:not(.hLevels),#cardList details,#choices button')].find(item=>item.getBoundingClientRect().bottom>80)
  const scroll=window.scrollY,offset=anchor?.getBoundingClientRect().top
  en=next
  refreshLanguage()

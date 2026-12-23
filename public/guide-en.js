@@ -1,4 +1,6 @@
 const guideEN = {
+  "武將介紹": "General Archive",
+  "查武將、兵書與逐級係數": "Profiles, skill books & level stats",
   "回到頂端 ↑": "Back to top ↑",
   "跳至主內容": "Skip to content",
   "快速導覽": "Quick links",
@@ -91,5 +93,5 @@ const guideEN = {
   "官方養成介紹": "Official progression guide",
   "配隊參考": "Team examples",
   "三國群英傳：策定九州 · 玩家攻略站": "Nine Provinces · Fan guide",
-  "遊戲圖示與題字著作權屬原權利人。": "Game icons and calligraphy belong to their respective owners."
+  "遊戲立繪、圖示與題字著作權屬原權利人。": "Game portraits, icons and calligraphy belong to their respective owners."
 }
