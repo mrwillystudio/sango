@@ -212,7 +212,7 @@ const openingGuide = (() => {
     sync(false)
   }
   const sources={player:['玩家攻略','Player guide'],official:['台服官網','Taiwan guide'],both:['玩家・台服官網','Player + Taiwan guide']}
-  function teamCard(team,selected){
+  function teamCard(team,selected,season){
     const members=team.ids.map(id=>generals.get(id))
     const skillOrder=team.skills?.map(order=>order.replaceAll('>',' → ').replaceAll('+',' + '))
     const skillNotes=skillOrder?members.map((h,j)=>{
@@ -226,6 +226,7 @@ const openingGuide = (() => {
         ${j===0?`<span>${t('主將','Lead')}</span>`:''}</div>
         <strong>${general(h)}</strong>${skillOrder?`<small>${skillOrder[j]}</small>`:''}</a>`).join('')}</div>
       <p>${label(team.note)}</p>
+      ${season==='s3'?appointmentGuide.lineupLink(team.ids):''}
       ${skillOrder?`<details id="opSkills-${team.ids.join('-')}"><summary>${t('查看技能順序','Show skills')} · ${label(sources[team.source==='official'?'official':'player'])}</summary>
         ${skillNotes}
         ${team.source==='both'?`<p>${t('台服官網另建議龐統第 1、2 技均升。','The Taiwan guide suggests leveling Pang Tong’s skills 1 and 2 evenly.')}</p>`:''}
@@ -238,7 +239,7 @@ const openingGuide = (() => {
       ride:t('18 級後可評估改用盾騎，遇到盾弓守軍先集火弓隊。若連續損兵，繼續用原本的盾弓。','Consider shields and cavalry from level 18. Focus enemy archers first. Stick to shields and archers if casualties rise.'),
       shield:t('開局先讓盾隊接敵，弓隊留在後方。技能經驗有限時，盾隊先補防禦，弓隊先補輸出。','Engage with shields and keep archers behind them. Prioritize defense for shields and damage for archers.')
     }
-    const ordered=teams.map((team,i)=>teamCard(team,i+1===index))
+    const ordered=teams.map((team,i)=>teamCard(team,i+1===index,s))
     if(ordered[index-1])ordered.unshift(...ordered.splice(index-1,1))
     box.innerHTML=`<nav class="opArms" aria-label="${t('選擇兵種','Choose a troop type')}">${['shield','bow','ride'].map(k=>link(route(s,k),
       `<img src="/heroes/mark/${arms[k][2]}.png" alt="">${label(arms[k])} <small>${openingTeams[s][k].length}</small>`,p===k)).join('')}</nav>

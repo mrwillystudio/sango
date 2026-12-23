@@ -1,0 +1,104 @@
+/* S3 officer specialization */
+.growthLinks{grid-template-columns:repeat(3,minmax(0,1fr))}
+.growthLinks a:not(.heroGate){padding:20px 28px 20px 18px;gap:16px;min-height:110px}
+.growthLinks a:not(.heroGate)::after{right:12px}
+.growthLinks a:not(.heroGate) strong{font-size:clamp(18px,1.65vw,22px);letter-spacing:1px}
+.growthLinks a:not(.heroGate) small{font-size:14px}
+.growthLinks span{width:56px;height:56px}
+.growthLinks span img.glyph{width:44px;height:44px}
+.growthLinks a[href="#appoint"] img{border-radius:50%}
+.apHeading,.apColumns header,.apProfile,.apLineup,.apNotes{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.apHeading small,.apAdvice header a,.apNotes summary,.apNotes a{font-size:14px;color:var(--g)}
+.apHeading,.apColumns header{flex-wrap:wrap;row-gap:4px}
+.apHeading h2{letter-spacing:.09em}
+.apLead{font-size:15px;margin:6px 0 16px}
+.apChoices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.apChoices a{position:relative;display:flex;flex-direction:column;background:#102527;border-radius:10px;overflow:hidden;border:1px solid #48615e;text-align:center;padding-bottom:9px;color:var(--ink)}
+.apChoices img{width:100%;height:clamp(92px,9vw,128px);object-fit:cover;object-position:center 13%;margin-bottom:6px}
+.apChoices strong{font-size:18px;margin-block:auto}
+.apChoices small{font-size:14px;color:#b6cfc6}
+.apChoices a[aria-current]{border-color:#eac683;background:#384331;box-shadow:0 0 0 1px #eac683}
+.apChoices [aria-current] strong,.apChoices [aria-current] small{color:#ffdf9e}
+.apChoices a:hover,.apTeams a:hover,.apLineup:hover,.apProfile:hover{color:#ffe8b5;text-decoration:none;border-color:var(--g)}
+.apColumns{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}
+.apColumns>div{min-width:0}
+.apColumns p,.apTraits label>span:last-child span,.apNotes p{font-size:15px;line-height:1.6;color:#cce0d7}
+.apColumns h3{font-size:21px}
+.apAdvice{padding:0 2px}
+.apAdvice h4{font-size:16px;color:var(--g);margin:16px 0 5px}
+.apPoints{border-left:3px solid #d2b371;background:linear-gradient(105deg,#384331,#203736);border-radius:0 9px 9px 0;padding:10px 12px}
+.apPoints p{margin:4px 0 0;color:#f4efdc}
+.apTeams{display:grid;gap:7px}
+.apTeams a{display:grid;grid-template-columns:1fr auto;padding:7px 12px;background:#102627;align-items:center;border:1px solid var(--l);border-radius:8px}
+.apTeams a span:first-of-type{color:var(--sub);font-size:14px;grid-column:1}
+.apTeams a span:last-child{grid-row:1/3;grid-column:2;font-size:21px}
+.apLog{border-left:1px solid var(--l);padding-left:24px}
+.apLog p{font-size:14px;margin-bottom:10px;color:#b1cbc2}
+.apTraits label{border-top:1px solid var(--l);display:grid;grid-template-columns:auto 1fr 22px;gap:12px;align-items:center;cursor:pointer;padding:9px 3px}
+.apTraits label:hover{background:#203c3d}
+.apTraits label:has(:checked){background:#233e36}
+.apTraits input{grid-column:3;grid-row:1;accent-color:#f1cc87;width:18px;height:18px;margin:0;cursor:pointer}
+.apTraits strong{display:block;font-size:16px;color:#f4dcab}
+.apTraits label>span:last-child span{font-size:14px;display:block;margin-top:1px}
+/* In-game icons in the official S3 panel, guide 999, img_20261006161702.png. */
+.apIcon{display:block;width:40px;height:40px;border-radius:50%;background:#233a37 url('/heroes/traits-s3.png') no-repeat;background-size:1411% auto;box-shadow:0 0 0 2px #0c1919}
+.apIcon.strategy{background-position:57.26% 16.33%}
+.apIcon.guard{background-position:57.32% 58.85%}
+.apIcon.potential{background-position:45.37% 38.18%}
+.apIcon.fervor{background-position:69.88% 37.86%}
+.apIcon.mastery{background-position:84.86% 37.86%}
+.apNotes{display:block;border-top:1px solid var(--l);padding-top:8px;margin-top:20px}
+.apNotes details{margin:0}
+.apNotes summary{padding:8px 0}
+.apNotes a{display:inline-block;margin-right:16px}
+.apProfile,.apLineup{border:1px solid #506e60;border-radius:8px;font-size:14px;color:var(--g);background:#203937;padding:9px 12px}
+.apProfile{margin:0 0 12px}
+.apProfile span:first-of-type{margin-right:auto;color:#d6e7de}
+.apLineup{display:block;margin-top:10px;padding:7px 10px}
+html:lang(en) .apHeading h2,html:lang(en) .growthLinks a strong{letter-spacing:0}
+html:lang(en) .apChoices strong{font-size:16px}
+@media(max-width:1150px){
+ .growthLinks a:not(.heroGate){gap:11px;padding-left:12px}
+ .growthLinks span{width:46px;height:46px}
+ .growthLinks span img.glyph{width:39px;height:39px}
+ .apColumns{gap:16px}
+ .apLog{padding-left:16px}
+ .apChoices{gap:8px}
+}
+@media(max-width:800px){
+ .apColumns{grid-template-columns:minmax(0,1fr);gap:18px;margin-top:18px}
+ .apLog{border-left:none;border-top:1px solid var(--l);padding:14px 0 0}
+ .apChoices img{height:clamp(80px,17vw,132px)}
+ .apColumns p{font-size:14px}
+ .apLead{font-size:14px}
+}
+@media(max-width:700px){
+ .growthLinks a:not(.heroGate){padding:14px 2px 10px;min-height:0}
+ .growthLinks a:not(.heroGate) strong{font-size:clamp(14px,4.15vw,18px);letter-spacing:0}
+ .growthLinks a:not(.heroGate) small{font-size:12px}
+ .growthLinks a:not(.heroGate)::after{display:none}
+ .growthLinks{gap:7px}
+ .apChoices{gap:6px}
+ .apChoices a{border-radius:6px;padding-bottom:5px}
+ .apChoices img{margin-bottom:4px;height:clamp(71px,20vw,102px)}
+ .apChoices strong{font-size:15px}
+ .apChoices small{font-size:12px}
+ .apHeading h2{font-size:22px}
+ .apHeading small{font-size:13px}
+ .apColumns h3{font-size:19px}
+ html:lang(en) .apChoices strong{font-size:14px;line-height:1.25;min-height:2.5em;display:grid;place-content:center;padding-inline:4px}
+ html:lang(en) .apChoices small{display:none}
+ .apProfile{gap:7px;font-size:13px;padding:9px}
+ .apProfile b{flex-shrink:0}
+}
+@media(max-width:410px){
+ .apChoices{gap:4px}
+ .apChoices strong{font-size:14px}
+ .apChoices small{font-size:11px}
+ html:lang(en) .apChoices strong{font-size:12px}
+ .apLead{margin-bottom:12px}
+ .apTraits label{gap:9px}
+ .apIcon{width:34px;height:34px}
+ .growthLinks a:not(.heroGate) small{font-size:11px}
+ html:lang(en) .growthLinks a:not(.heroGate) strong{font-size:13px}
+}

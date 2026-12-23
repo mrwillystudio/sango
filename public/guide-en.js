@@ -1,4 +1,6 @@
 const guideEN = {
+  "登壇拜將": "S3 Traits",
+  "S3 選將與配點": "Picks & stats",
   "賽季開荒": "Season Start",
   "查打地等級、配隊與準備清單": "Land levels, teams and checklist",
   "開荒配隊 →": "Starter teams →",

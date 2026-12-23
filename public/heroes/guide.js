@@ -304,6 +304,7 @@ const heroGuide = (() => {
   }
   const originFor=(id,fallback)=>lastCard===String(id)?lastPage:fallback
   const backTitle=href=>{
+    if(href.startsWith('#appoint'))return t('登壇拜將','S3 Traits')
     if(href.startsWith('#start'))return t('開荒配隊','Starter teams')
     const key=Object.keys(levels).find(k=>evidenceRoute(k)===href)
     if(key)return evidenceTitle(key)
@@ -428,12 +429,12 @@ const heroGuide = (() => {
     ].map(([url,zh,english])=>`<a href="${url}" target="_blank" rel="noopener">${t(zh,english)} ↗</a>`).join('')}</div>`
   }
   document.addEventListener('click',e=>{
-    const link=e.target.closest('#heroes [data-hero],#start [data-hero]')
+    const link=e.target.closest('#heroes [data-hero],#start [data-hero],#appoint [data-hero]')
     if(link&&!e.ctrlKey&&!e.metaKey){lastCard=link.dataset.hero;lastPage=location.hash;backY=window.scrollY}
   })
   function restore(){
     if(!lastCard)return
-    const origin=lastPage.startsWith('#start')?byId('start'):root
+    const origin=lastPage.startsWith('#start')?byId('start'):lastPage.startsWith('#appoint')?byId('appoint'):root
     const link=lastPage===location.hash&&origin.querySelector('[data-hero="'+lastCard+'"]')
     lastCard=null
     if(link){link.focus({preventScroll:true});window.scrollTo(0,backY)}
@@ -566,6 +567,7 @@ const heroGuide = (() => {
       </aside>
       <div class="hRight">
         <div class="hTitle"><div class="artHeadline"><h1>${esc(title(h))}</h1>${status(h)}</div><span class="hRelease">${availability(h)}</span></div>
+        ${appointmentGuide.profileLink(h.id)}
         ${!h.season?forecast(h):''}
         ${proposalBox(h,from==='#heroes-ideas')}
         ${h.incomplete?`<p class="hNotice">${t('部分技能說明與武將名稱不符，暫只列出技能名稱，不引用係數。','Some descriptions reference another general. Only skill names are shown until verified.')}</p>
