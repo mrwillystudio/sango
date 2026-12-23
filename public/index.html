@@ -1,19 +1,207 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="策定九州 S2 凌空對決攻略，查行軍地圖與破軍、濟世、詭謀、玄工的 52 個技能點法，比較九種特殊兵種與配將，模擬武將天賦。"><meta name="version" content="s2-guide-20261223.8"><title>九州攻略誌 · 三國群英傳：策定九州</title>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="策定九州 S2 凌空對決攻略，查行軍地圖與破軍、濟世、詭謀、玄工的 52 個技能點法，比較九種特殊兵種與配將，模擬武將天賦。"><meta name="version" content="s2-guide-20261223.9"><title>九州攻略誌 · 三國群英傳：策定九州</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101e20;color:#f5efdb;font:16px/1.65 system-ui,sans-serif;--g:#f2ce8d;--l:#345050}main,nav{width:min(1080px,92%);margin:auto}nav,.line,header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}nav{padding:20px 0}a{color:inherit;text-decoration:none}nav a:first-child,h1,h2,h3,strong{font-family:"Noto Serif TC","Songti TC",serif;font-weight:700}nav a:first-child{letter-spacing:2px}i{background:#993f2b;color:#ffdda8;padding:4px 7px;border:1px solid #dd9864;font-style:normal;margin-right:10px}small,footer,p{color:#aec7c1}small,footer{font-size:14px}header,article,section{border:1px solid var(--l);border-radius:12px;background:#192e30}header{position:relative;isolation:isolate;overflow:hidden;padding:42px 5%;background:linear-gradient(110deg,#14292a 30%,#65867c)}svg{position:absolute;right:0;bottom:0;height:100%;z-index:-1}h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,5vw,56px);letter-spacing:5px}b,nav a:last-child,footer a{color:var(--g)}header b{letter-spacing:3px;font-size:14px}header p{color:#dae7df}header>a,.btn{display:inline-block;color:#19292a;background:var(--g);padding:10px 20px;border-radius:6px;font-weight:bold;margin-top:20px}.line{margin:32px 0 16px;flex-wrap:wrap}h2{font-size:25px;letter-spacing:2px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.grid a{background:linear-gradient(125deg,#213b3b,#152728);padding:18px;border:1px solid var(--l);border-radius:10px;position:relative}.grid a:hover,.grid a[aria-current=true]{border-color:var(--g);background:#293e39}.grid b{font-size:13px;letter-spacing:1px}.grid strong{display:block;font-size:26px;letter-spacing:3px;margin:6px 0}.grid a:after{content:'↗';position:absolute;right:16px;top:14px;color:var(--g)}section{margin-top:20px;padding:22px;scroll-margin:10px}h3{font-size:23px}section p{margin:5px 0 12px}button{font:inherit;cursor:pointer;color:inherit;background:none;border:none}button:hover,footer a:hover{color:#fff3b9}.row{width:100%;display:grid;align-items:center;text-align:left;grid-template-columns:40px 115px 1fr 110px;gap:10px;border-top:1px solid var(--l);padding:14px 0}.row span{border:1px solid #51706b;text-align:center;border-radius:50%;width:32px;line-height:30px;color:var(--g);font-size:14px}.done span{background:#9bd3b9;color:#122626}.row em{font-style:normal;font-size:15px;color:#d1dfda}.row small{font-size:13px}.row strong{font-size:18px}.row strong small{display:block;font:12px system-ui;color:#9dcaba}footer{margin:24px 0 40px;flex-wrap:wrap}details{margin:20px 0;color:#b4cec6}summary{cursor:pointer;color:var(--g)}.line button{color:#aedaca;font-size:14px}section .line{margin:0 0 10px}#guide:empty{display:none}
-@media(max-width:760px){.grid{grid-template-columns:1fr 1fr}header{padding:24px 18px}svg{right:-54px;opacity:.64}header p{max-width:190px}.grid a{padding:12px}.grid small{font-size:12px}.row{grid-template-columns:32px 1fr auto;gap:6px}.row em{grid-column:2/4}.row>small{grid-column:3;grid-row:1}.row strong small{display:inline;margin-left:6px}section{padding:14px}.line{gap:5px}nav{font-size:14px}section .line{justify-content:space-between}h2{font-size:21px}}
+/* Shared frame */
+:root{color-scheme:dark;--g:#f2ce8d;--l:#345050;--ink:#f6efdd;--sub:#b1cbc2;--paper:#162b2d;--serif:"Noto Serif TC","Songti TC",serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:20px}
+body{margin:0;background:#0e1c1e;color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:transparent;border:0}
+button,a,summary{touch-action:manipulation}
+button:hover,a:hover,summary:hover{color:#fff2bc}
+input[type=search]{border:1px solid #48665f;border-radius:8px;padding:10px 14px;background:#112426;min-width:0;width:100%;font-size:16px;line-height:1.45}
+input::placeholder{color:#a5bcb5}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4,strong{font-family:var(--serif)}
+h2{font-size:26px;letter-spacing:2px}
+h3{font-size:21px}
+small,footer,p{color:var(--sub)}
+p{margin:6px 0 12px}
+small,footer{font-size:14px}
+section a,b,summary{color:var(--g)}
+section a:hover{text-decoration:underline}
+section{border-radius:15px;border:1px solid var(--l);padding:24px;background:var(--paper)}
+article{border-radius:10px;border:1px solid var(--l)}
+details{margin:14px 0;color:var(--sub)}
+summary{cursor:pointer;padding:6px 0}
+img.glyph{width:32px;height:32px;object-fit:contain;vertical-align:middle;flex:none;margin-right:7px}
+.line,footer,.topbar,.brand{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.line,footer{flex-wrap:wrap}
+.line a,.line button{font-size:14px}
+footer{margin:25px 0 12px;padding-top:14px;border-top:1px solid #2a4143;font-size:13px}
+footer small{font-size:12px;color:#95b0a9}
+footer a{color:var(--g)}
+.layout{width:min(1240px,94%);margin:30px auto;display:grid;grid-template-columns:210px minmax(0,1fr);gap:clamp(24px,3vw,48px);align-items:start}
+main{min-width:0}
+#rail{position:sticky;top:24px;padding:20px 14px 14px;border-radius:14px;background:#15292b;border:1px solid var(--l);max-height:calc(100dvh - 44px);overflow:auto}
+.brand{font:700 20px var(--serif);letter-spacing:1px;padding:5px 6px 22px}
+.brand i{background:#993f2b;color:#ffdda8;padding:4px 7px;border:1px solid #dd9864;font-style:normal;margin-right:10px}
+#links a{display:flex;align-items:center;border-radius:7px;min-height:46px;padding:8px 12px}
+#links a:hover{background:#274446}
+#links a[aria-current]{background:#394337;color:var(--g);box-shadow:inset 3px 0 var(--g)}
+#links small{display:block;margin:18px 10px 5px;font-size:13px;letter-spacing:2px;color:#9fc2bb}
+#menu .glyph{width:24px;height:24px;margin-right:11px}
+#toggleMenu{display:none}
+.sr,.skip:not(:focus){position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.skip:focus{position:fixed;top:0;left:0;z-index:10;background:#162a2c;padding:10px}
+#season{color:var(--g);font:700 24px var(--serif);letter-spacing:1px;white-space:nowrap}
+#season span{margin-left:8px;color:var(--ink);letter-spacing:3px}
+#back{color:var(--g);white-space:nowrap;padding:9px 0}
+.topbar{margin-bottom:18px}
+#finder{width:min(50%,390px);position:relative;z-index:3}
+#finder kbd{position:absolute;right:12px;top:10px;padding:0 6px;border:1px solid #57766f;border-radius:4px;color:#b5c5bb;pointer-events:none}
+#lookup:focus~kbd,#lookup:not(:placeholder-shown)~kbd{display:none}
+#results{position:absolute;top:calc(100% + 7px);right:0;width:max(100%,350px);background:#14292b;box-shadow:0 16px 32px #07131399;border:1px solid #55746b;border-radius:10px;overflow:auto;max-height:60dvh;overscroll-behavior:contain;padding:12px}
+#count{display:block;padding:0 7px 7px}
+#hits a{display:block;line-height:1.5;border-top:1px solid var(--l);padding:10px 7px;content-visibility:auto;contain-intrinsic-size:auto 46px}
+#hits a:is(:hover,:focus){background:#294445;color:#ffdfa1}
+@media(max-width:1000px){
+ .layout{display:block;width:min(94%,850px);margin:0 auto 18px}
+ #rail{z-index:5;top:0;border-radius:0 0 10px 10px;border-top:0;padding:0 12px;max-height:85dvh;overscroll-behavior:contain;margin-bottom:16px}
+ .brand{font-size:17px;padding:9px 0;position:sticky;top:0;background:#15292b;z-index:1}
+ #toggleMenu{display:block;color:var(--g);font:15px system-ui;padding:9px 3px}
+ #menu{display:none;padding-bottom:10px}
+ #rail.open #menu{display:block}
+ html{scroll-padding-top:76px}
+}
+@media(max-width:700px){
+ h2{font-size:22px}h3{font-size:19px}
+ section{padding:14px;border-radius:11px}
+ #finder{width:60%}
+ #finder kbd{display:none}
+ #season{font-size:16px}
+ #season span{margin-left:3px;letter-spacing:0}
+ #results{width:min(94vw,380px)}
+ #lookup{padding:9px 10px}
+ .topbar{margin-bottom:14px;gap:6px}
+ footer{margin:16px 0 8px;gap:6px}
+ footer small{width:100%}
+}
+/* Landing */
+.groupTitle{display:flex;align-items:center;gap:15px;font-size:18px;letter-spacing:3px;color:#bdd2c8;margin:21px 0 11px}
+.groupTitle::after{content:"";height:1px;flex:1;background:linear-gradient(to right,#3f5e59,#263f40)}
+.portals{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.portals a,.mapEntry{position:relative;display:flex;align-items:center;border:1px solid #45645f;border-radius:14px;background:linear-gradient(115deg,#234342,#192f33);isolation:isolate;overflow:hidden}
+.portals a{min-width:0;gap:clamp(14px,2vw,26px);padding:25px 38px 25px 24px;min-height:132px}
+.portals a::after{content:"›";position:absolute;right:20px;top:50%;transform:translateY(-50%);color:#e1bf84;font-size:26px}
+.portals a:hover,.mapEntry:hover,.grid a:hover{border-color:var(--g);box-shadow:inset 0 0 0 1px #efc68c44}
+.portals span{display:grid;place-items:center;flex:none;width:72px;height:72px;border-radius:50%;background:radial-gradient(#29423c,#112526);border:1px solid #8b8058;box-shadow:0 0 0 4px #193232,0 0 0 5px #6b806852}
+.portals img.glyph{width:54px;height:54px;margin:0}
+.portals strong,.mapEntry strong{display:block;font-size:25px;letter-spacing:2px}
+.portals small,.mapEntry small{display:block;margin-top:4px;color:#c2d7cf;font-size:15px}
+.mapEntry{margin-top:17px;padding:18px 30px;background:linear-gradient(110deg,#172f31 30%,#66887e)}
+.mapEntry b{display:inline-block;margin-top:12px;font-size:14px}
+.mapEntry svg{height:108%;position:absolute;bottom:0;right:0;z-index:-1}
+@media(max-width:700px){
+ .groupTitle{font-size:16px;margin:15px 0 9px}
+ .portals{gap:10px}
+ .portals a{display:block;padding:15px 10px 12px;text-align:center;min-height:0}
+ .portals span{width:52px;height:52px;margin:0 auto 10px}
+ .portals img.glyph{width:40px;height:40px}
+ .portals a::after{top:14px;right:10px;font-size:20px}
+ .portals strong{font-size:clamp(17px,5vw,22px);letter-spacing:1px}
+ .portals small{font-size:13px;text-wrap:balance}
+ .mapEntry{padding:13px 16px;margin-top:12px}
+ .mapEntry strong{font-size:20px}
+ .mapEntry small{font-size:13px;max-width:155px;text-wrap:balance}
+ .mapEntry svg{height:105%;right:-18px}
+ .mapEntry::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#142b2e 12%,#142b2ebd 38%,transparent 79%);z-index:-1}
+ .mapEntry b{margin-top:6px}
+}
 
-.glyph{opacity:1;width:32px;height:32px;position:static;vertical-align:middle;color:var(--g);margin-right:7px}
-.grid .glyph{display:block;margin-bottom:8px;width:40px;height:40px}
-.row strong{display:flex;align-items:center;flex-wrap:wrap}
-.row strong small{width:100%;padding-left:39px}
-.row{grid-template-columns:40px 135px 1fr 110px}
-#talent{scroll-margin:12px}
+/* Keep the shared search and back link visible when a fresh URL has a fragment. */
+#main [data-page],#main #jobs,#main .armLinks a,#main #cardList article{scroll-margin-top:420px}
+#main .row,#main #cardList details{scroll-margin-top:clamp(40px,18vh,180px)}
+@media(max-width:370px){
+ .mapEntry small{max-width:112px}
+ .mapEntry svg{right:-28px;height:98%}
+ .portals a{padding:11px 4px}
+}
+/* Books */
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.grid a,.armLinks a,#unitLinks a{border:1px solid #496861;border-radius:9px;background:#112628;padding:14px;color:var(--ink)}
+.grid a[aria-current],.armLinks a[aria-current],#unitLinks a[aria-current]{border-color:var(--g);background:#344539}
+.grid a:hover,.armLinks a:hover,#unitLinks a:hover{text-decoration:none;border-color:var(--g)}
+.grid b,.grid small,.fitTag{display:block}
+.grid img.glyph{width:35px;height:65px;float:left;margin-right:10px}
+.grid small,.fitTag{font-size:13px}
+.fitTag{clear:both;border-top:1px solid var(--l);margin-top:12px;padding-top:9px;color:#d0e4dc}
+#classics.chosen .grid small,#classics.chosen .fitTag{display:none}
+#classics.chosen .grid a{display:flex;align-items:center;justify-content:center;padding:9px}
+#classics.chosen .grid img{height:50px}
+#guide{margin-top:18px}
+#guide .line b{font-size:14px}
+#guide .line button{color:var(--sub);padding:8px}
+.skillList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
+.skill{border-top:1px solid var(--l);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.skill p{grid-column:1/-1;padding:0 10px;font-size:15px}
+.skill small{display:block;margin-top:5px}
+.row{display:flex;width:100%;align-items:center;text-align:left;gap:10px;padding:10px 5px}
+.row span{border:1px solid #51706b;text-align:center;border-radius:50%;width:30px;line-height:28px;color:var(--g);font-size:14px;flex:none}
+.done span{background:#9bd3b9;color:#122626}
+.row strong{font-size:17px}
+.row.matched{outline:1px solid var(--g);outline-offset:-1px}
+.skill .more{font-size:14px;color:#ccded8;min-height:44px;padding:5px 10px}
+.skill .more:hover,.skill .more[aria-expanded=true]{color:var(--g)}
+.notes,#allocation details{border-top:1px solid var(--l);padding-top:8px;margin:12px 0 0}
+.notes summary,#allocation summary{font-size:15px}
+@media(max-width:830px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid a{padding:11px}
+ .grid img.glyph{width:30px;height:54px;margin-right:6px}
+ .grid small{font-size:12px;text-wrap:balance}.fitTag{font-size:12px;text-wrap:balance}
+ .grid b{font-size:15px}
+ .grid a small{display:none}
+ .skillList{display:block}
+ .row{gap:6px}
+ #classics.chosen .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ #classics.chosen .grid a{padding:8px 0}
+ #classics.chosen .grid b{display:none}
+ #classics.chosen .grid img{margin:0}
+}
+/* Troops */
+.teamSearch,.armLinks,#unitLinks{display:flex;align-items:center;gap:10px;margin:16px 0}
+.teamSearch{white-space:nowrap;color:var(--sub);font-size:14px}
+.teamSearch button{padding:10px 3px;color:var(--g)}
+#teamFilter{max-width:460px}
+.armLinks a,#unitLinks a{flex:1;text-align:center;padding:8px}
+.armLinks a{border:0;border-bottom:2px solid var(--l);background:transparent;border-radius:0}
+.armLinks a[aria-current]{background:transparent;color:var(--g)}
+#unitLinks a{align-self:stretch;padding:11px}
+#unitLinks strong{font-size:19px;letter-spacing:1px}
+#unitLinks small{display:block}
+#cardList article{border:0}
+#cardList h3{font-size:19px;color:var(--g);margin:20px 0 8px}
+#cardList p{font-size:15px}
+#cardList details{margin:0;border-top:1px solid var(--l);padding:0 8px}
+#cardList details[open]{background:#102426}
+#cardList summary{display:grid;grid-template-columns:minmax(145px,1fr) 2fr auto auto;gap:10px;align-items:center;list-style:none;padding:15px 0;color:var(--ink)}
+#cardList summary::-webkit-details-marker{display:none}
+#cardList summary::after{content:"＋";color:var(--g)}
+#cardList details[open] summary::after{content:"−"}
+#cardList summary:hover strong,#cardList details[open] strong{color:var(--g)}
+#cardList summary span{font-size:15px;color:#d7e4dc}
+#cardList summary small{font-size:13px;color:#a9cfbc;border:1px solid #47665d;border-radius:4px;padding:0 6px}
+#cardList summary .theory{color:#f3ca9e;border-color:#907458}
+#cardList details p{margin:0;padding:0 0 12px;color:#c7dcd2}
+#teamStatus{color:var(--g)}
+@media(max-width:700px){
+ .teamSearch,.armLinks,#unitLinks{gap:6px;margin:11px 0}
+ .armLinks a{padding:8px 0}
+ .armLinks img.glyph{width:23px;height:23px;margin-right:4px}
+ #unitLinks a{padding:8px 3px}
+ #unitLinks strong{font-size:16px;letter-spacing:0}
+ #unitLinks small{font-size:12px;text-wrap:balance}
+ #cardList summary{grid-template-columns:1fr auto auto;gap:4px 8px;padding:10px 0}
+ #cardList summary span{grid-column:1/4;grid-row:2}
+ #cardList summary small{grid-column:2;grid-row:1}
+ #cardList details{padding:0 4px}
+}
 
-
-
-
-#talent:target{border-color:#8c7956}
+/* Talent and allocation controls */
 .opts,.bar{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0;align-items:center}
 .opts button,.bar button{border:1px solid #547069;border-radius:6px;padding:6px 13px}
 .opts [aria-pressed=true]{background:#efce92;color:#162927}
@@ -29,15 +217,6 @@
 #choices button:hover{border-color:var(--g)}
 #choices strong{font-size:18px}
 #talent a{color:var(--g);text-decoration:underline}
-@media(max-width:760px){.row{grid-template-columns:32px 1fr auto}.row strong small{display:none}.row .glyph{width:25px;margin-right:4px}.row>small{font-size:11px}#choices{grid-template-columns:repeat(2,1fr)}#choices button{padding:10px}#choices small{font-size:13px}#mode{display:grid;grid-template-columns:1fr 1fr}.opts button{padding:6px 9px;font-size:14px}#plan small{font-size:12px}#plan{gap:3px}.grid a{padding:12px}.grid .glyph{width:32px;height:32px}}
-
-img.glyph{object-fit:contain;flex-shrink:0}
-.grid a{display:grid;grid-template-columns:52px auto;align-items:center;column-gap:10px}
-.grid .glyph{grid-row:1/4;width:48px;height:88px;margin:0}
-.grid strong{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-.grid small{grid-column:2}
-.grid b{align-self:end;color:#f6e7cc;font-size:16px}
-.grid a:after{top:5px;right:9px}
 #army .glyph{width:24px;height:24px}
 #army [aria-pressed=true]{background:#344f47;color:#fff;border-color:var(--g)}
 #plan .glyph{display:block;width:34px;height:34px;margin:6px auto}
@@ -46,9 +225,6 @@ img.glyph{object-fit:contain;flex-shrink:0}
 #choices button:hover img{filter:none;opacity:1}
 #growth p{margin:8px 0}
 #growth a{color:var(--g)}
-@media(max-width:950px){.grid a{display:block}.grid .glyph{height:68px;width:38px;margin-bottom:4px}.grid b{display:block;font-size:15px}}
-@media(max-width:480px){#choices button{padding:8px}#choices .glyph{width:30px;height:30px}#choices strong{font-size:16px}#choices b{font-size:13px}.row strong{font-size:16px}.row .glyph{height:26px}#army button{padding:6px}.opts{gap:6px}}
-
 #alliance{scroll-margin:12px;font-variant-numeric:tabular-nums}
 #alliance h2{font-size:clamp(19px,4vw,25px);letter-spacing:1px}
 #alliance .inputs{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:16px;margin:16px 0}
@@ -78,94 +254,77 @@ img.glyph{object-fit:contain;flex-shrink:0}
  #alliance .bar{gap:3px}
  #alliance .bar button{padding:6px 9px;font-size:14px}
 }
-
-.fitTag{display:block;grid-column:1/-1;border-top:1px solid var(--l);margin-top:12px;padding-top:10px;font-size:14px;color:#f3d397}
-.who{padding:12px 15px;border-left:3px solid var(--g);background:#112527}
-#whoHeading{font-size:20px;margin:18px 0 10px}
 #assignments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #assignments article{padding:16px;background:#122627}
 #assignments a{font-weight:700}
 #assignments p{font-size:15px;line-height:1.65;margin:6px 0 10px;color:#e1eae2}
-@media(max-width:700px){#assignments{grid-template-columns:1fr}.fitTag{font-size:13px}}
-
-#special .units{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-#special article{background:#112627;padding:16px;display:flex;flex-direction:column}
-#special article small{color:#a8d8ca}
-#special article p{font-size:15px;color:#d8e5df}
-#special article div{border-top:1px solid var(--l);padding-top:10px;margin-top:auto}
-#special h3{margin:20px 0 10px}
-#special h4{font:700 22px serif;margin:0 0 6px;color:var(--g)}
-#special a{color:var(--g);text-decoration:underline;text-underline-offset:4px}
-#special .opts a{text-decoration:none;padding:5px 14px;border:1px solid #62796d;border-radius:6px}
-#special .opts a:hover{background:#284647}
-#special h3:target{color:var(--g)}
-@media(max-width:850px){#special .units{grid-template-columns:1fr}}
-
-html{color-scheme:dark;scroll-padding-top:16px}
-.layout{display:grid;grid-template-columns:224px minmax(0,1fr);gap:26px;width:min(1330px,95%);margin:24px auto;align-items:start}
-.layout main{width:100%;min-width:0}
-#rail{display:block;width:100%;position:sticky;top:18px;margin:0;background:#162a2c;border:1px solid var(--l);border-radius:12px;padding:16px;max-height:calc(100dvh - 36px);overflow:auto;z-index:5}
-.brand{display:flex;align-items:center;justify-content:space-between;font-size:19px;padding:5px 4px 16px}
-#toggleMenu{display:none}
-#lookup{font:inherit;font-size:16px;width:100%;background:#0f2022;border:1px solid #537069;color:#fff;padding:9px;border-radius:7px}
-#lookup::placeholder{color:#aec7c1}
-#menu small:not(:empty){display:block;margin:17px 5px 6px;font-size:13px;letter-spacing:2px;color:#9fc2bb}
-#menu a{display:block;border-radius:6px;padding:9px 8px;color:#e1eae2;font:500 16px/1.6 system-ui;letter-spacing:0}
-#menu a:hover{background:#294445}
-#menu a[aria-current]{background:#394337;color:var(--g);box-shadow:inset 3px 0 var(--g)}
-#menu .glyph{width:24px;height:24px}
-.subs{display:flex;justify-content:space-evenly}
-#menu .subs a{font-size:14px;color:#c6d8d0}
-#hits a{border-bottom:1px solid var(--l);content-visibility:auto;contain-intrinsic-size:auto 46px}
-#hits a:focus,.row.matched,#special article:target{outline:2px solid var(--g);outline-offset:-2px}
-:focus-visible{outline:2px solid var(--g);outline-offset:2px}
-.skip{position:fixed;top:-100px;z-index:10;padding:10px;background:#152928}
-.skip:focus{top:0}
-a,button{touch-action:manipulation}
-@media(max-width:1080px){
-.layout{display:block;width:94%;margin:0 auto}
-#rail{top:0;padding:0 12px;max-height:85dvh;overscroll-behavior:contain;margin-bottom:12px}
-.brand{font-size:16px;padding:10px 0;position:sticky;top:0;background:#162a2c;z-index:1}
-#toggleMenu{display:block;color:var(--g);font-size:14px;padding:6px}
-#menu{display:none;padding-bottom:12px}
-#rail.open #menu{display:block}
-html{scroll-padding-top:76px}
+@media(max-width:760px){
+ #choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #choices button{padding:9px}#choices small{font-size:13px}
+ #mode{display:grid;grid-template-columns:1fr 1fr}
+ .opts button{padding:6px 9px;font-size:14px}
+ #plan small{font-size:12px}#plan{gap:3px}
+ #assignments{grid-template-columns:1fr}
 }
-
-#teamFilter{font:inherit;padding:8px;background:#102324;border:1px solid #608077;border-radius:6px;color:inherit;width:min(100%,240px);margin:6px}
-#allTeams{color:var(--g);padding:8px}
-#special .units{align-items:start}
-#special article[hidden],#special .units[hidden]{display:none}
-#special article div{margin-top:10px}
-#special article details{margin:0;border-top:1px solid var(--l);font-size:15px}
-#special article summary{padding:10px 0;line-height:1.7}
-#special article summary:hover{color:white}
-#special article summary strong{font-family:inherit;display:block;color:#f2eddd}
-#special article details:target{border-color:var(--g)}
-#special article details p{margin-top:0}
-@media(max-width:550px){#teamFilter{display:block;margin:5px 0;width:100%}}
+@media(max-width:480px){
+ #choices .glyph{width:30px;height:30px}
+ #choices strong{font-size:16px}#choices b{font-size:13px}
+ #army button{padding:6px}.opts{gap:6px}
+}
+#talent #army{margin:14px 0 8px}
+#talent #mode{margin:0 0 16px}
+#talent #reason{font-size:15px}
+#assignments{margin:12px 0}
+#main [data-page]:focus{outline:none}
+.grid a{display:flow-root}
+.grid .fitTag{float:left;width:100%}
 </style>
-
-<a class="skip" href="#home">跳至主內容</a>
+</head><body>
+<a class="skip" href="#main">跳至主內容</a>
 <div class="layout">
 <nav aria-label="快速導覽" id="rail">
-<div class="brand"><a href="#home"><i>策</i>九州攻略誌</a><button id="toggleMenu" aria-expanded="false" aria-controls="menu">搜尋與導覽 ▾</button></div>
-<div id="menu">
-<input type="search" name="search" autocomplete="off" id="lookup" placeholder="搜尋武將、技能…" aria-label="搜尋攻略" aria-controls="hits">
-<small role="status" id="count"></small><div id="hits"></div>
-<div id="links">
-<small>快速導覽</small>
-<a href="#home">攻略首頁</a><a href="/map/">行軍地圖 ↗</a>
-<small>養成與配隊</small>
-<a href="#jobs"><span id="jobIcon"></span>典籍天職</a>
-<a href="#special"><span id="specialIcon"></span>特殊兵種</a>
-<div class="subs"><a href="#bows">弓兵</a><a href="#shields">盾兵</a><a href="#riders">騎兵</a></div>
-<small>實用工具</small>
-<a href="#alliance"><span id="allyIcon"></span>聯盟職業分配</a>
-<a href="#talent"><span id="talIcon"></span>武將天賦配點</a>
-</div></div></nav>
-<main id="home" tabindex="-1"><header><div><b>S2　凌空對決　／　戰略工具</b><h1>九州行軍圖</h1><p>查城池、規劃進軍路線，推演雙盟攻防。</p><a class="btn" href="/map/">開啟互動地圖　→</a></div>
-<svg viewBox="0 0 700 300" aria-hidden="true"><defs><linearGradient id="fog" x2="0" y2="1"><stop stop-color="#efc68c"/><stop offset="1" stop-color="#abbe9b"/></linearGradient></defs>
+  <div class="brand">
+    <a href="#home"><i>策</i>九州攻略誌</a>
+    <button id="toggleMenu" aria-expanded="false" aria-controls="menu">分類選單 ▾</button>
+  </div>
+  <div id="menu">
+    <div id="links">
+      <a href="#home">攻略首頁</a>
+      <small>武將養成</small>
+      <a href="#special"><span data-icon="22000"></span>兵種與陣容</a>
+      <a href="#talent"><span data-icon="icon_talent_type_04"></span>武將天賦</a>
+      <small>聯盟協作</small>
+      <a href="#jobs"><span data-icon="40000"></span>典籍天職</a>
+      <a href="#alliance"><span data-icon="11001"></span>聯盟分配</a>
+      <a href="/map/"><span data-icon="22001"></span>行軍地圖 ↗</a>
+    </div>
+  </div>
+</nav>
+<main id="main" tabindex="-1">
+  <div class="topbar">
+    <div id="season">S2 <span>凌空對決</span></div>
+    <a href="#home" id="back" hidden>‹ 全部分類</a>
+    <div id="finder" role="search" aria-label="站內攻略">
+      <input type="search" name="search" autocomplete="off" id="lookup" placeholder="搜尋全站攻略…" aria-label="搜尋攻略" aria-controls="hits" aria-keyshortcuts="/">
+      <kbd aria-hidden="true">/</kbd>
+      <div id="results" hidden><small role="status" id="count"></small><div id="hits"></div></div>
+    </div>
+  </div>
+  <div id="home" data-page>
+    <h1 class="sr">九州攻略誌</h1>
+    <h2 class="groupTitle">武將養成</h2>
+    <div class="portals">
+      <a href="#special"><span data-icon="22000"></span><div><strong>兵種與陣容</strong><small>選兵種、找隊伍</small></div></a>
+      <a href="#talent"><span data-icon="icon_talent_type_04"></span><div><strong>武將天賦</strong><small>模擬五點天賦</small></div></a>
+    </div>
+    <h2 class="groupTitle">聯盟協作</h2>
+    <div class="portals">
+      <a href="#jobs"><span data-icon="40000"></span><div><strong>典籍天職</strong><small>技能順序與進度</small></div></a>
+      <a href="#alliance"><span data-icon="11001"></span><div><strong>聯盟分配</strong><small>攻守人數試算</small></div></a>
+    </div>
+    <a href="/map/" class="mapEntry">
+      <div><strong>九州行軍圖</strong><small>查城池、規劃路線</small><b>開啟地圖 ↗</b></div>
+      <svg viewBox="0 0 700 300" aria-hidden="true"><defs><linearGradient id="fog" x2="0" y2="1"><stop stop-color="#efc68c"/><stop offset="1" stop-color="#abbe9b"/></linearGradient></defs>
 <circle cx="488" cy="117" r="73" fill="url(#fog)"/>
 <path fill="#729188" d="M80 274L216 139 240 150 323 82 345 102 369 98 444 157 556 116 600 128 700 40V300H80"/>
 <path fill="#486965" d="M0 300L211 183 238 190 299 147 380 203 456 140 493 161 541 116 586 169 700 92V300"/>
@@ -175,57 +334,49 @@ html{scroll-padding-top:76px}
 <path d="M573 48Q569 75 531 70L550 86H596L615 70Q580 75 573 48M573 81Q556 106 515 97L538 114H609L631 97Q584 106 573 81M573 112Q546 142 505 130L528 149H620L643 130Q601 142 573 112"/>
 <path stroke="#122f30" stroke-width="3" d="M496 216V121M645 171V85"/><path fill="#a85437" d="M495 123l-41 -7 14 14 -14 10 41 7M644 86l-37 -9 11 17 -11 6 37 9"/></g>
 <path stroke="#e8bd79" stroke-width="7" stroke-dasharray="4 8" d="M546 122h57M555 91h39M540 157h73"/>
-<path stroke="#203c3c" stroke-width="2" fill="none" d="M357 54q9 0 14 7 6-10 16-10M393 78q8 0 12 6 6-9 14-9M327 69q7 0 10 5 5-8 12-8"/></svg></header>
-<div class="line" id="classics"><h2>典籍天職</h2><small>點選天職 · 每本 13 點可全開</small></div>
-<div class="grid" id="jobs"></div><section id="guide"></section>
-<details><summary>學識點、洗點與轉職規則</summary>累積歷練取得學識點，每個節點花 1 點。打資源地流寇、拆城防及賺武勳都能累積歷練，每日有上限。技能重置會退還學識點，冷卻 48 小時，技能冷卻中無法重置。重選典籍在新手保護期內有一次機會，天下大勢到特定階段再開一次。</details>
-<section id="special">
-<h2>S2 特殊兵種與武將配置</h2>
-<p>兵種特性依台服賽季預告整理。每種兵列出 4 套選擇，部分陣容可跨兵種使用。主副將順序與特殊兵種搭配為本站建議，重複武將請擇一隊使用。</p>
-<label for="teamFilter">依武將找陣容</label>
-<input type="search" name="teamFilter" id="teamFilter" autocomplete="off" placeholder="例如 張角 劉備…">
-<button id="allTeams">清除篩選</button>
-<p id="teamStatus" role="status"></p>
+<path stroke="#203c3c" stroke-width="2" fill="none" d="M357 54q9 0 14 7 6-10 16-10M393 78q8 0 12 6 6-9 14-9M327 69q7 0 10 5 5-8 12-8"/></svg>
+    </a>
+  </div>
+
+  <section id="classics" data-page hidden>
+    <h2>典籍天職</h2>
+    <div class="grid" id="jobs"></div>
+    <div id="guide"></div>
+    <details><summary>學識點、洗點與轉職規則</summary>累積歷練取得學識點，每個節點花 1 點。打資源地流寇、拆城防及賺武勳都能累積歷練，每日有上限。技能重置會退還學識點，冷卻 48 小時，技能冷卻中無法重置。重選典籍在新手保護期內有一次機會，天下大勢到特定階段再開一次。</details>
+    <small><a href="https://guide.ludens.com.tw/sanguo-cedingjiuzhou/classics">典籍技能來源 · Ludens ↗</a></small>
+  </section>
+
+  <section id="special" data-page hidden>
+    <div class="line"><h2>兵種與陣容</h2><a href="#talent">天賦配點 →</a></div>
+    <div class="teamSearch">
+      <label for="teamFilter">找隊伍</label>
+      <input type="search" name="teamFilter" id="teamFilter" autocomplete="off" placeholder="輸入武將名，可用空格分隔">
+      <button id="allTeams" hidden>清除</button>
+    </div>
+    <div id="selectors">
+      <div class="armLinks" aria-label="選擇兵種">
+        <a href="#bows" id="bows"><span data-icon="icon_talent_01_gong"></span>弓兵</a>
+        <a href="#shields" id="shields"><span data-icon="icon_talent_01_dun"></span>盾兵</a>
+        <a href="#riders" id="riders"><span data-icon="icon_talent_01_qi"></span>騎兵</a>
+      </div>
+      <div id="unitLinks" aria-label="選擇特殊兵種"></div>
+    </div>
+    <p id="teamStatus" role="status" hidden></p>
+    <div id="cardList"></div>
+    <details class="notes"><summary>選兵建議與資料來源</summary>
+      <p><b>弓兵</b>　前排能站穩就選控弦士，沿著橋梁、高地轉戰選無當飛軍，需要越過地形再選飛鳶射手。</p>
+<p><b>盾兵</b>　看敵人從哪裡打你。騎兵繞後就攔截，弓兵集火就減遠傷，自己能同時帶兩隊盾再考慮分傷。</p>
+<p><b>騎兵</b>　追擊選虎豹騎，盟友能集結多隊象騎再選象騎兵，能手動繞到背後就用白馬義從。</p>
+      <p>兵種特性依台服賽季預告整理。每種兵列出 4 套選擇，部分陣容可跨兵種使用。主副將順序與特殊兵種搭配為本站建議，重複武將請擇一隊使用。</p>
 <small>官網、攻略表示出處有列出三人組合。「玩家」代表玩家分享，推演為依技能提出的搭配，未經實戰驗證。混搭會失去同勢力三人的攻防加成。</small>
 <p><small><a href="https://str.uj.com.tw/guide.php?class=194&amp;id=996">台服 S2 陣容</a>　<a href="https://guide.ludens.com.tw/sanguo-cedingjiuzhou/official/">遊戲推薦隊伍整理</a>　<a href="https://guide.ludens.com.tw/sanguo-cedingjiuzhou/pairs/">技能搭配依據</a></small></p>
-<div class="opts"><a href="#bows">弓兵</a><a href="#shields">盾兵</a><a href="#riders">騎兵</a></div>
-<h3 id="bows"><span data-arm="gong"></span>弓兵</h3><p>前排能站穩就選控弦士，沿著橋梁、高地轉戰選無當飛軍，需要越過地形再選飛鳶射手。</p><div class="units">
-<article><h4>控弦士</h4><small>後排定點輸出</small>
-<p><b>特性　</b>略降基礎移速。進入戰鬥後持續疊加增傷，有層數上限，另依與主目標的距離獲得增傷。</p>
-<div><b>主將 諸葛亮</b>　副將 龐統、孫權<p>龍鳳弓首選。讓諸葛亮保持全隊智力最高，才能吃到龐統的智力判定加成。站在盾後拉開距離，減少走位，避免移動清掉疊層。</p></div></article>
-<article><h4>無當飛軍</h4><small>搶高地、守橋、轉場</small>
-<p><b>特性　</b>略增基礎移速。在高地、橋梁、山谷或樹林等特殊地形作戰時，部曲獲得增傷。</p>
-<div><b>主將 周瑜</b>　副將 魯肅、小喬<p>讓魯肅點火，周瑜和小喬接續輸出。先把自己的弓隊移進有加成的地形。龍鳳弓若常在橋頭轉點，也能直接換這個兵種。</p></div></article>
-<article><h4>飛鳶射手</h4><small>跨河繞後、突襲</small>
-<p><b>特性　</b>略降防禦。非戰鬥時可展翅，大幅加速並飛越障礙。空中無法攻擊，仍會受到遠程攻擊，落地後才能出手。</p>
-<div><b>主將 諸葛亮</b>　副將 黃月英、法正<p>先找安全落點，再用法正的易傷配合諸葛亮打低智目標。別飛越敵方弓群。官方攻略另註明不能打資源地與青州賊，開荒先用其他弓兵。</p></div></article>
-</div>
-<h3 id="shields"><span data-arm="dun"></span>盾兵</h3><p>看敵人從哪裡打你。騎兵繞後就攔截，弓兵集火就減遠傷，自己能同時帶兩隊盾再考慮分傷。</p><div class="units">
-<article><h4>大戟士</h4><small>攔騎兵、保後排</small>
-<p><b>特性　</b>略增基礎移速。普攻對敵方騎兵造成傷害時，有機率禁錮對方，使其無法移動。</p>
-<div><b>主將 關興</b>　副將 孟獲、廖化<p>孟獲施加虛弱，廖化普攻跟進，關興負責輸出。站在弓隊側前方，等騎兵靠近再接戰。禁錮有機率，別追太遠。</p></div></article>
-<article><h4>鐵甲兵</h4><small>扛遠程集火</small>
-<p><b>特性　</b>略降基礎移速，降低部曲受到的遠程傷害。</p>
-<div><b>主將 張角</b>　副將 于吉、左慈<p>張角開盾並嘲諷，于吉補血，左慈分身幫忙承傷。攻關遇到密集弓隊就讓這隊先走，避免後排跑到盾前面。</p></div></article>
-<article><h4>巨盾兵</h4><small>雙盾一起守隘口</small>
-<p><b>特性　</b>略降基礎移速。進入戰鬥後自動鏈接範圍內自己操控的盾兵部曲。雙方獲得減傷，並互相分攤所有傷害。</p>
-<div><b>主將 張角</b>　副將 于吉、左慈<p>第二隊用關興主將，搭孟獲、廖化。兩隊保持靠近，留意兩邊兵力。只有盟友的盾在旁邊無法觸發自己的雙盾鏈接。</p></div></article>
-</div>
-<h3 id="riders"><span data-arm="qi"></span>騎兵</h3><p>追擊選虎豹騎，盟友能集結多隊象騎再選象騎兵，能手動繞到背後就用白馬義從。</p><div class="units">
-<article><h4>虎豹騎</h4><small>快速支援、追擊</small>
-<p><b>特性　</b>略增基礎移速。定期獲得衝鋒，接近目標時大幅加速。另定期造成範圍傷害，由最多 5 隊部曲分攤。</p>
-<div><b>主將 徐晃</b>　副將 張星彩、關銀屏<p>徐晃提速，張星彩利用移速差，關銀屏強化全隊普攻。優先追落單的弓隊，敵人抱團時單隊分到的傷害會降低。</p></div></article>
-<article><h4>象騎兵</h4><small>集結推進、正面接戰</small>
-<p><b>特性　</b>略降基礎移速。附近友方象騎兵越多，自身部曲的增傷與減傷越高，疊加有上限。</p>
-<div><b>主將 呂布</b>　副將 陳宮、貂蟬<p>讓呂布保持全隊武力最高，配合陳宮破甲與貂蟬輔助。和盟友約好集合點再一起推進，單獨追人容易離開加成範圍。</p></div></article>
-<article><h4>白馬義從</h4><small>手動繞背、普攻爆發</small>
-<p><b>特性　</b>略降攻擊與防禦，小幅增加射程。從敵方部曲背後發動攻擊時，全隊武將的普攻有 100% 機率暴擊。</p>
-<div><b>主將 馬超</b>　副將 趙雲、關銀屏<p>關銀屏強化全隊普攻。等前排接戰後從側翼繞到正後方，敵人轉身就重新找角度。背擊暴擊只適用普攻。</p></div></article>
-</div>
 <p><small>飛行攻擊限制與背擊機率依遊戲預告，控弦士移動清層依官網攻略。版本調整後以遊戲內說明為準。</small></p>
-<small><a href="https://str.uj.com.tw/guide.php?class=194&amp;id=983">官方兵種攻略</a>　<a href="https://guide.ludens.com.tw/sanguo-cedingjiuzhou/teams/">武將配隊參考</a>　<a href="#talent">模擬天賦配點 ↓</a>　<a href="#special">回到選兵 ↑</a></small></section>
-<section id="alliance">
-<h2>聯盟典籍職業分配計算器</h2>
+<small><a href="https://str.uj.com.tw/guide.php?class=194&amp;id=983">官方兵種攻略</a>　<a href="https://guide.ludens.com.tw/sanguo-cedingjiuzhou/teams/">武將配隊參考</a></small>
+    </details>
+  </section>
+
+  <section id="alliance" data-page hidden>
+<h2>聯盟職業分配</h2>
 <div class="inputs">
 <label>聯盟總人數<input id="members" type="number" inputmode="numeric" min="1" step="1" value="120" required></label>
 <label>活躍人數<input id="activeCount" type="number" inputmode="numeric" min="0" step="1" value="80" required></label>
@@ -240,30 +391,38 @@ html{scroll-padding-top:76px}
 <tbody></tbody><tfoot></tfoot></table>
 <div class="bar"><small>點職業看典籍順序</small><button id="copyAlly">複製分配表</button></div>
 <textarea id="allyText" readonly hidden aria-label="手動複製分配表"></textarea>
-<h3 id="whoHeading">四職適合哪些玩家？</h3>
-<div id="assignments"></div>
+<details><summary>各職業適合誰？怎麼分工？</summary>
+<div id="assignments"></div></details>
 <details><summary>推薦比例怎麼算？</summary>
 <p id="strategy"></p>
 <p>低活躍成員以支援為主，破軍 12.5%、濟世 62.5%、玄工 25%、詭謀 0%。兩組分開計算，先取整數，剩餘名額依小數餘額由大到小分配，同分按表格順序。</p>
 <small>全盟占比依各職推薦總數除以聯盟總人數計算，尾差調整至合計 100%。這是玩家建議，可依戰線和出勤調整。</small></details>
 </div></section>
-<section id="talent">
+
+  <section id="talent" data-page hidden>
 <h2>武將天賦配點</h2>
+<div class="opts" id="army" role="group" aria-label="兵種"></div>
+<div class="opts" id="mode" role="group" aria-label="戰況"></div>
+<div id="plan"></div>
+<details><summary>為什麼這樣點？</summary><p id="reason"></p></details>
+<div class="bar"><b id="notice" aria-live="polite"></b><div><button id="recommend">套用推薦</button> <button id="resetPlan">清空</button></div></div>
+<div id="choices"></div>
+<details id="growth"><summary>天賦規則、兵書與升級</summary>
 <p>每位武將獨立配點。10、20、30、40、50 級各得 1 點，每項限點一次，沒有前置。遊戲內重置有花費與冷卻，請先試配。</p>
-<details id="growth"><summary>武將養成攻略 · 升級、兵書與天賦怎麼分？</summary>
 <p><b>先看等級</b>　武將起手有主動技，15、25 級各開一個被動。到 20 級時，第二個天賦點已經到手，第二個被動還要再等 5 級。</p>
 <p><b>再看兵書</b>　覺醒技要用該武將的專屬兵書解鎖。缺第四招時，先確認兵書，重置天賦無法解鎖覺醒。</p>
 <p><b>按戰況選天賦</b>　龍鳳弓打資源地先選伐異。若主打玩家團戰，優先考慮兵勢和制敵。善戰、堅韌需要連續參戰，常撤退時可換成符合地形的埋伏或守衛。</p>
 <p><b>配隊檢查</b>　用諸葛亮、龐統、孫權時，讓諸葛亮當主將，換裝後再核對他是否仍是全隊智力最高，以符合龐統的暴擊條件。</p>
-<small><a href="https://str.uj.com.tw/guide.php?class=192">官方養成介紹</a>　<a href="https://guide.ludens.com.tw/sanguo-cedingjiuzhou/pairs/">配隊參考</a></small></details>
-<div class="opts" id="army" role="group" aria-label="兵種"></div>
-<div class="opts" id="mode" role="group" aria-label="戰況"></div>
-<p id="reason"></p>
-<div id="plan"></div>
-<div class="bar"><b id="notice" aria-live="polite"></b><div><button id="recommend">套用推薦</button> <button id="resetPlan">清空</button></div></div>
-<div id="choices"></div>
 <p><small>依點選順序排列，點已選項目可取消。按兵種與戰況分別儲存在本機瀏覽器，不影響遊戲。推薦為玩家建議，實際開放時間與數值以遊戲為準。<a href="https://guide.ludens.com.tw/sanguo-cedingjiuzhou/talent/">天賦資料來源</a></small></p>
-<a href="#jobs">↑ 回到典籍天職</a></section><footer>三國群英傳：策定九州　／　S2 天賦與典籍<a href="https://guide.ludens.com.tw/sanguo-cedingjiuzhou/classics">技能資料參考 · Ludens ↗</a></footer><small style="display:block;padding-bottom:24px">玩家攻略站 · 遊戲圖示與題字取自《三國群英傳：策定九州》，著作權屬原權利人。</small></main></div>
+<small><a href="https://str.uj.com.tw/guide.php?class=192">官方養成介紹</a>　<a href="https://guide.ludens.com.tw/sanguo-cedingjiuzhou/pairs/">配隊參考</a></small></details>
+</section>
+  <footer>
+    <span>三國群英傳：策定九州 · 玩家攻略站</span>
+    <a href="#home" id="footerHome">回到分類</a>
+    <small>遊戲圖示與題字著作權屬原權利人。</small>
+  </footer>
+</main>
+</div>
 <script src="/game-icons.js"></script><script src="/skills.js"></script><script>
 function icon(key){
  return '<img class="glyph" width="32" height="32" alt="" src="data:image/png;base64,'+gameIcons[key]+'">'
@@ -287,35 +446,64 @@ const roles=[
 ['jishi','濟世','後勤支援','研藥補給・解除重傷','先強化研藥，再解鎖愈戰無傷和補給。常跟盟友打團可在妙生後先點仁心普濟、廣澤。',0],
 ['guimou','詭謀','奇襲干擾','資源增收・偽裝疑兵','先提高資源收益，再用偽裝和疑兵分散敵軍。若近期要攻主城，可在野利之後提早點鴆蝕都源。',2],
 ['xuangong','玄工','攻城防守','設伏控場・器械強化','先補資源，接著強化陷坑來守路口。若負責攻城，可在工興後先點精工淬器、強械。',3]]
-const jobs=document.querySelector('#jobs'),guide=document.querySelector('#guide')
-jobs.innerHTML=roles.map(([id,name,tag,desc],j)=>'<a href="#'+id+'">'+icon("txt_"+["pj","js","gm","xg"][j])+'<b>'+tag+'</b><strong>'+name+'</strong><small>'+desc+'</small><span class="fitTag">'+playerFit[id].short+'</span></a>').join('')
-let progress={}
-try{progress=JSON.parse(localStorage.sangoS2||'{}')}catch{}
-function show(scroll){
-const [slug,num]=location.hash.slice(1).split('-')
-let role=roles.find(r=>r[0]===slug)
-for(let a of jobs.children)a.setAttribute('aria-current',a.hash==="#"+slug)
-if(!role){
- guide.innerHTML=''
- const target=el(location.hash.slice(1))
- if(target?.closest('#special') && target.closest('[hidden]'))resetTeams()
- if(target?.matches('details'))target.open=true
- const dest=el(slug==='jobs'?'classics':location.hash.slice(1))
- if(dest && dest.closest('main'))dest.scrollIntoView()
- return
-}
-let [id,name,,,tip,i]=role,n=progress[id]||0
-guide.innerHTML='<div class="line"><h3>'+name+' · 建議順序</h3><button id="clear">清除紀錄</button></div><p class="who"><b>適合誰？</b> '+playerFit[id].who+'</p><p>'+tip+'</p><p><b>已點 '+n+' / 13</b>　點選一列記錄進度，僅存於此瀏覽器。</p>'+skills[i].map(([s,pre,desc,cost],k)=>'<button class="row '+(k<n?'done':'')+'" aria-pressed="'+(k<n)+'"><span>'+(k<n?'✓':k+1)+'</span><strong>'+icon(marks[i][k])+s+'<small>'+(cost?'主動':'被動')+'</small></strong><em>'+desc+(cost?'<br><small>'+cost+'</small>':'')+'</em><small>'+(pre==='—'?'起始技能':'前置 · '+pre)+'</small></button>').join('')
-function save(v,k){progress[id]=v;try{localStorage.sangoS2=JSON.stringify(progress)}catch{}show(false);guide.querySelectorAll('button')[k].focus({preventScroll:true})}
-guide.querySelector('#clear').onclick=()=>save(0,0)
-guide.querySelectorAll('.row').forEach((a,k)=>a.onclick=()=>save(n===k+1?k:k+1,k+1))
-guide.querySelectorAll('.row').forEach((row,k)=>{row.id=id+"-"+(k+1);row.classList.toggle("matched",Number(num)===k+1)})
-if(scroll)(guide.querySelectorAll('.row')[Number(num)-1]||el('classics')).scrollIntoView()
-}
 const el=id=>document.getElementById(id)
-el('specialIcon').innerHTML=icon('icon_talent_01_gong')
-document.querySelectorAll('[data-arm]').forEach(node=>node.innerHTML=icon('icon_talent_01_'+node.dataset.arm))
-el('talIcon').innerHTML=talentIcon(0)
+document.querySelectorAll('[data-icon]').forEach(node=>node.innerHTML=icon(node.dataset.icon))
+const jobs=el('jobs'),guide=el('guide')
+jobs.innerHTML=roles.map(([id,name,tag,desc],j)=>
+ '<a href="#'+id+'" aria-label="'+name+' · '+tag+'">'+icon("txt_"+["pj","js","gm","xg"][j])+
+ '<b>'+tag+'</b><small>'+desc+'</small><span class="fitTag">'+playerFit[id].short+'</span></a>'
+).join('')
+let progress={}
+try{
+ const data=JSON.parse(localStorage.sangoS2)
+ if(data && typeof data==='object')progress=data
+}catch{}
+
+function showBook(role,num){
+ el('classics').classList.toggle('chosen',!!role)
+ for(const a of jobs.children){
+  if(role && a.hash==='#'+role[0]) a.setAttribute('aria-current','page')
+  else a.removeAttribute('aria-current')
+ }
+ guide.replaceChildren()
+ if(!role)return
+ const [id,name,,,tip,i]=role
+ guide.innerHTML='<div class="line"><h3>'+name+' · 推薦順序</h3><b id="progress" role="status"></b><button id="clear">清除紀錄</button></div>'+
+  '<details><summary>適合誰？怎麼點？</summary><p>'+playerFit[id].who+'</p><p>'+tip+'</p></details>'+
+  '<p><small>點技能記錄進度，點「效果」看說明。</small></p><div class="skillList">'+
+  skills[i].map(([skill,pre,desc,cost],k)=>{
+   const uid=id+'-'+(k+1),match=num===k+1
+   return '<div class="skill"><button class="row'+(match?' matched':'')+'" id="'+uid+'">'+
+    '<span></span><strong>'+icon(marks[i][k])+skill+'</strong></button>'+
+    '<button class="more" aria-label="'+skill+'效果" aria-controls="info-'+uid+'" aria-expanded="'+match+'">'+(match?'收合':'效果')+'</button>'+
+    '<p id="info-'+uid+'" '+(match?'':'hidden')+'>'+desc+'<small>'+(pre==='—'?'起始技能':'前置 · '+pre)+'　'+(cost?'主動 · '+cost:'被動')+'</small></p></div>'
+  }).join('')+'</div>'
+ const rows=guide.querySelectorAll('.row')
+ function paint(){
+  const n=progress[id]||0
+  el('progress').textContent='已點 '+n+' / '+rows.length
+  rows.forEach((button,k)=>{
+   button.classList.toggle('done',k<n)
+   button.setAttribute('aria-pressed',String(k<n))
+   button.querySelector('span').textContent=k<n?'✓':k+1
+  })
+ }
+ function save(value){
+  progress[id]=value
+  try{localStorage.sangoS2=JSON.stringify(progress)}catch{}
+  paint()
+ }
+ el('clear').onclick=()=>save(0)
+ rows.forEach((button,k)=>button.onclick=()=>save(progress[id]===k+1?k:k+1))
+ guide.querySelectorAll('.more').forEach(button=>button.onclick=()=>{
+  const text=el(button.getAttribute('aria-controls'))
+  text.hidden=!text.hidden
+  button.setAttribute('aria-expanded',String(!text.hidden))
+  button.textContent=text.hidden?'效果':'收合'
+ })
+ paint()
+}
+
 let troop=0,mode=0,picks=[]
 const troops=['弓兵','盾兵','騎兵'],modes=['開荒轉戰','野外團戰','烽火守點','敵境進攻']
 const names=['伐異','兵勢','制敵','埋伏','守衛','殲滅','強襲','善戰','堅韌']
@@ -350,7 +538,7 @@ function switchPlan(){
 el('recommend').onclick=()=>{picks=orders[troop][mode].slice();savePlan()}
 el('resetPlan').onclick=()=>{picks=[];savePlan()}
 switchPlan()
-el('allyIcon').innerHTML=icon(11001)
+
 const professions=[['破軍','pojun','#ec9776'],['濟世','jishi','#8cd5b6'],['玄工','xuangong','#f2ce8d'],['詭謀','guimou','#b7adf8']]
 function apportion(size,weights){
  const sum=weights.reduce((a,b)=>a+b,0)
@@ -402,7 +590,6 @@ el('copyAlly').onclick=async()=>{
  catch{box.hidden=false;box.select();el('copyAlly').textContent='請手動複製'}
 }
 calculateAlliance()
-el('jobIcon').innerHTML=icon('txt_pj')
 const rail=el('rail'),toggle=el('toggleMenu'),lookup=el('lookup'),hits=el('hits')
 const catalog=[]
 function addEntry(title,href,body=''){catalog.push({title,href,body:title+' '+body})}
@@ -411,87 +598,187 @@ roles.forEach(([id,name,tag,desc,tip,i])=>{
  addEntry('典籍 · '+name,'#'+id,tag+desc+tip)
  skills[i].forEach(([skill,,effect],j)=>addEntry(name+' · '+skill,'#'+id+'-'+(j+1),effect))
 })
-const moreTeams=[["官網", "鐵索弓", "諸葛亮 龐統 黃月英", "黃月英強化智力最高者。讓諸葛亮智力居首，站定打低智目標，孫權可留給吳弓。"],
-["攻略", "連環弓", "司馬懿 郭嘉 龐統", "隱忍持續命中配合戰鷹冰凍與鐵索，適合長時間交火。確認司馬懿智力高於郭嘉。"],
-["攻略", "吳國燃燒弓", "孫權 周瑜 小喬", "孫權先上易傷，周瑜點燃後由小喬接手。敵人擠在關口時優先集火。"],
-["官網", "魏智弓", "郭嘉 司馬懿 荀彧", "先搶橋頭，靠戰鷹冰凍配合隱忍持續輸出，荀彧補易傷。龐統可以留給另一隊。"],
-["攻略", "平民火弓", "魯肅 吳國太 程昱", "魯肅點火，吳國太攻擊燃燒目標，程昱補易傷。適合缺周瑜時守林地。"],
-["推演", "鐵索火弓", "周瑜 魯肅 龐統", "魯肅確保點火，龐統補鐵索。周瑜需保持智力最高，才有主將暴擊收益。"],
-["攻略", "戰鷹弓", "郭嘉 荀彧 程昱", "落地後召喚戰鷹，靠多段技能觸發冰凍附傷。選有退路的側翼落點。"],
-["推演", "繞後龍鳳弓", "諸葛亮 龐統 法正", "空中先找落單低智隊，落地靠法正易傷與龐統暴擊集火。沒有孫權也可試。"],
-["推演", "側翼火弓", "孫權 周瑜 魯肅", "落地打密集隊伍，孫權先上易傷。魯肅讓燃燒更穩，但少了小喬的防禦收益。"],
-["官網", "桃園盾", "劉備 張飛 關羽", "劉備治療，張飛施加虛弱，關羽接易傷。攔住騎兵後讓後排集中火力。"],
-["攻略", "江東減速盾", "孫堅 黃蓋 甘寧", "多個減速來源讓敵騎難脫身，配合大戟士的禁錮守側翼。"],
-["推演", "嘲諷反打盾", "張角 張飛 關羽", "張角嘲諷聚敵，張飛虛弱接關羽易傷。缺治療，讓弓隊跟進，別獨自久戰。"],
-["官網", "混搭抗壓盾", "張角 張飛 劉備", "桃園盾以張角換關羽。張角開盾嘲諷，張飛壓低敵方輸出，劉備補血。適合頂著弓群推進，代價是少了關羽的易傷。"],
-["攻略", "黃巾盾", "張角 張寶 張梁", "讓張角先開黃天，張寶接防禦加成。于吉、左慈不齊時可先組這隊扛線。"],
-["攻略", "蜀國虛弱盾", "張飛 孟獲 關羽", "張飛與孟獲提高虛弱覆蓋，關羽補易傷。守窄口讓對方難以繞過。"],
-["官網", "開荒副盾", "關興 張苞 魏延", "可跟張角三仙盾同行，三將不重複。等兩隊靠攏再接戰，避免單隊先吃集火。"],
-["推演", "雙盾續航", "張角 于吉 劉備", "張角護盾配于吉、劉備治療。第二隊用張飛、孟獲、關羽補傷害，避免兩隊都缺輸出。"],
-["推演", "分身反打盾", "張角 左慈 關羽", "嘲諷與分身扛集火，關羽利用被圍增益。第二隊帶關興、孟獲、廖化，留意本隊缺治療。"],
-["玩家", "混搭速攻騎", "曹操 典韋 馬超", "曹操提速，典韋利用移速差，馬超靠普攻追擊。先核對馬超兵書，遇到減速隊別硬追。"],
-["攻略", "魏國遊擊騎", "徐晃 典韋 曹操", "徐晃先減速，曹操提速，讓典韋吃到速度差。適合抓落單隊，也能省下馬超。"],
-["官網", "蜀國追擊騎", "趙雲 馬超 關銀屏", "趙雲提速，馬超追擊，關銀屏強化普攻。關銀屏自身追擊需要解鎖兵書。"],
-["攻略", "群傷騎", "呂布 高順 呂玲綺", "高順強化武力最高者，三人打範圍傷害。跟象群推進到敵人密集處再開戰。"],
-["推演", "破甲群攻騎", "呂布 陳宮 高順", "兩名副將集中強化呂布，適合正面打密集敵軍。少了貂蟬的治療，勿脫離象群。"],
-["推演", "混搭主將騎", "呂布 貂蟬 曹操", "貂蟬強化呂布，曹操補機動。適合跟團換線，曹操若已配給典韋就改用陳宮。"],
-["攻略", "平民背擊騎", "徐晃 張星彩 關銀屏", "徐晃拉開移速差，張星彩與關銀屏強化普攻。從背面追撤退隊伍。"],
-["推演", "高速背擊騎", "趙雲 馬超 曹操", "兩個提速來源協助繞背，讓趙雲、馬超持續普攻。敵人轉向後先調整位置。"],
-["推演", "追擊混騎", "馬超 關銀屏 曹操", "曹操提速幫馬超找角度，關銀屏放大全隊普攻。缺趙雲時可用，避免正面互撞。"]]
+const formations={
+  "bows": [
+    {
+      "title": "控弦士",
+      "use": "後排定點輸出",
+      "effect": "略降基礎移速。進入戰鬥後持續疊加增傷，有層數上限，另依與主目標的距離獲得增傷。",
+      "teams": [
+        ["攻略", "龍鳳弓", "諸葛亮 龐統 孫權", "龍鳳弓首選。讓諸葛亮保持全隊智力最高，才能吃到龐統的智力判定加成。站在盾後拉開距離，減少走位，避免移動清掉疊層。"],
+        ["官網", "鐵索弓", "諸葛亮 龐統 黃月英", "黃月英強化智力最高者。讓諸葛亮智力居首，站定打低智目標，孫權可留給吳弓。"],
+        ["攻略", "連環弓", "司馬懿 郭嘉 龐統", "隱忍持續命中配合戰鷹冰凍與鐵索，適合長時間交火。確認司馬懿智力高於郭嘉。"],
+        ["攻略", "吳國燃燒弓", "孫權 周瑜 小喬", "孫權先上易傷，周瑜點燃後由小喬接手。敵人擠在關口時優先集火。"]
+      ]
+    },
+    {
+      "title": "無當飛軍",
+      "use": "搶高地、守橋、轉場",
+      "effect": "略增基礎移速。在高地、橋梁、山谷或樹林等特殊地形作戰時，部曲獲得增傷。",
+      "teams": [
+        ["攻略", "燃燒弓", "周瑜 魯肅 小喬", "讓魯肅點火，周瑜和小喬接續輸出。先把自己的弓隊移進有加成的地形。龍鳳弓若常在橋頭轉點，也能直接換這個兵種。"],
+        ["官網", "魏智弓", "郭嘉 司馬懿 荀彧", "先搶橋頭，靠戰鷹冰凍配合隱忍持續輸出，荀彧補易傷。龐統可以留給另一隊。"],
+        ["攻略", "平民火弓", "魯肅 吳國太 程昱", "魯肅點火，吳國太攻擊燃燒目標，程昱補易傷。適合缺周瑜時守林地。"],
+        ["推演", "鐵索火弓", "周瑜 魯肅 龐統", "魯肅確保點火，龐統補鐵索。周瑜需保持智力最高，才有主將暴擊收益。"]
+      ]
+    },
+    {
+      "title": "飛鳶射手",
+      "use": "跨河繞後、突襲",
+      "effect": "略降防禦。非戰鬥時可展翅，大幅加速並飛越障礙。空中無法攻擊，仍會受到遠程攻擊，落地後才能出手。",
+      "teams": [
+        ["攻略", "鬥智弓", "諸葛亮 黃月英 法正", "先找安全落點，再用法正的易傷配合諸葛亮打低智目標。別飛越敵方弓群。官方攻略另註明不能打資源地與青州賊，開荒先用其他弓兵。"],
+        ["攻略", "戰鷹弓", "郭嘉 荀彧 程昱", "落地後召喚戰鷹，靠多段技能觸發冰凍附傷。選有退路的側翼落點。"],
+        ["推演", "繞後龍鳳弓", "諸葛亮 龐統 法正", "空中先找落單低智隊，落地靠法正易傷與龐統暴擊集火。沒有孫權也可試。"],
+        ["推演", "側翼火弓", "孫權 周瑜 魯肅", "落地打密集隊伍，孫權先上易傷。魯肅讓燃燒更穩，但少了小喬的防禦收益。"]
+      ]
+    }
+  ],
+  "shields": [
+    {
+      "title": "大戟士",
+      "use": "攔騎兵、保後排",
+      "effect": "略增基礎移速。普攻對敵方騎兵造成傷害時，有機率禁錮對方，使其無法移動。",
+      "teams": [
+        ["攻略", "平民虛弱盾", "關興 孟獲 廖化", "孟獲施加虛弱，廖化普攻跟進，關興負責輸出。站在弓隊側前方，等騎兵靠近再接戰。禁錮有機率，別追太遠。"],
+        ["官網", "桃園盾", "劉備 張飛 關羽", "劉備治療，張飛施加虛弱，關羽接易傷。攔住騎兵後讓後排集中火力。"],
+        ["攻略", "江東減速盾", "孫堅 黃蓋 甘寧", "多個減速來源讓敵騎難脫身，配合大戟士的禁錮守側翼。"],
+        ["推演", "嘲諷反打盾", "張角 張飛 關羽", "張角嘲諷聚敵，張飛虛弱接關羽易傷。缺治療，讓弓隊跟進，別獨自久戰。"]
+      ]
+    },
+    {
+      "title": "鐵甲兵",
+      "use": "扛遠程集火",
+      "effect": "略降基礎移速，降低部曲受到的遠程傷害。",
+      "teams": [
+        ["攻略", "三仙盾", "張角 于吉 左慈", "張角開盾並嘲諷，于吉補血，左慈分身幫忙承傷。攻關遇到密集弓隊就讓這隊先走，避免後排跑到盾前面。"],
+        ["官網", "混搭抗壓盾", "張角 張飛 劉備", "桃園盾以張角換關羽。張角開盾嘲諷，張飛壓低敵方輸出，劉備補血。適合頂著弓群推進，代價是少了關羽的易傷。"],
+        ["攻略", "黃巾盾", "張角 張寶 張梁", "讓張角先開黃天，張寶接防禦加成。于吉、左慈不齊時可先組這隊扛線。"],
+        ["攻略", "蜀國虛弱盾", "張飛 孟獲 關羽", "張飛與孟獲提高虛弱覆蓋，關羽補易傷。守窄口讓對方難以繞過。"]
+      ]
+    },
+    {
+      "title": "巨盾兵",
+      "use": "雙盾一起守隘口",
+      "effect": "略降基礎移速。進入戰鬥後自動鏈接範圍內自己操控的盾兵部曲。雙方獲得減傷，並互相分攤所有傷害。",
+      "teams": [
+        ["攻略", "三仙主盾", "張角 于吉 左慈", "第二隊用關興主將，搭孟獲、廖化。兩隊保持靠近，留意兩邊兵力。只有盟友的盾在旁邊無法觸發自己的雙盾鏈接。"],
+        ["官網", "開荒副盾", "關興 張苞 魏延", "可跟張角三仙盾同行，三將不重複。等兩隊靠攏再接戰，避免單隊先吃集火。"],
+        ["推演", "雙盾續航", "張角 于吉 劉備", "張角護盾配于吉、劉備治療。第二隊用張飛、孟獲、關羽補傷害，避免兩隊都缺輸出。"],
+        ["推演", "分身反打盾", "張角 左慈 關羽", "嘲諷與分身扛集火，關羽利用被圍增益。第二隊帶關興、孟獲、廖化，留意本隊缺治療。"]
+      ]
+    }
+  ],
+  "riders": [
+    {
+      "title": "虎豹騎",
+      "use": "快速支援、追擊",
+      "effect": "略增基礎移速。定期獲得衝鋒，接近目標時大幅加速。另定期造成範圍傷害，由最多 5 隊部曲分攤。",
+      "teams": [
+        ["攻略", "平民追擊騎", "徐晃 張星彩 關銀屏", "徐晃提速，張星彩利用移速差，關銀屏強化全隊普攻。優先追落單的弓隊，敵人抱團時單隊分到的傷害會降低。"],
+        ["玩家", "混搭速攻騎", "曹操 典韋 馬超", "曹操提速，典韋利用移速差，馬超靠普攻追擊。先核對馬超兵書，遇到減速隊別硬追。"],
+        ["攻略", "魏國遊擊騎", "徐晃 典韋 曹操", "徐晃先減速，曹操提速，讓典韋吃到速度差。適合抓落單隊，也能省下馬超。"],
+        ["官網", "蜀國追擊騎", "趙雲 馬超 關銀屏", "趙雲提速，馬超追擊，關銀屏強化普攻。關銀屏自身追擊需要解鎖兵書。"]
+      ]
+    },
+    {
+      "title": "象騎兵",
+      "use": "集結推進、正面接戰",
+      "effect": "略降基礎移速。附近友方象騎兵越多，自身部曲的增傷與減傷越高，疊加有上限。",
+      "teams": [
+        ["攻略", "呂布單挑騎", "呂布 陳宮 貂蟬", "讓呂布保持全隊武力最高，配合陳宮破甲與貂蟬輔助。和盟友約好集合點再一起推進，單獨追人容易離開加成範圍。"],
+        ["攻略", "群傷騎", "呂布 高順 呂玲綺", "高順強化武力最高者，三人打範圍傷害。跟象群推進到敵人密集處再開戰。"],
+        ["推演", "破甲群攻騎", "呂布 陳宮 高順", "兩名副將集中強化呂布，適合正面打密集敵軍。少了貂蟬的治療，勿脫離象群。"],
+        ["推演", "混搭主將騎", "呂布 貂蟬 曹操", "貂蟬強化呂布，曹操補機動。適合跟團換線，曹操若已配給典韋就改用陳宮。"]
+      ]
+    },
+    {
+      "title": "白馬義從",
+      "use": "手動繞背、普攻爆發",
+      "effect": "略降攻擊與防禦，小幅增加射程。從敵方部曲背後發動攻擊時，全隊武將的普攻有 100% 機率暴擊。",
+      "teams": [
+        ["官網", "蜀國追擊騎", "馬超 趙雲 關銀屏", "關銀屏強化全隊普攻。等前排接戰後從側翼繞到正後方，敵人轉身就重新找角度。背擊暴擊只適用普攻。"],
+        ["攻略", "平民背擊騎", "徐晃 張星彩 關銀屏", "徐晃拉開移速差，張星彩與關銀屏強化普攻。從背面追撤退隊伍。"],
+        ["推演", "高速背擊騎", "趙雲 馬超 曹操", "兩個提速來源協助繞背，讓趙雲、馬超持續普攻。敵人轉向後先調整位置。"],
+        ["推演", "追擊混騎", "馬超 關銀屏 曹操", "曹操提速幫馬超找角度，關銀屏放大全隊普攻。缺趙雲時可用，避免正面互撞。"]
+      ]
+    }
+  ]
+}
 const teamFilter=el('teamFilter')
-const cards=[...document.querySelectorAll('#special article')]
-cards.forEach((card,j)=>{
- const heading=card.parentElement.previousElementSibling.previousElementSibling
- const title=card.querySelector('h4').textContent
- card.id=heading.id+'-'+(j%3+1)
- const base=card.querySelector('div')
- const people=base.firstChild.textContent.slice(3).trim()+' '+base.childNodes[1].textContent.trim().slice(2).trim().replace('、',' ')
- const primary=[j===8?'官網':'攻略',['龍鳳弓','燃燒弓','鬥智弓','平民虛弱盾','三仙盾','三仙主盾','平民追擊騎','呂布單挑騎','蜀國追擊騎'][j],people,base.querySelector('p').textContent]
- base.remove()
- addEntry(heading.textContent+' · '+title,'#'+card.id,card.textContent)
- const teams=[primary,...moreTeams.slice(j*3,j*3+3)]
- teams.forEach(([source,name,heroes,tip],i)=>{
-  const [lead,left,right]=heroes.trim().split(/\s+/)
-  const team=document.createElement('details')
-  team.id=card.id+'-'+(i+1)
-  team.open=i===0
-  team.dataset.heroes=heroes
-  team.innerHTML='<summary>'+name+' · '+source+'<strong>'+lead+'、'+left+'、'+right+'</strong></summary><p><b>主將 '+lead+'</b>　副將 '+left+'、'+right+'</p><p>'+tip+'</p>'
-  card.append(team)
-  addEntry(title+' · '+name+'　'+heroes,'#'+team.id,tip)
+const armLinks=[...document.querySelectorAll('.armLinks a')]
+const cards=[]
+let selectedUnit='bows-1'
+for(const [arm,units] of Object.entries(formations)){
+ const label=el(arm).textContent
+ addEntry(label,'#'+arm)
+ units.forEach(({title,use,effect,teams},j)=>{
+  const card=document.createElement('article')
+  card.id=arm+'-'+(j+1)
+  card.innerHTML='<h3>'+title+'</h3><p>'+effect+'</p>'
+  addEntry(label+' · '+title,'#'+card.id,use+' '+effect)
+  teams.forEach(([source,name,heroes,tip],i)=>{
+   const [lead,left,right]=heroes.split(' ')
+   const team=document.createElement('details')
+   team.id=card.id+'-'+(i+1)
+   team.dataset.heroes=heroes
+   team.innerHTML='<summary><strong>'+name+'</strong><span>'+[lead,left,right].join('、')+'</span>'+
+    '<small class="'+(source==='推演'?'theory':'')+'">'+source+'</small></summary>'+
+    '<p><b>主將 '+lead+'</b>　副將 '+left+'、'+right+'</p><p>'+tip+'</p>'
+   card.append(team)
+   addEntry(title+' · '+name+'　'+heroes,'#'+team.id,tip+' '+label)
+  })
+  el('cardList').append(card)
+  cards.push(card)
  })
-})
-function filterTeams(){
- const query=teamFilter.value.trim()
- const words=query.split(/[、，,\s＋+]+/).filter(Boolean)
+}
+function chooseUnit(hash){
+ const [arm,n]=hash.split('-')
+ const type=Object.hasOwn(formations,arm)?arm:'bows'
+ selectedUnit=type+'-'+(Number(n)>=1 && Number(n)<=3?Number(n):1)
+ armLinks.forEach(a=>markCurrent(a,a.id===type))
+ el('unitLinks').innerHTML=formations[type].map(({title,use},j)=>{
+  const id=type+'-'+(j+1)
+  return '<a href="#'+id+'" '+(id===selectedUnit?'aria-current="true"':'')+'><strong>'+title+'</strong><small>'+use+'</small></a>'
+ }).join('')
+ teamFilter.value=''
+ filterTeams(hash)
+}
+function filterTeams(openId){
+ const words=teamFilter.value.trim().split(/[、，,\s＋+]+/).filter(Boolean)
+ const filtering=words.length>0
+ el('allTeams').hidden=!teamFilter.value
+ el('selectors').hidden=filtering
  let n=0
  for(const card of cards){
-  let visible=false
+  let count=0
   for(const team of card.querySelectorAll('details')){
-   team.hidden=!words.every(word=>team.dataset.heroes.includes(word))
-   if(!team.hidden){n++;visible=true}
-   team.open=query?!team.hidden:team===card.querySelector('details')
+   const relevant=filtering?words.every(word=>team.dataset.heroes.includes(word)):card.id===selectedUnit
+   team.hidden=!relevant
+   if(relevant)count++
+   team.open=team.id===openId
   }
-  card.hidden=!visible
+  card.hidden=!count
+  card.querySelector('h3').hidden=!filtering
+  card.querySelector('p').hidden=filtering
+  n+=count
  }
- for(const group of document.querySelectorAll('#special .units')){
-  const hide=!group.querySelector('article:not([hidden])')
-  group.hidden=group.previousElementSibling.hidden=group.previousElementSibling.previousElementSibling.hidden=hide
- }
- el('teamStatus').textContent=n?'共 '+n+' 筆兵種搭配 · 點隊名查看打法':'沒有符合的組合，請減少武將或清除篩選。'
+ el('teamStatus').hidden=!filtering
+ el('teamStatus').textContent=n?'找到 '+n+' 筆搭配':'找不到這組武將，試著少輸入一個名字。'
 }
-function resetTeams(){teamFilter.value='';filterTeams()}
-teamFilter.oninput=filterTeams
-el('allTeams').onclick=resetTeams
-document.querySelectorAll('#special .opts a').forEach(a=>a.addEventListener('click',()=>{if(el(a.hash.slice(1)).hidden)resetTeams()}))
-filterTeams()
+teamFilter.oninput=()=>filterTeams()
+el('allTeams').onclick=()=>{teamFilter.value='';filterTeams();teamFilter.focus()}
+
+const results=el('results')
 function search(){
- const q=lookup.value.trim()
+ const words=lookup.value.trim().split(/[、，,\s＋+]+/).filter(Boolean)
  hits.replaceChildren()
- el('links').hidden=!!q
- const matches=q?catalog.filter(item=>q.split(/\s+/).every(word=>item.body.includes(word))):[]
- matches.sort((a,b)=>Number(b.title.includes(q))-Number(a.title.includes(q)))
- el('count').textContent=q?(matches.length?matches.length+' 筆結果':'查無結果，試試「龐統」或「破軍」'):''
+ results.hidden=!words.length
+ if(!words.length)return
+ const matches=catalog.filter(item=>words.every(word=>item.body.includes(word)))
+ const score=item=>words.filter(word=>item.title.includes(word)).length
+ matches.sort((a,b)=>score(b)-score(a))
+ el('count').textContent=matches.length?matches.length+' 筆結果':'查無結果，試試「龐統」或「破軍」'
  for(const item of matches){
   const link=document.createElement('a')
   link.href=item.href
@@ -502,44 +789,87 @@ function search(){
 function menu(open){
  rail.classList.toggle('open',open)
  toggle.setAttribute('aria-expanded',String(open))
- toggle.textContent=open?'收合 ▴':'搜尋與導覽 ▾'
+ toggle.textContent=open?'收合 ▴':'分類選單 ▾'
  rail.scrollTop=0
 }
 toggle.onclick=()=>menu(!rail.classList.contains('open'))
 lookup.oninput=search
-lookup.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)hits.firstElementChild?.click()}
+lookup.onfocus=search
+lookup.onclick=search
+lookup.onkeydown=e=>{
+ if(e.isComposing)return
+ if(e.key==='Enter'&&!results.hidden)hits.firstElementChild?.click()
+ if(e.key==='ArrowDown'&&hits.firstElementChild){e.preventDefault();hits.firstElementChild.focus()}
+}
+hits.onkeydown=e=>{
+ if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+  e.preventDefault()
+  const next=e.key==='ArrowUp'?e.target.previousElementSibling||lookup:e.target.nextElementSibling
+  next?.focus()
+ }
+}
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){lookup.value='';search();menu(false);if(toggle.offsetWidth)toggle.focus()}
+ if(e.key==='Escape'){
+  if(!results.hidden){lookup.value='';lookup.focus();search()}
+  if(rail.classList.contains('open')){menu(false);toggle.focus()}
+ }
  if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.matches('input,textarea,select')){
-  e.preventDefault();menu(true);lookup.focus();lookup.select()
+  e.preventDefault();menu(false);lookup.focus();lookup.select()
  }
 })
-document.addEventListener('click',e=>{if(!rail.contains(e.target))menu(false)})
-rail.addEventListener('click',e=>{
- const a=e.target.closest('a')
- if(!a||!a.hash||e.ctrlKey||e.metaKey||e.shiftKey)return
+function dismissOutside(e){
+ if(!rail.contains(e.target))menu(false)
+ if(!el('finder').contains(e.target))results.hidden=true
+}
+document.addEventListener('focusin',dismissOutside)
+document.addEventListener('click',e=>{
+ dismissOutside(e)
+ const a=e.target.closest('a[href^="#"]')
+ if(a?.classList.contains('skip')){e.preventDefault();el('main').focus();return}
+ if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
  e.preventDefault()
  const hash=a.hash
- if(el(hash.slice(1))?.closest("#special"))resetTeams()
- menu(false);lookup.value='';search()
- if(location.hash===hash)show(true)
+ if(location.hash===hash)route()
  else location.hash=hash
 })
-const links=[...el('links').querySelectorAll('a[href^="#"]')]
-const anchors=links.map(a=>el(a.hash==='#jobs'?'classics':a.hash.slice(1)))
-let current
-function track(){
- const y=toggle.offsetWidth?105:60
- let index=0
- anchors.forEach((node,i)=>{if(!node.hidden&&node.getBoundingClientRect().top<=y)index=i})
- if(current===index)return
- current=index
- links.forEach((a,i)=>{if(i===index)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})
+function markCurrent(link,current){
+ if(current)link.setAttribute('aria-current','page')
+ else link.removeAttribute('aria-current')
 }
-window.addEventListener('scroll',track,{passive:true})
-window.addEventListener('resize',track)
-onhashchange=()=>{show(true);track()}
-window.addEventListener('load',()=>{if(location.hash.startsWith('#')&&el(location.hash.slice(1))?.matches('details'))el(location.hash.slice(1)).scrollIntoView()})
-show(true);track()
+const pages=[...document.querySelectorAll('[data-page]')]
+const sectionLinks=[...el('links').querySelectorAll('a[href^="#"]')]
+const titles={home:'九州攻略誌',classics:'典籍天職',special:'兵種與陣容',talent:'武將天賦',alliance:'聯盟分配'}
+function route(){
+ const hash=location.hash.slice(1)
+ const [slug,number]=hash.split('-')
+ const role=roles.find(r=>r[0]===slug)
+ let page='home'
+ if(role||['jobs','classics','guide'].includes(slug))page='classics'
+ else if(slug==='special'||Object.hasOwn(formations,slug))page='special'
+ else if(slug==='talent'||slug==='growth')page='talent'
+ else if(slug==='alliance')page='alliance'
+ menu(false)
+ lookup.value=''
+ search()
+ for(const view of pages)view.hidden=view.id!==page
+ for(const link of sectionLinks)markCurrent(link,link.hash==='#'+(page==='classics'?'jobs':page))
+ el('season').hidden=page!=='home'
+ lookup.placeholder=page==='special'?'搜尋全站攻略…':'搜武將、技能…'
+ el('back').hidden=el('footerHome').hidden=page==='home'
+ document.title=titles[page]+' · 三國群英傳：策定九州'
+ if(page==='classics')showBook(role,Number(number))
+ if(page==='special')chooseUnit(hash)
+ if(hash==='growth')el('growth').open=true
+ const target=el(hash)
+ const exact=target && !target.closest('[hidden]') && target.matches('.row,details')
+ const focus=exact?(target.matches('details')?target.querySelector('summary'):target):el(page)
+ if(!exact)focus.tabIndex=-1
+ focus.focus({preventScroll:true})
+ window.scrollTo(0,0)
+ if(exact && target.getBoundingClientRect().bottom>window.innerHeight-16)target.scrollIntoView({block:'center'})
+}
+history.scrollRestoration='manual'
+window.addEventListener('hashchange',route)
+route()
 
-</script></html>
+</script></body></html>
