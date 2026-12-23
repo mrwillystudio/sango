@@ -51,7 +51,7 @@ const heroGuide = (() => {
         <div>${ids.map(i=>`<a href="#heroes-${i}">${title(lookupById.get(String(i)))}</a>`).join(' · ')}</div>
         <div class="waveLinks">${article(post,t('新將','Preview'))}${article(release,t('登場','Debut'))}</div></div>`).join('')}
       <div class="wave"><b>${t('未定','TBD')}</b><span>${t('陸服新賽季預告','Mainland preview')}</span>
-        <div>${t('夏侯惇 · 魏騎','Xiahou Dun · Wei cavalry')}</div><div class="waveLinks">${article('883789442999914326',t('官方預告','Reveal'))}</div></div>
+        <div><a href="#heroes-1043" data-hero="1043">${t('夏侯惇 · 魏騎','Xiahou Dun · Wei cavalry')}</a></div><div class="waveLinks">${article('883789442999914326',t('官方預告','Reveal'))}</div></div>
       <p>${t('袁紹為陸服年度武將，與張遼同期登場。台服取得方式待確認。','Yuan Shao debuted with Zhang Liao as an annual general. Taiwan acquisition details are unknown.')}</p>
       <details><summary>${t('推估依據與劇本差異','Sources and scenario differences')}</summary>
         <p>${article('785963194542722078',t('Z5 漢魏爭鋒','Z5 Han–Wei Clash'))}、${article('802913633708281059',t('Z6 群英並起','Z6 Rise of Heroes'))}
@@ -75,26 +75,24 @@ const heroGuide = (() => {
 
   const availability = h => !h.season ? nextLabel(h) :
     scenarios[h.season] ? seasonNumber[h.season]+' · '+t(h.season,scenarios[h.season]) : h.season
-  const allWords = h => [h.id,h.name,h.en,h.en.replaceAll(' ',''),...h.aliases,h.camp,camps[h.camp][1],h.unit+'兵',
+  const allWords = h => [h.id,...(h.portraitIds||[]),h.name,h.en,h.en.replaceAll(' ',''),...h.aliases,h.camp,camps[h.camp][1],h.unit+'兵',
     arms[h.unit][1],h.ft,traits[h.ft],h.season,!h.season ? nextLabel(h)+' '+(waveOf(h)||[]).slice(1,3).join(' '):'',h.season&&scenarios[h.season]?'EX '+seasonNumber[h.season]+' '+scenarios[h.season]:'',
     h.tier,tiers[h.tier],...h.tags,...h.tagsEn,...h.skills.flat()].join(' ')
 
-  // Some exported portraits share artwork with live cards, despite different item IDs.
+  // Old portrait links still open the corresponding general.
+  const legacyIds=new Map(list.flatMap(h=>(h.portraitIds||[]).map(id=>[String(id),String(h.id)])))
   const art=heroCatalog.art || []
   const artById=new Map(art.map(a=>[String(a.id),a]))
   const archiveSize=list.length+art.length
-  const paired=a=>lookupById.get(String(a.pair))
-  const artTitle=a=>a.pair?t('與'+paired(a).name+'對照','Compare '+paired(a).en):
-    a.name?title(a):t('未辨認立繪','Unidentified portrait')+' '+a.id
+  const artTitle=a=>a.name?title(a):t('未辨認立繪','Unidentified portrait')+' '+a.id
   const artWords=a=>normalize([a.id,a.name,a.en,a.en?.replaceAll(' ',''),...(a.aliases||[]),...(a.weapon||[]),
-    ...(a.names||[]).flat(),a.pair?paired(a).name+' '+paired(a).en+' '+a.pair:''].join(' '))
+    ...(a.names||[]).flat()].join(' '))
   const gallery={q:'',kind:''}
   const artRoute='#heroes-art'
   function indexArt(add){
     add(t('武將立繪總覽','Portrait gallery'),artRoute,'美術圖 插畫 卡面 原圖 立繪 名冊 portraits gallery')
     for(const a of art){
-      const note=a.pair&&a.name?' · '+title(a)+t('資料',' records'):''
-      add(t('立繪','Art')+' '+a.id+' · '+artTitle(a)+note,'#heroes-'+a.id,artWords(a),[a.name,a.en].join(' '))
+      add(t('立繪','Art')+' '+a.id+' · '+artTitle(a),'#heroes-'+a.id,artWords(a),[a.name,a.en].join(' '))
     }
   }
   function navLinks(current){
@@ -106,14 +104,13 @@ const heroGuide = (() => {
       `<a class="${css}" href="${url}" ${url===current?'aria-current="page"':''}>${text}</a>`).join('')}</nav>`
   }
   function artTile(a){
-    const item=a.pair?paired(a):a
-    const tag=a.pair?(a.relation==='similar'?t('構圖相似','Similar'):t('同圖','Shared')):a.name?t('推定','Likely'):t('待辨認','Unknown')
+    const tag=a.name?t('推定','Likely'):t('待辨認','Unknown')
     return `<a class="hTile" id="tile-${a.id}" data-hero="${a.id}" href="#heroes-${a.id}" aria-label="${esc(a.id+' · '+tag+' · '+artTitle(a))}">
       <div class="hArt artStudy">
         <img class="hPicture" src="${photo(a.id)}" alt="" width="184" height="294" loading="lazy">
         <span class="artTag">${tag}</span>
-        <span class="hLabel"><strong>${item.name||'#'+a.id}</strong>
-          <span>${item.en||t('姓名待確認','Unidentified')}</span></span>
+        <span class="hLabel"><strong>${a.name||'#'+a.id}</strong>
+          <span>${a.en||t('姓名待確認','Unidentified')}</span></span>
       </div>
     </a>`
   }
@@ -131,7 +128,7 @@ const heroGuide = (() => {
       <div class="hFilters artFilters"><div class="hQuery">
         <input id="heroQuery" type="search" aria-label="${t('搜尋立繪','Search portraits')}" placeholder="${t('武將名、編號、技能或專武…','Name, ID, skill or weapon…')}">
         <select id="artScope" aria-label="${t('立繪分類','Portrait category')}">${[
-          ['',t('全部立繪','All portraits')],['named',artHeading()],['pair',t('同圖與相似構圖','Art comparisons')],['unknown',t('姓名待確認','Unidentified')],
+          ['',t('全部立繪','All portraits')],['named',artHeading()],['unknown',t('姓名待確認','Unidentified')],
           ['roster',t('台服已確認','TW roster')],['future',t('賽季預覽與待確認','Previews')]]
           .map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
         <button type="button" id="heroReset">${t('重設','Reset')}</button></div>
@@ -140,11 +137,10 @@ const heroGuide = (() => {
     function paint(){
       const words=wordsIn(gallery.q)
       const shown=(kind,items,haystack)=>gallery.kind&&gallery.kind!==kind?[]:items.filter(x=>words.every(w=>haystack(x).includes(w)))
-      const picks=kind=>shown(kind,art.filter(a=>kind==='pair'?a.pair:!a.pair&&(kind==='named'?a.name:!a.name)),artWords)
+      const picks=kind=>shown(kind,art.filter(a=>kind==='named'?a.name:!a.name),artWords)
       const mapped=known=>shown(known?'roster':'future',list.filter(h=>!!h.season===known),h=>normalize(allWords(h)))
       const blocks=[
         artGroup(artHeading(), artLine(),picks('named')),
-        artGroup(t('同圖與相似構圖','Shared and similar artwork'),t('下方標示的是對照武將。點卡面查看兩張原圖的差異。','Names refer to the comparison cards. Open a pair to see both portraits.'),picks('pair')),
         artGroup(t('姓名待確認','Unidentified'),'',picks('unknown')),
         artGroup(t('台服已確認','Confirmed in Taiwan'),'',mapped(true),h=>rosterTile(h)),
         artGroup(t('賽季預覽與待確認','Previews'),'',mapped(false),h=>rosterTile(h))
@@ -162,36 +158,24 @@ const heroGuide = (() => {
     paint()
   }
   function showArt(a){
-    const linked=paired(a), similar=a.relation==='similar'
     const name=artTitle(a)
     document.title=name+' · '+t('武將立繪｜九州攻略誌','Portrait gallery | Nine Provinces')
-    const headline=linked?t('卡面對照','Art comparison'):a.name?a.name+' · '+a.en:name
-    const caption=linked?(similar?t('相似構圖','Similar composition'):t('共用立繪','Shared artwork')):
-      a.name?t('推定','Inferred'):t('待辨認','Unknown')
-    const report={
-      1020:t('兩張卡使用相同的頭像，立繪細節略有不同。','Both use the same avatar with minor differences in the full portrait.'),
-      1021:t('兩份立繪檔案完全相同。','The two portrait files are identical.'),
-      1027:t('兩份立繪檔案完全相同。','The two portrait files are identical.'),
-      1044:t('兩張圖的姿勢與甲冑相近。1044 是白纓、青色衣襟，高順是紅纓、紅色衣襟。','The pose and armor are similar. No. 1044 has a white plume and teal trim. Gao Shun has a red plume and red trim.'),
-      1043:t('兩張圖的鎧甲與姿勢相近，臉部、眼罩和頭盔細節不同。','The armor and pose are similar, but the faces, eye coverings and helmets differ.')
-    }
-    const info=linked?report[a.id]+' '+(similar?
-      t('同編號的將符和專武寫的是'+a.name+'，仍無法確認這張圖的正式歸屬。','Matching token and weapon records say '+a.en+', but the identity of this portrait is unconfirmed.'):
-      t('已歸入'+linked.name+'的卡面對照，不重複列為新武將。','Grouped with '+linked.en+' and excluded from the new general list.')):
+    const headline=a.name?a.name+' · '+a.en:name
+    const caption=a.name?t('推定','Inferred'):t('待辨認','Unknown')
+    const info=a.id===1043?
+      t('立繪中的眼罩與技能名「獨目鐵陣」吻合。同編號的將符與專武「碧血狂濤刀」都指向夏侯惇。陸服預告的盔甲與這張立繪不同，台服造型與登場季別待確認。','The eye patch fits the Chinese name of Iron Formation, which refers to a single eye. The officer token and Bloodtide Blade for this ID both name Xiahou Dun. The mainland preview shows different armor. Taiwan artwork and debut season remain unconfirmed.'):
       a.name?artLine():t('遊戲內尚無可核對的姓名，保留原始卡面與編號。','No name could be verified for this portrait. The original artwork is shown with its asset ID.')
-    const figure=(id,label)=>`<figure><img width="184" height="294" src="${photo(id)}" alt="${esc(label)}"><figcaption>${label} · ${id}</figcaption></figure>`
     const from=originFor(a.id,artRoute)
     root.innerHTML=`<div class="hProfileNav"><a href="${from}">‹ ${backTitle(from)}</a><button id="shareHero" type="button">${t('複製立繪連結','Copy link')}</button></div>
-      <div class="artDetail ${linked?'isPair':''}">
-       <div class="artVisual">${figure(a.id,caption)}${linked?figure(linked.id,title(linked)):''}</div>
+      <div class="artDetail">
+       <div class="artVisual"><figure><img width="184" height="294" src="${photo(a.id)}" alt="${esc(name)}"><figcaption>${caption} · ${a.id}</figcaption></figure></div>
        <div class="artInfo"><h1>${headline}</h1><p>${info}</p>
-       ${linked?`<a class="artJump" href="#heroes-${linked.id}">${t('查看'+linked.name+'的台服資料','View '+linked.en+' in the TW roster')} ›</a>`:''}
-       ${a.weapon?`<div class="artWeapon">${!linked?`<img alt="" src="${base}weapon/${a.id}.png">`:''}
+       ${a.id===1043?`<p>${t('陸服預告為魏國騎將，特色是以傷換傷，損兵後增傷。','The mainland preview describes a Wei cavalry general who trades blows and gains damage as his troops fall.')} ${article('883789442999914326',t('陸服預告','Official preview'))}</p>`:''}
+       ${a.weapon?`<div class="artWeapon"><img alt="" src="${base}weapon/${a.id}.png">
          <div><small>${t('同編號專武','Weapon on file')}</small><strong>${a.weapon[+en]}</strong></div></div>`:''}
        ${a.names?`<section class="artNames"><h2>${t('同編號技能名稱','Skill names on file')}</h2>
          <ul>${a.names.map(n=>`<li>${esc(n[+en])}</li>`).join('')}</ul>
          <p>${t('技能效果、兵書解鎖條件和逐級係數尚未確認。','Effects, skill book requirements and level values are not yet verified.')}</p></section>`:''}
-       ${a.id===1043?`<p>${t('陸服已預告夏侯惇為魏國騎將。','The mainland preview describes Xiahou Dun as Wei cavalry.')} ${article('883789442999914326')}</p>`:''}
        ${[1015,1018,1026,1031,1042,1044].includes(a.id)?`<p class="hFine">${t('TapTap 同名投稿收錄於玩家共創活動，無法據此確認賽季或技能。','The TapTap fan designs do not establish official dates or skills.')} ${creatorPost()}</p>`:''}
        </div></div>`
     bindShare()
@@ -286,7 +270,7 @@ const heroGuide = (() => {
     const grid = matches.map(rosterTile).join('')
     const artMatches=words.length&&!camp&&!arm&&(!season||pending)?art.filter(a=>words.every(w=>artWords(a).includes(w))):[]
     byId('heroCount').textContent=artMatches.length&&!matches.length?artMatches.length+t(' 張立繪',' portraits'):matches.length+t(' 位武將',' generals')
-    const artResults=artMatches.length?artGroup(t('相關立繪','Related artwork'),t('同圖與相似圖以已登場武將作對照。推定姓名尚待確認。','Shared or similar cards are compared with released generals. Inferred names are unconfirmed.'),artMatches):
+    const artResults=artMatches.length?artGroup(t('相關立繪','Related artwork'),'',artMatches):
       pending&&!camp&&!arm&&!words.length?`<div class="artAside">
         <a href="#heroes-1031" data-hero="1031"><img src="${photo(1031)}" alt="${t('黃忠','Huang Zhong')}" loading="lazy"></a>
         <div><a class="artJump" href="#heroes-art">${t('立繪總覽 · '+archiveSize+' 張卡面','Portrait gallery · '+archiveSize+' cards')} ›</a>
@@ -505,6 +489,10 @@ const heroGuide = (() => {
     return loaded
   }
   function show(id) {
+    if(legacyIds.has(id)){
+      id=legacyIds.get(id)
+      history.replaceState(null,'','#heroes-'+id)
+    }
     if(id==='art'){drawGallery();return}
     if(artById.has(id)){showArt(artById.get(id));return}
     const h=lookupById.get(id)
