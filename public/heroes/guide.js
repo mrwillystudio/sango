@@ -304,6 +304,7 @@ const heroGuide = (() => {
   }
   const originFor=(id,fallback)=>lastCard===String(id)?lastPage:fallback
   const backTitle=href=>{
+    if(href.startsWith('#start'))return t('開荒配隊','Starter teams')
     const key=Object.keys(levels).find(k=>evidenceRoute(k)===href)
     if(key)return evidenceTitle(key)
     return href===artRoute?t('立繪總覽','Portrait gallery'):href==='#heroes-next'?t('後續賽季','Forecasts'):t('武將介紹','General Archive')
@@ -426,13 +427,14 @@ const heroGuide = (() => {
       ['https://str.uj.com.tw/guide.php?class=196&id=1009','群英並起','Rise of Heroes']
     ].map(([url,zh,english])=>`<a href="${url}" target="_blank" rel="noopener">${t(zh,english)} ↗</a>`).join('')}</div>`
   }
-  root.addEventListener('click',e=>{
-    const link=e.target.closest('[data-hero]')
+  document.addEventListener('click',e=>{
+    const link=e.target.closest('#heroes [data-hero],#start [data-hero]')
     if(link&&!e.ctrlKey&&!e.metaKey){lastCard=link.dataset.hero;lastPage=location.hash;backY=window.scrollY}
   })
   function restore(){
     if(!lastCard)return
-    const link=lastPage===location.hash&&root.querySelector('[data-hero="'+lastCard+'"]')
+    const origin=lastPage.startsWith('#start')?byId('start'):root
+    const link=lastPage===location.hash&&origin.querySelector('[data-hero="'+lastCard+'"]')
     lastCard=null
     if(link){link.focus({preventScroll:true});window.scrollTo(0,backY)}
   }

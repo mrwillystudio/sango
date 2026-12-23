@@ -1,4 +1,8 @@
 const guideEN = {
+  "賽季開荒": "Season Start",
+  "查打地等級、配隊與準備清單": "Land levels, teams and checklist",
+  "開荒配隊 →": "Starter teams →",
+  "漢魏爭鋒": "Han–Wei Clash",
   "武將介紹": "General Archive",
   "查立繪、兵書與逐級係數": "Portraits, skill books & level stats",
   "回到頂端 ↑": "Back to top ↑",

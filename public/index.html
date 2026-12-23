@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><link rel="icon" type="image/png" href="/heroes/mark/shu.png"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="策定九州 S2 凌空對決攻略，查武將、兵書覺醒及逐級係數、行軍地圖與破軍、濟世、詭謀、玄工的 52 個技能點法，比較九種特殊兵種與配將，模擬武將天賦。"><meta name="version" content="s2-guide-20261223.14"><title>九州攻略誌 · 三國群英傳：策定九州</title>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><link rel="icon" type="image/png" href="/heroes/mark/shu.png"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="策定九州 S2 凌空對決、S3 漢魏爭鋒開荒攻略，查打地等級、開荒配隊、武將、兵書覺醒及逐級係數、行軍地圖與破軍、濟世、詭謀、玄工的 52 個技能點法，比較九種特殊兵種與配將，模擬武將天賦。"><meta name="version" content="sango-guide-20261224.16"><title>九州攻略誌 · 三國群英傳：策定九州</title>
 <style>
 /* Shared frame */
 :root{color-scheme:dark;--g:#f2ce8d;--l:#345050;--ink:#f6efdd;--sub:#b1cbc2;--paper:#162b2d;--serif:"Noto Serif TC","Songti TC",serif}
@@ -373,6 +373,7 @@ html:lang(en) #guide .line{row-gap:4px}
 }
 </style>
 <link rel="stylesheet" href="/heroes/guide.css?v=15">
+<link rel="stylesheet" href="/opening.css?v=16">
 </head><body>
 <a class="skip" href="#main">跳至主內容</a>
 <div id="dock">
@@ -388,6 +389,7 @@ html:lang(en) #guide .line{row-gap:4px}
   <div id="menu">
     <div id="links">
       <a href="#home">攻略首頁</a>
+      <a href="#start"><span data-icon="20000"></span>賽季開荒</a>
       <small>武將養成</small>
       <a href="#heroes"><img class="glyph officerSeal" alt="" src="/heroes/skill/10031.png">武將介紹</a>
       <a href="#special"><span data-icon="22000"></span>兵種與陣容</a>
@@ -401,7 +403,7 @@ html:lang(en) #guide .line{row-gap:4px}
 </nav>
 <main id="main" tabindex="-1">
   <div class="topbar">
-    <div id="season">S2 <span>凌空對決</span></div>
+    <div id="season"><span>攻略首頁</span></div>
     <a href="#home" id="back" hidden>‹ 全部分類</a>
     <div id="finder" role="search" aria-label="站內攻略">
       <input type="search" name="search" autocomplete="off" id="lookup" placeholder="搜尋全站攻略…" aria-label="搜尋攻略" aria-controls="hits" aria-keyshortcuts="/">
@@ -411,6 +413,10 @@ html:lang(en) #guide .line{row-gap:4px}
   </div>
   <div id="home" data-page>
     <h1 class="sr">九州攻略誌</h1>
+    <div class="startGate">
+      <a href="#start"><span data-icon="20000"></span><div><strong>賽季開荒</strong><small>查打地等級、配隊與準備清單</small></div></a>
+      <div><a href="#start-s2">S2 <span>凌空對決</span> ›</a><a href="#start-s3">S3 <span>漢魏爭鋒</span> ›</a></div>
+    </div>
     <h2 class="groupTitle">武將養成</h2>
     <div class="portals">
       <a class="heroGate" href="#heroes">
@@ -441,6 +447,7 @@ html:lang(en) #guide .line{row-gap:4px}
     </a>
   </div>
 
+  <section id="start" data-page hidden></section>
   <div id="heroes" data-page hidden></div>
   <section id="classics" data-page hidden>
     <h2>典籍天職</h2>
@@ -451,7 +458,7 @@ html:lang(en) #guide .line{row-gap:4px}
   </section>
 
   <section id="special" data-page hidden>
-    <div class="line"><h2>兵種與陣容</h2><a href="#talent">天賦配點 →</a></div>
+    <div class="line"><h2>兵種與陣容</h2><a href="#start-s2-bow">開荒配隊 →</a><a href="#talent">天賦配點 →</a></div>
     <div class="teamSearch">
       <label for="teamFilter">找隊伍</label>
       <input type="search" name="teamFilter" id="teamFilter" autocomplete="off" placeholder="輸入武將名，可用空格分隔">
@@ -530,13 +537,15 @@ html:lang(en) #guide .line{row-gap:4px}
 </main>
 </div>
 <script src="/game-icons.js"></script><script src="/skills.js"></script>
-<script src="/guide-en.js"></script>
+<script src="/guide-en.js?v=16"></script>
 <script src="/heroes/catalog.js"></script>
 <script src="/heroes/proposals.js?v=15"></script>
-<script src="/heroes/guide.js?v=15"></script>
+<script src="/heroes/guide.js?v=16"></script>
 <script src="/books-en.js"></script>
 <script src="/formations.js"></script>
 <script src="/formations-en.js"></script>
+<script src="/opening-teams.js?v=16"></script>
+<script src="/opening.js?v=16"></script>
 <script>
 function icon(key){
  return '<img class="glyph" width="32" height="32" alt="" src="data:image/png;base64,'+gameIcons[key]+'">'
@@ -789,6 +798,7 @@ function buildCatalog(){
   addEntry(a.textContent,a.getAttribute('href'),extra,zh+' '+guideEN[zh])
  }
  heroGuide.searchIndex(addEntry)
+ openingGuide.searchIndex(addEntry)
  roles.forEach(([id,name,tag,desc,tip,i],r)=>{
   addEntry(tr('典籍 · ','Profession · ')+name,'#'+id,[tag,desc,tip].join(' '),zhRoles[r][1]+' '+englishRoles[r][1])
   bookSkills[i].forEach(([skill,,effect],j)=>addEntry(name+' · '+skill,'#'+id+'-'+(j+1),effect,skills[i][j][0]+' '+englishSkills[i][j][0]))
@@ -936,7 +946,7 @@ function markCurrent(link,current){
 }
 const pages=[...document.querySelectorAll('[data-page]')]
 const sectionLinks=[...el('links').querySelectorAll('a[href^="#"]')]
-const titles={home:'九州攻略誌',heroes:'武將介紹',classics:'典籍天職',special:'兵種與陣容',talent:'武將天賦',alliance:'聯盟分配'}
+const titles={home:'九州攻略誌',start:'賽季開荒',heroes:'武將介紹',classics:'典籍天職',special:'兵種與陣容',talent:'武將天賦',alliance:'聯盟分配'}
 function route(){
  const hash=location.hash.slice(1)
  const [slug,number]=hash.split('-')
@@ -946,6 +956,7 @@ function route(){
  else if(slug==='special'||Object.hasOwn(formations,slug))page='special'
  else if(slug==='talent'||slug==='growth')page='talent'
  else if(slug==='heroes')page='heroes'
+ else if(slug==='start')page='start'
  else if(slug==='alliance')page='alliance'
  menu(false)
  lookup.value=''
@@ -953,10 +964,11 @@ function route(){
  for(const view of pages)view.hidden=view.id!==page
  for(const link of sectionLinks)markCurrent(link,link.hash==='#'+(page==='classics'?'jobs':page))
  el('season').hidden=page!=='home'
- lookup.placeholder=page==='special'?tr('搜尋全站攻略…','Search guides…'):tr('搜武將、技能…','Search…')
+ lookup.placeholder=['special','start','home'].includes(page)?tr('搜尋全站攻略…','Search guides…'):tr('搜武將、技能…','Search…')
  el('back').hidden=el('footerHome').hidden=page==='home'
- document.title=tr(titles[page]+' · 三國群英傳：策定九州',guideEN[titles[page]]+' · S2 Guide')
+ document.title=tr(titles[page]+' · 三國群英傳：策定九州',guideEN[titles[page]]+' · Nine Provinces Guide')
  if(page==='heroes')heroGuide.show(number)
+ if(page==='start')openingGuide.show(hash)
  if(page==='classics')showBook(role,Number(number))
  if(page==='special')chooseUnit(hash)
  if(hash==='growth')el('growth').open=true
@@ -966,7 +978,7 @@ function route(){
  if(!exact)focus.tabIndex=-1
  focus.focus({preventScroll:true})
  window.scrollTo(0,0)
- if(page==='heroes'&&!Number(number))heroGuide.restore()
+ if((page==='heroes'&&!Number(number))||page==='start')heroGuide.restore()
  if(exact && target.getBoundingClientRect().bottom>window.innerHeight-16-el('dock').offsetHeight)target.scrollIntoView({block:'center'})
 }
 history.scrollRestoration='manual'
@@ -975,7 +987,7 @@ function applyLanguage(next){
  if(en===next)return
  const filter=teamFilter.value
  const showingMore=expanded
- const openIds=[...document.querySelectorAll('#cardList details[open]')].map(team=>team.id)
+ const openIds=[...document.querySelectorAll('#cardList details[open],#start details[open]')].map(team=>team.id)
  const bookAdvice=guide.querySelector('details')?.open
  const question=lookup.value
  const activeView=document.querySelector('[data-page]:not([hidden])')
@@ -985,7 +997,7 @@ function applyLanguage(next){
  refreshLanguage()
  if(filter){teamFilter.value=filter;filterTeams('')}
  if(showingMore!==expanded){expanded=showingMore;filterTeams()}
- for(const team of document.querySelectorAll('#cardList details'))team.open=openIds.includes(team.id)
+ for(const team of document.querySelectorAll('#cardList details,#start details'))team.open=openIds.includes(team.id)
  if(bookAdvice && guide.querySelector('details'))guide.querySelector('details').open=true
  lookup.value=question
  if(scroll>0){

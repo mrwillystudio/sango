@@ -1,0 +1,148 @@
+/* Season start */
+.startGate,.startGate>a,.startGate>div,.opHead,.opSeason,.opTabs,.opArms,.opLevel,.opLevel div,.opTeam header,.opMeter,.opQuick,.opSources{display:flex;align-items:center}
+.startGate{background:linear-gradient(115deg,#283e36,#1d3434 54%,#132c31);padding:0 22px;border:1px solid #657356;border-radius:14px;gap:15px;justify-content:space-between}
+.startGate>a{flex:1;gap:10px;padding:14px 0}
+.startGate .glyph{width:50px;height:50px}
+.startGate strong,.startGate small{display:block}
+.startGate strong{font-size:22px;letter-spacing:2px;color:var(--g)}
+.startGate>div,.opSeason{gap:8px}
+.startGate>div a,.opSeason a,.opArms a,.opQuick a{border:1px solid #45655f;border-radius:9px;background:#122829;padding:9px 14px;color:var(--ink);text-align:center;font-size:15px}
+.startGate>div a{color:var(--g)}
+.startGate>div a span{color:var(--ink);padding:0 6px}
+.startGate a:hover,.startGate:has(>a:hover),#start nav a:hover,.opQuick a:hover{border-color:var(--g);color:var(--g);text-decoration:none}
+#start{padding:clamp(16px,2.2vw,28px)}
+.opHead,.opLevel,.opTeam header{justify-content:space-between;gap:8px}
+.opHead h2{font-size:26px;letter-spacing:2px}
+.opSeason a[aria-current],.opArms a[aria-current]{border-color:#d0ae73;background:#354636;color:var(--g);font-weight:600}
+.opTabs{margin:15px 0 20px;border-bottom:1px solid #49615d;gap:24px}
+.opTabs a{padding:10px 4px;color:var(--sub);font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px}
+.opTabs a[aria-current]{color:var(--g);border-color:var(--g)}
+.opProgress,.opCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.opProgress{grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:clamp(20px,3vw,42px)}
+.opEstimate{background:radial-gradient(ellipse at 40% 112%,#31463c,#112629 75%);border-radius:12px;padding:18px 22px;text-align:center;border:1px solid #49615a}
+.opLevel label{font-family:var(--serif);font-weight:bold;font-size:18px}
+.opLevel div{border-radius:8px;border:1px solid #46615c;overflow:hidden;background:#13272b}
+.opLevel input,.opLevel button{padding:4px 0;width:40px;height:40px;text-align:center;background:none;font-weight:bold;font-size:20px;border:0;color:var(--g)}
+.opLevel input{width:48px;border-inline:1px solid #46615c;color:var(--ink);appearance:textfield;background:#0f2021}
+.opLevel input::-webkit-inner-spin-button,.opLevel input::-webkit-outer-spin-button{-webkit-appearance:none}
+.opLevel input[aria-invalid=true]{color:#ffbbaa}
+.opLevel button:focus-visible,.opLevel input:focus-visible{outline-offset:-2px}
+.opLevel button:not(:disabled):hover{background:#2c4542}
+#start button:disabled{opacity:.45;cursor:default}
+.opEstimate input[type=range]{width:100%;cursor:pointer;accent-color:var(--g);margin:12px 0;height:25px}
+#opResult{border-top:1px solid #496158;padding-top:14px;min-height:129px}
+#opResult strong{display:block;font:bold 38px/1.5 var(--serif);color:var(--g);letter-spacing:2px}
+#opResult span{font-size:15px;color:#e5ecde}
+.opAdvice{padding:18px 2px 0}
+.opAdvice h3,.opTasks h3{font-size:18px}
+.opAdvice p,.opSub,.opTeam p{font-size:15px;color:#cde1d8}
+.opQuick,.opSources{gap:9px;flex-wrap:wrap}
+.opQuick a{font-size:14px;color:var(--g);padding:7px 12px}
+.opTable table{border-collapse:collapse;text-align:center;width:100%;font-variant-numeric:tabular-nums}
+.opTable caption{text-align:left;font:700 19px/1.5 var(--serif);padding:0 0 10px}
+.opTable caption small{font:400 13px/1.6 system-ui;display:block}
+.opTable thead{background:#112729;color:#b6cec5;font-size:14px}
+.opTable tr{border-bottom:1px solid #304949}
+.opTable :is(th,td){padding:4px 6px;font-weight:400}
+.opTable td:nth-child(2){color:#ffe1a9;font-weight:600}
+.opTable td:last-child{color:#bbd5cb}
+.opTable .opActive{background:#354739;box-shadow:inset 3px 0 var(--g)}
+.opTable .opActive th{font-weight:700;color:var(--g)}
+.opTable>small,.opKey{display:block;font-size:13px;margin-top:9px}
+.opCaution{margin:20px 0 0;font-size:14px;border-left:2px solid #948657;padding-left:12px}
+.opSources{border-top:1px solid var(--l);font-size:13px;padding-top:12px;margin-top:18px;gap:8px 22px}
+.opArms{gap:10px;margin:0 0 14px}
+.opArms a{display:flex;justify-content:center;align-items:center;gap:6px;flex:1}
+.opArms img{width:24px;height:24px;object-fit:contain}
+.opArms small{font-size:13px}
+.opKey{margin:-2px 0 14px}
+.opCards{gap:16px}
+.opTeam{background:#112628;padding:14px 16px;min-width:0}
+.opTeam.opSelected{border-color:#cfad70}
+.opTeam h3{font-size:18px;line-height:1.4}
+.opTeam header small{color:#a3d4c4;font-size:13px;flex-shrink:0}
+.opTrio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 8px;text-align:center}
+.opTrio a{display:flex;flex-direction:column;align-items:stretch;border:1px solid #45615d;border-radius:7px;overflow:hidden;background:#1b3332;padding-bottom:6px}
+.opTrio a:hover{text-decoration:none;border-color:var(--g)}
+.opTrio div{position:relative;aspect-ratio:1.03;overflow:hidden;margin-bottom:5px}
+.opTrio img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.opTrio span{position:absolute;left:0;bottom:0;border-radius:0 6px 0 0;background:#803c25eb;color:#ffe3ac;font:600 12px/1.45 system-ui;padding:2px 7px}
+.opTrio strong{font-size:16px;line-height:1.4;margin-block:auto}
+.opTrio small{font-size:13px;margin-top:3px;color:#d3e7e1}
+.opTeam p{margin:8px 0 0;font-size:14px}
+.opTeam details{border-top:1px solid var(--l);padding-top:4px;margin:10px 0 0;font-size:14px}
+.opTeam details summary{padding-bottom:3px}
+.opMeter{gap:14px}
+.opMeter strong{font-size:18px;color:var(--g)}
+.opMeter progress{flex:1;min-width:25px;height:12px;accent-color:#98c6a8}
+.opMeter button{font-size:14px;min-height:38px;color:var(--sub);border:1px solid var(--l);border-radius:7px;padding:5px 11px}
+.opTasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:12px;margin-top:18px}
+.opTasks>div{border-radius:10px;padding:14px 16px 6px;background:#112628;border:1px solid var(--l)}
+.opTasks h3{color:var(--g);margin-bottom:5px}
+.opTasks label{display:flex;border-top:1px solid #2c4545;gap:10px;padding:12px 0;font-size:15px;cursor:pointer}
+.opTasks input{flex:none;width:18px;height:18px;margin:3px 0;accent-color:#a5d9bb}
+.opTasks input:checked+span{text-decoration:line-through;color:#94b6ab}
+.opTasks .opQuick{border-top:1px solid var(--l);padding:10px 0}
+.opTasks .opQuick a{padding:5px 9px}
+html:lang(en) .opTrio strong{font-size:15px}
+html:lang(en) .opHead h2{letter-spacing:0}
+@media(max-width:820px){
+ .opTasks{grid-template-columns:1fr 1fr}
+ .opTasks>div:first-child{grid-column:1/-1}
+ .opCards{gap:10px}
+ .opTeam{padding:12px}
+ .opEstimate{padding:14px}
+ .opTeam header{flex-wrap:wrap}
+ .startGate{padding:0 12px;gap:10px}
+ .startGate>div a{padding:10px}
+ .startGate .glyph{width:38px;height:38px}
+ .startGate>div a span{padding:0 2px}
+}
+@media(max-width:700px){
+ .startGate{display:block;padding:10px 12px 12px}
+ .startGate>a{padding:0 4px 10px}
+ .startGate strong{font-size:19px}
+ .startGate small{font-size:13px}
+ .startGate>div a,.opSeason a{font-size:14px;flex:1;padding:9px 2px}
+ #start{padding:13px}
+ .opHead{display:block}
+ .opHead h2{font-size:22px;margin:1px 0 12px}
+ .opTabs{margin:6px 0 15px;gap:0}
+ .opTabs a{flex:1;text-align:center;font-size:15px;padding-inline:0}
+ html:lang(en) :is(.opTabs a,.opArms a,.opSeason a){font-size:13px}
+ .opProgress,.opCards,.opTasks{grid-template-columns:1fr}
+ .opProgress{gap:18px}
+ .opEstimate{padding:12px 14px}
+ .opEstimate input[type=range]{margin:8px 0}
+ #opResult{padding-top:8px;min-height:95px}
+ #opResult strong{font-size:31px;line-height:1.35}
+ .opAdvice{padding-top:12px}
+ .opAdvice p,.opSub{font-size:14px}
+ .opTable caption{font-size:17px}
+ .opTable table{font-size:15px}
+ .opTable thead{font-size:13px}
+ .opArms{gap:5px}
+ .opArms a{gap:4px;padding:8px 2px;font-size:14px}
+ .opArms img{width:20px;height:20px}
+ .opTrio{gap:6px}
+ .opTrio small{font-size:12px}
+ .opTrio strong{font-size:15px}
+ html:lang(en) .opTrio strong{font-size:14px}
+ .opMeter{gap:10px}
+ .opMeter strong{font-size:16px}
+ .opTeam h3{font-size:17px}
+ .opSources{gap:9px 14px}
+}
+@media(max-width:420px){
+ html:lang(en) .opArms small{display:none}
+ html:lang(en) .opSeason a,html:lang(en) .startGate>div a{font-size:12px}
+ html:lang(en) .opTabs a{font-size:12px}
+ .opTeam header{gap:4px}
+ .opTeam header small{font-size:12px}
+}
+.opDays{border-top:1px solid var(--l);padding-top:6px}
+.opDays>div{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:5px 0 12px}
+.opDays>div div{padding:10px;background:#112628;border-radius:8px}
+.opDays small{display:block;margin-top:4px}
+.opDays b{font-size:14px}
+@media(max-width:820px){.opDays>div{grid-template-columns:1fr 1fr;gap:8px}}
