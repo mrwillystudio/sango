@@ -9,8 +9,11 @@ const heroGuide = (() => {
   const arms = {盾:['dun','Shield'], 弓:['gong','Archer'], 騎:['qi','Cavalry']}
   const traits = {武力:'STR',統率:'CMD',智力:'INT'}
   const tiers = {君主級:'Ruler',一階:'Tier I',二階:'Tier II',稀有:'Rare'}
-  const seasonNumber = {'漢魏爭鋒':'S3','群英並起':'S4'}
-  const scenarios = {'漢魏爭鋒':'Han–Wei Clash','群英並起':'Rise of Heroes'}
+  const scenarios = {
+    S2:{number:'S2',zh:'凌空對決',en:guideEN['凌空對決']},
+    '漢魏爭鋒':{number:'S3',zh:'漢魏爭鋒',en:'Han–Wei Clash',ex:true},
+    '群英並起':{number:'S4',zh:'群英並起',en:'Rise of Heroes',ex:true}
+  }
   const filters = {camp:'',arm:'',season:'',query:''}
 
   let loaded, cached, lastCard, lastPage, backY, profile
@@ -73,10 +76,17 @@ const heroGuide = (() => {
   }
 
 
-  const availability = h => !h.season ? nextLabel(h) :
-    scenarios[h.season] ? seasonNumber[h.season]+' · '+t(h.season,scenarios[h.season]) : h.season
+  const seasonLabel = key => {
+    const info=scenarios[key]
+    return info ? info.number+' · '+t(info.zh,info.en) : key
+  }
+  const availability = h => h.season ? seasonLabel(h.season) : nextLabel(h)
+  const seasonKeywords = key => {
+    const info=scenarios[key]
+    return info ? [info.number,info.zh,info.en,info.ex?'EX':''].join(' ') : key
+  }
   const allWords = h => [h.id,...(h.portraitIds||[]),h.name,h.en,h.en.replaceAll(' ',''),...h.aliases,h.camp,camps[h.camp][1],h.unit+'兵',
-    arms[h.unit][1],h.ft,traits[h.ft],h.season,!h.season ? nextLabel(h)+' '+(waveOf(h)||[]).slice(1,3).join(' '):'',h.season&&scenarios[h.season]?'EX '+seasonNumber[h.season]+' '+scenarios[h.season]:'',
+    arms[h.unit][1],h.ft,traits[h.ft],h.season ? seasonKeywords(h.season) : nextLabel(h)+' '+(waveOf(h)||[]).slice(1,3).join(' '),
     h.tier,tiers[h.tier],...h.tags,...h.tagsEn,...h.skills.flat()].join(' ')
 
   // Old portrait links still open the corresponding general.
@@ -201,7 +211,7 @@ const heroGuide = (() => {
     team.append(links)
   }
   function card(h,large=false) {
-    const series = seasonNumber[h.season] || h.season || (waveOf(h)?nextLabel(h):'?')
+    const series = scenarios[h.season]?.number || h.season || (waveOf(h)?nextLabel(h):'?')
     return `<div class="hArt ${h.tier==='稀有'?'hRare':''}">
       <img class="hPicture" width="184" height="294" src="${photo(h.id)}" alt="" ${large?'fetchpriority="high"':'loading="lazy"'} decoding="async">
       <span class="hFlags">${badge(camps[h.camp][0],t(h.camp,camps[h.camp][1]))}
@@ -219,8 +229,7 @@ const heroGuide = (() => {
     const all=t('全部','All')
     const seasonOptions = [
       ['',t('台服已確認','Confirmed in TW')],['S1',t('S1 首發','S1 debut')],
-      ['until2',t('S2 可用（含 S1）','Available by S2')],['S2',t('S2 新增','New in S2')],
-      ['漢魏爭鋒','S3 · '+t('漢魏爭鋒',scenarios['漢魏爭鋒'])],['群英並起','S4 · '+t('群英並起',scenarios['群英並起'])],
+      ...Object.keys(scenarios).map(key=>[key,seasonLabel(key)]),
       ['pending',t('後續推估與待確認','Forecasts & previews')]]
     root.innerHTML=`<div class="hTitle"><h1>${t('武將介紹','General Archive')}</h1>
       <small id="heroCount" role="status"></small></div>
@@ -236,7 +245,7 @@ const heroGuide = (() => {
       </div>
       <div id="heroResults"></div>
       <details class="hOrigin"><summary>${t('登場賽季與資料說明','Release dates & sources')}</summary>
-       <p>${t('按最高兵種適性分類。台服 S1 收錄 64 位，S2 新增司馬懿、龐統。S3 漢魏爭鋒新增姜維、張春華，S4 群英並起新增大喬、孫策。EX 表示逐鹿劇本，並非每個卡池都能取得。','Grouped by highest troop aptitude. S1 has 64 generals. Sima Yi and Pang Tong debuted in S2. Later scenarios are listed separately as EX. Availability varies by banner.')}</p>
+       <p>${t('按最高兵種適性分類。台服 S1 收錄 64 位，S2 凌空對決新增司馬懿、龐統。S3 漢魏爭鋒新增姜維、張春華，S4 群英並起新增大喬、孫策。EX 表示逐鹿劇本，並非每個卡池都能取得。','Grouped by highest troop aptitude. S1 has 64 generals. Sima Yi and Pang Tong debuted in S2 · Aerial Clash. Later scenarios are listed separately as EX. Availability varies by banner.')}</p>
        ${sources()}
       </details>`
     const input=byId('heroQuery'), season=byId('heroSeason')
@@ -263,7 +272,7 @@ const heroGuide = (() => {
     const {season,camp,arm,query}=filters, pending=season==='pending'
     const words=wordsIn(query)
     const matches=list.filter(h=>
-      (pending ? !h.season : season==='until2' ? ['S1','S2'].includes(h.season) : season ? h.season===season : !!h.season) &&
+      (pending ? !h.season : season ? h.season===season : !!h.season) &&
       (!camp||camp===h.camp) && (!arm||arm===h.unit) && words.every(w=>normalize(allWords(h)).includes(w)))
     const note = pending&&!words.length&&!camp&&!arm ? nextSeasons() : ''
     if(pending)matches.sort((a,b)=>(waveOf(a)?.[0]??9)-(waveOf(b)?.[0]??9))
@@ -291,7 +300,7 @@ const heroGuide = (() => {
     return `<div class="hSources">${[
       ['https://str.uj.com.tw/news-content.php?news=11616&class=02','台服招募公告','TW recruitment'],
       ['https://str.uj.com.tw/guide.php?class=192&id=971','武將養成','Skill unlocks'],
-      ['https://str.uj.com.tw/guide.php?class=194&id=986','凌空對決','S2'],
+      ['https://str.uj.com.tw/guide.php?class=194&id=986',scenarios.S2.zh,scenarios.S2.en],
       ['https://str.uj.com.tw/guide.php?class=195&id=1002','漢魏爭鋒','Han–Wei Clash'],
       ['https://str.uj.com.tw/guide.php?class=196&id=1009','群英並起','Rise of Heroes']
     ].map(([url,zh,english])=>`<a href="${url}" target="_blank" rel="noopener">${t(zh,english)} ↗</a>`).join('')}</div>`
