@@ -1,6 +1,6 @@
 const guideEN = {
   "武將介紹": "General Archive",
-  "查武將、兵書與逐級係數": "Profiles, skill books & level stats",
+  "查立繪、兵書與逐級係數": "Portraits, skill books & level stats",
   "回到頂端 ↑": "Back to top ↑",
   "跳至主內容": "Skip to content",
   "快速導覽": "Quick links",

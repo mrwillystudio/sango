@@ -13,7 +13,7 @@ const heroGuide = (() => {
   const scenarios = {'漢魏爭鋒':'Han–Wei Clash','群英並起':'Rise of Heroes'}
   const filters = {camp:'',arm:'',season:'',query:''}
 
-  let loaded, cached, lastCard, backY, profile
+  let loaded, cached, lastCard, lastPage, backY, profile
   const t = (zh,eng) => en ? eng : zh
   const byId = id => document.getElementById(id)
   const esc = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -22,33 +22,49 @@ const heroGuide = (() => {
   const title = h => t(h.name,h.en)
   const photo = id => base+'portrait/'+id+'.png'
   const badge = (name,alt='') => `<img alt="${alt}" src="${base}mark/${name}.png">`
-  // Compare release order, not absolute season numbers, between the two versions.
+  // Match debut groups across servers. Revisited scenarios may be combined in Taiwan.
   const waves = [
-    [5,'虎步中原','March on the Central Plains',[1014,1063],'821077619385565845'],
-    [6,'披甲執銳','Armed for Battle',[1035,1073],'835953602815068711'],
-    [7,'風起潮湧','Rising Tides',[1075],'852282710310258417'],
-    [8,'群英並起・煥新版','Rise of Heroes · Revisited',[1076,1077],'870375423639290395']
+    [5,'虎步中原','March on the Central Plains',[1014,1063],'821077619385565845','Z7','824729716555515252'],
+    [6,'披甲執銳','Armed for Battle',[1035,1073],'835953602815068711','Z8','839961472602735963'],
+    [7,'風起潮湧','Rising Tides',[1075,1074],'852282710310258417','Z9','858029901712723198'],
+    [8,'群英並起・煥新版','Rise of Heroes · Revisited',[1076,1077],'870375423639290395','','872918688406176883']
   ]
-  const waveOf = h => waves.find(w=>w[3].includes(h.id))
+  const waveOf=h=>waves.find(w=>w[3].includes(h.id))
   const nextLabel=h=>waveOf(h)?t('推估 S','Est. S')+waveOf(h)[0]:t('台服待確認','Unconfirmed')
-  const article = id => `<a href="https://www.taptap.cn/moment/${id}" target="_blank" rel="noopener">${t('陸服公告','CN post')} ↗</a>`
+  const ext=(url,label)=>`<a href="${url}" target="_blank" rel="noopener">${label} ↗</a>`
+  const article=(id,label=t('陸服公告','CN post'))=>ext('https://www.taptap.cn/moment/'+id,label)
+  const creatorPost=()=>article('809154659926148142',t('玩家共創得獎名單','Fan design winners'))
   function forecast(h) {
     const wave=waveOf(h)
-    let body=wave? t('若台服沿用陸服劇本順序，推估在 S'+wave[0]+'「'+wave[1]+'」登場。','Projected for S'+wave[0]+' · '+wave[2]+' if Taiwan follows the mainland release order.')+' '+article(wave[4]):
-      h.id===1074?t('袁紹是陸服「風起潮湧」年度武將。台服登場時間和取得方式未定。','Yuan Shao appeared as an annual general in Rising Tides. His Taiwan release and acquisition method are unconfirmed.')+' '+article(waves[2][4]):
-      t('尚無台服登場依據。','No confirmed release information for Taiwan.')
-    return `<p class="hNotice">${body} ${t('預覽數值可能調整，未列出的升星效果仍待確認。','Preview values may change. Unlisted star bonuses are unconfirmed.')}</p>`
+    const note=wave?wave[0]===8?
+      t('陸服在「群英並起」煥新版推出。若依新將順序推算，台服可能在 S8 登場，劇本未定。','Debuted in the mainland remake of Rise of Heroes. A possible S8 pick by release order. The Taiwan scenario is unknown.'):
+      t('陸服於 '+wave[5]+'「'+wave[1]+'」登場。若依新將順序，台服推估為 S'+wave[0]+'。','Released in mainland '+wave[5]+' · '+wave[2]+'. Projected for Taiwan S'+wave[0]+' by debut order.'):
+      t('未查到台服登場季別。','No confirmed release information for Taiwan.')
+    const annual=h.id===1074?t('袁紹與張遼同期推出，另列為年度武將，台服取得方式待確認。','Yuan Shao debuted alongside Zhang Liao as an annual general. His Taiwan acquisition method is unconfirmed.'):''
+    return `<p class="hNotice">${note}${annual} ${wave?article(wave[6]):''} ${t('預覽數值可能調整，未列出的升星效果仍待確認。','Preview values may change. Unlisted star bonuses are unconfirmed.')}</p>`
   }
   function nextSeasons() {
-    return `<div class="wavePanel"><strong>${t('S5 以後 · 台服推估','Taiwan projections · S5 onward')}</strong>
-      <p>${t('以 S3 漢魏爭鋒、S4 群英並起為基準，依陸服劇本順序與繁中自選箱新增名單推估。台服尚未公告，後續順序可能變動。','Based on the mainland scenario order and Traditional Chinese selection-chest rosters after S3 and S4. These are projections, not a confirmed Taiwan schedule.')}</p>
-      ${waves.map(([n,zh,eng,ids,post])=>`<div class="wave"><b>${t('估 S','Est. S')}${n}</b><span>${t(zh,eng)}</span>
-        <div>${ids.map(i=>`<a href="#heroes-${i}">${title(lookupById.get(String(i)))}</a>`).join(' · ')}</div>${article(post)}</div>`).join('')}
-      <details><summary>${t('年度武將與其他預告','Annual general & other previews')}</summary>
-      <p><a href="#heroes-1074">${t('袁紹','Yuan Shao')}</a> · ${t('陸服「風起潮湧」年度武將，台服時間與取得方式待確認。','Annual general in Rising Tides. Taiwan release and acquisition method unknown.')} ${article(waves[2][4])}</p>
-      <p>${t('夏侯惇 · 陸服預告為魏國騎將，暫不推定台服季別與係數。','Xiahou Dun · Wei cavalry in the latest mainland preview. No Taiwan season or stats confirmed.')} ${article('883789442999914326')}</p>
+    return `<div class="wavePanel"><strong>${t('台服新武將推估','Taiwan release forecast')}</strong>
+      <p>${t('按陸服新武將首發順序推估。劇本名稱取自陸服，台服可能調整順序或合併玩法。','Estimated from mainland debut order. Scenario names are from the mainland release. Taiwan may change the order or combine features.')}</p>
+      ${waves.map(([n,zh,eng,ids,post,code,release])=>`<div class="wave"><b>${t('估 S','Est. S')}${n}</b>
+        <span>${code?code+' · ':''}${t(zh,eng)}${n===8?`<small class="waveCaveat">${t('台服劇本待定','TW scenario unknown')}</small>`:''}</span>
+        <div>${ids.map(i=>`<a href="#heroes-${i}">${title(lookupById.get(String(i)))}</a>`).join(' · ')}</div>
+        <div class="waveLinks">${article(post,t('新將','Preview'))}${article(release,t('登場','Debut'))}</div></div>`).join('')}
+      <div class="wave"><b>${t('未定','TBD')}</b><span>${t('陸服新賽季預告','Mainland preview')}</span>
+        <div>${t('夏侯惇 · 魏騎','Xiahou Dun · Wei cavalry')}</div><div class="waveLinks">${article('883789442999914326',t('官方預告','Reveal'))}</div></div>
+      <p>${t('袁紹為陸服年度武將，與張遼同期登場。台服取得方式待確認。','Yuan Shao debuted with Zhang Liao as an annual general. Taiwan acquisition details are unknown.')}</p>
+      <details><summary>${t('推估依據與劇本差異','Sources and scenario differences')}</summary>
+        <p>${article('785963194542722078',t('Z5 漢魏爭鋒','Z5 Han–Wei Clash'))}、${article('802913633708281059',t('Z6 群英並起','Z6 Rise of Heroes'))}
+        ${t('分別對應台服 S3、S4 的新將。再依陸服公告與繁中自選箱名單排列後續武將。','match the generals introduced in TW S3 and S4. Later groups follow the mainland announcements and Traditional Chinese selection chests.')}</p>
+        <p>${ext('https://str.uj.com.tw/guide.php?class=196&id=1009',t('台服 S4 白皮書','TW S4 guide'))}
+        ${t('已列出陸服煥新版的遊寇玩法，且陸服部分批次可自選劇本，所以 S8 只推估武將順序。','already includes the bandit feature from the mainland remake. Some mainland groups can choose scenarios, so S8 only estimates the next generals.')}
+        ${article('815646838731312033',t('選劇本公告','Scenario choice'))}</p>
+        <p>${article('884141829186914822',t('百器通玄首批公告','New scenario announcement'))}
+        ${t('未列新將名單。夏侯惇來自另一則官方預告，暫不指定台服季別。','does not list new generals. Xiahou Dun was revealed separately, with no Taiwan date.')}</p>
+        <p>${ext('https://www.taptap.cn/app/741784/topic?type=official',t('TapTap 官方專區','TapTap official posts'))} · ${t('查核至 2026/12/23','Checked Dec 23, 2026')}</p>
       </details></div>`
   }
+
   function switchForecast(on) {
     filters.query=filters.arm=filters.camp=''
     filters.season=on?'pending':''
@@ -59,16 +75,138 @@ const heroGuide = (() => {
 
   const availability = h => !h.season ? nextLabel(h) :
     scenarios[h.season] ? seasonNumber[h.season]+' · '+t(h.season,scenarios[h.season]) : h.season
-  const allWords = h => [h.name,h.en,h.en.replaceAll(' ',''),...h.aliases,h.camp,camps[h.camp][1],h.unit+'兵',
+  const allWords = h => [h.id,h.name,h.en,h.en.replaceAll(' ',''),...h.aliases,h.camp,camps[h.camp][1],h.unit+'兵',
     arms[h.unit][1],h.ft,traits[h.ft],h.season,!h.season ? nextLabel(h)+' '+(waveOf(h)||[]).slice(1,3).join(' '):'',h.season&&scenarios[h.season]?'EX '+seasonNumber[h.season]+' '+scenarios[h.season]:'',
     h.tier,tiers[h.tier],...h.tags,...h.tagsEn,...h.skills.flat()].join(' ')
 
+  // Some exported portraits share artwork with live cards, despite different item IDs.
+  const art=heroCatalog.art || []
+  const artById=new Map(art.map(a=>[String(a.id),a]))
+  const archiveSize=list.length+art.length
+  const paired=a=>lookupById.get(String(a.pair))
+  const artTitle=a=>a.pair?t('與'+paired(a).name+'對照','Compare '+paired(a).en):
+    a.name?title(a):t('未辨認立繪','Unidentified portrait')+' '+a.id
+  const artWords=a=>normalize([a.id,a.name,a.en,a.en?.replaceAll(' ',''),...(a.aliases||[]),...(a.weapon||[]),
+    ...(a.names||[]).flat(),a.pair?paired(a).name+' '+paired(a).en+' '+a.pair:''].join(' '))
+  const gallery={q:'',kind:''}
+  const artRoute='#heroes-art'
+  function indexArt(add){
+    add(t('武將立繪總覽','Portrait gallery'),artRoute,'美術圖 插畫 卡面 原圖 立繪 名冊 portraits gallery')
+    for(const a of art){
+      const note=a.pair&&a.name?' · '+title(a)+t('資料',' records'):''
+      add(t('立繪','Art')+' '+a.id+' · '+artTitle(a)+note,'#heroes-'+a.id,artWords(a),[a.name,a.en].join(' '))
+    }
+  }
+  function navLinks(current){
+    const choices=[
+      ['#heroes',t('台服圖鑑','TW roster'),''],
+      ['#heroes-next',t('後續賽季','Forecasts'),'forecastNav'],
+      [artRoute,t('立繪總覽','Portraits'),'artNav']]
+    return `<nav class="portraitNav" aria-label="${t('圖鑑分類','Archive sections')}">${choices.map(([url,text,css])=>
+      `<a class="${css}" href="${url}" ${url===current?'aria-current="page"':''}>${text}</a>`).join('')}</nav>`
+  }
+  function artTile(a){
+    const item=a.pair?paired(a):a
+    const tag=a.pair?(a.relation==='similar'?t('構圖相似','Similar'):t('同圖','Shared')):a.name?t('推定','Likely'):t('待辨認','Unknown')
+    return `<a class="hTile" id="tile-${a.id}" data-hero="${a.id}" href="#heroes-${a.id}" aria-label="${esc(a.id+' · '+tag+' · '+artTitle(a))}">
+      <div class="hArt artStudy">
+        <img class="hPicture" src="${photo(a.id)}" alt="" width="184" height="294" loading="lazy">
+        <span class="artTag">${tag}</span>
+        <span class="hLabel"><strong>${item.name||'#'+a.id}</strong>
+          <span>${item.en||t('姓名待確認','Unidentified')}</span></span>
+      </div>
+    </a>`
+  }
+  function artGroup(label,body,arr,tiles=artTile){
+    if(!arr.length)return ''
+    return `<section class="artGroup"><h2>${label} <span>${arr.length}</span></h2>${body?`<p>${body}</p>`:''}
+      <div class="hGrid">${arr.map(tiles).join('')}</div></section>`
+  }
+  const artLine=()=>t('依遊戲內的將符與專武資料推定姓名。台服登場時間與最終造型待確認。','Names are inferred from token and weapon records. Taiwan release dates and final art remain unconfirmed.')
+  const artHeading=()=>t('武將立繪線索','Portrait clues')
+  function drawGallery(){
+    document.title=t('武將立繪總覽｜九州攻略誌','Portrait gallery | Nine Provinces')
+    root.innerHTML=`<div class="hTitle"><h1>${t('立繪總覽','Portrait gallery')}</h1><small id="heroCount" role="status"></small></div>
+      ${navLinks(artRoute)}
+      <div class="hFilters artFilters"><div class="hQuery">
+        <input id="heroQuery" type="search" aria-label="${t('搜尋立繪','Search portraits')}" placeholder="${t('武將名、編號、技能或專武…','Name, ID, skill or weapon…')}">
+        <select id="artScope" aria-label="${t('立繪分類','Portrait category')}">${[
+          ['',t('全部立繪','All portraits')],['named',artHeading()],['pair',t('同圖與相似構圖','Art comparisons')],['unknown',t('姓名待確認','Unidentified')],
+          ['roster',t('台服已確認','TW roster')],['future',t('賽季預覽與待確認','Previews')]]
+          .map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+        <button type="button" id="heroReset">${t('重設','Reset')}</button></div>
+      </div><div id="heroResults"></div>`
+    const input=byId('heroQuery'), scope=byId('artScope')
+    function paint(){
+      const words=wordsIn(gallery.q)
+      const shown=(kind,items,haystack)=>gallery.kind&&gallery.kind!==kind?[]:items.filter(x=>words.every(w=>haystack(x).includes(w)))
+      const picks=kind=>shown(kind,art.filter(a=>kind==='pair'?a.pair:!a.pair&&(kind==='named'?a.name:!a.name)),artWords)
+      const mapped=known=>shown(known?'roster':'future',list.filter(h=>!!h.season===known),h=>normalize(allWords(h)))
+      const blocks=[
+        artGroup(artHeading(), artLine(),picks('named')),
+        artGroup(t('同圖與相似構圖','Shared and similar artwork'),t('下方標示的是對照武將。點卡面查看兩張原圖的差異。','Names refer to the comparison cards. Open a pair to see both portraits.'),picks('pair')),
+        artGroup(t('姓名待確認','Unidentified'),'',picks('unknown')),
+        artGroup(t('台服已確認','Confirmed in Taiwan'),'',mapped(true),h=>rosterTile(h)),
+        artGroup(t('賽季預覽與待確認','Previews'),'',mapped(false),h=>rosterTile(h))
+      ].join('')
+      const results=byId('heroResults')
+      results.innerHTML=blocks||`<p class="hEmpty">${t('沒有符合條件的立繪。','No matching portraits.')}</p>`
+      const count=results.querySelectorAll('.hTile').length
+      byId('heroCount').textContent=count+' / '+archiveSize+t(' 張卡面',' portraits')
+    }
+    input.value=gallery.q
+    scope.value=gallery.kind
+    input.oninput=()=>{gallery.q=input.value;paint()}
+    scope.onchange=()=>{gallery.kind=scope.value;paint()}
+    byId('heroReset').onclick=()=>{gallery.q=gallery.kind=scope.value=input.value='';paint();input.focus()}
+    paint()
+  }
+  function showArt(a){
+    const linked=paired(a), similar=a.relation==='similar'
+    const name=artTitle(a)
+    document.title=name+' · '+t('武將立繪｜九州攻略誌','Portrait gallery | Nine Provinces')
+    const headline=linked?t('卡面對照','Art comparison'):a.name?a.name+' · '+a.en:name
+    const caption=linked?(similar?t('相似構圖','Similar composition'):t('共用立繪','Shared artwork')):
+      a.name?t('推定','Inferred'):t('待辨認','Unknown')
+    const report={
+      1020:t('兩張卡使用相同的頭像，立繪細節略有不同。','Both use the same avatar with minor differences in the full portrait.'),
+      1021:t('兩份立繪檔案完全相同。','The two portrait files are identical.'),
+      1027:t('兩份立繪檔案完全相同。','The two portrait files are identical.'),
+      1044:t('兩張圖的姿勢與甲冑相近。1044 是白纓、青色衣襟，高順是紅纓、紅色衣襟。','The pose and armor are similar. No. 1044 has a white plume and teal trim. Gao Shun has a red plume and red trim.'),
+      1043:t('兩張圖的鎧甲與姿勢相近，臉部、眼罩和頭盔細節不同。','The armor and pose are similar, but the faces, eye coverings and helmets differ.')
+    }
+    const info=linked?report[a.id]+' '+(similar?
+      t('同編號的將符和專武寫的是'+a.name+'，仍無法確認這張圖的正式歸屬。','Matching token and weapon records say '+a.en+', but the identity of this portrait is unconfirmed.'):
+      t('已歸入'+linked.name+'的卡面對照，不重複列為新武將。','Grouped with '+linked.en+' and excluded from the new general list.')):
+      a.name?artLine():t('遊戲內尚無可核對的姓名，保留原始卡面與編號。','No name could be verified for this portrait. The original artwork is shown with its asset ID.')
+    const figure=(id,label)=>`<figure><img width="184" height="294" src="${photo(id)}" alt="${esc(label)}"><figcaption>${label} · ${id}</figcaption></figure>`
+    const from=originFor(a.id,artRoute)
+    root.innerHTML=`<div class="hProfileNav"><a href="${from}">‹ ${backTitle(from)}</a><button id="shareHero" type="button">${t('複製立繪連結','Copy link')}</button></div>
+      <div class="artDetail ${linked?'isPair':''}">
+       <div class="artVisual">${figure(a.id,caption)}${linked?figure(linked.id,title(linked)):''}</div>
+       <div class="artInfo"><h1>${headline}</h1><p>${info}</p>
+       ${linked?`<a class="artJump" href="#heroes-${linked.id}">${t('查看'+linked.name+'的台服資料','View '+linked.en+' in the TW roster')} ›</a>`:''}
+       ${a.weapon?`<div class="artWeapon">${!linked?`<img alt="" src="${base}weapon/${a.id}.png">`:''}
+         <div><small>${t('同編號專武','Weapon on file')}</small><strong>${a.weapon[+en]}</strong></div></div>`:''}
+       ${a.names?`<section class="artNames"><h2>${t('同編號技能名稱','Skill names on file')}</h2>
+         <ul>${a.names.map(n=>`<li>${esc(n[+en])}</li>`).join('')}</ul>
+         <p>${t('技能效果、兵書解鎖條件和逐級係數尚未確認。','Effects, skill book requirements and level values are not yet verified.')}</p></section>`:''}
+       ${a.id===1043?`<p>${t('陸服已預告夏侯惇為魏國騎將。','The mainland preview describes Xiahou Dun as Wei cavalry.')} ${article('883789442999914326')}</p>`:''}
+       ${[1015,1018,1026,1031,1042,1044].includes(a.id)?`<p class="hFine">${t('TapTap 同名投稿收錄於玩家共創活動，無法據此確認賽季或技能。','The TapTap fan designs do not establish official dates or skills.')} ${creatorPost()}</p>`:''}
+       </div></div>`
+    bindShare()
+  }
+  const originFor=(id,fallback)=>lastCard===String(id)?lastPage:fallback
+  const backTitle=href=>href===artRoute?t('立繪總覽','Portrait gallery'):href==='#heroes-next'?t('後續賽季','Forecasts'):t('武將介紹','General Archive')
+
+
   function searchIndex(add) {
-    add(t('台服後續賽季推估','Upcoming season forecasts'),'#heroes-next','S5 S6 S7 S8 夏侯惇 新武將 預測 推估 陸服 新賽季 '+waves.flat().join(' '))
+    add(t('台服後續賽季推估','Upcoming season forecasts'),'#heroes-next','S5 S6 S7 S8 百器通玄 夏侯惇 新武將 預測 推估 陸服 新賽季 '+waves.map(w=>w[1]+' '+w[2]+' '+w[5]).join(' '))
     for(const h of list) {
       add(t('武將','General')+' · '+title(h)+'　'+availability(h),'#heroes-'+h.id,allWords(h),
           [h.name,h.en,...h.aliases].join(' '))
     }
+    indexArt(add)
   }
   function linkLineup(team,roster) {
     const present = roster.split(' ').map(n=>lookupByName.get(n)).filter(Boolean)
@@ -101,8 +239,8 @@ const heroGuide = (() => {
       ['漢魏爭鋒','S3 · '+t('漢魏爭鋒',scenarios['漢魏爭鋒'])],['群英並起','S4 · '+t('群英並起',scenarios['群英並起'])],
       ['pending',t('後續推估與待確認','Forecasts & previews')]]
     root.innerHTML=`<div class="hTitle"><h1>${t('武將介紹','General Archive')}</h1>
-      <div class="hTitleActions"><small id="heroCount" role="status"></small>
-       <a class="forecastNav" href="${filters.season==='pending'?'#heroes':'#heroes-next'}">${filters.season==='pending'?t('‹ 台服圖鑑','‹ TW roster'):t('S5–S8 推估 ›','S5–S8 forecast ›')}</a></div></div>
+      <small id="heroCount" role="status"></small></div>
+      ${navLinks(filters.season==='pending'?'#heroes-next':'#heroes')}
       <div class="hFilters">
         <div class="hQuery"><input type="search" id="heroQuery" aria-label="${t('搜尋武將','Search generals')}" autocomplete="off" placeholder="${t('武將名、技能或專武…','Name, skill or weapon…')}">
         <select id="heroSeason" aria-label="${t('登場賽季','Season')}">${seasonOptions.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select>
@@ -131,27 +269,32 @@ const heroGuide = (() => {
     renderResults()
   }
   function reset() {
-    if(location.hash==='#heroes-next')history.replaceState(null,'','#heroes')
-    for(const key of Object.keys(filters))filters[key]=''
+    filters.query=filters.arm=filters.camp=''
+    filters.season=location.hash==='#heroes-next'?'pending':''
     drawList()
     byId('heroQuery').focus({preventScroll:true})
   }
+  const rosterTile=h=>`<a class="hTile" id="tile-${h.id}" href="#heroes-${h.id}" data-hero="${h.id}" aria-label="${esc([h.name,h.en,t(h.camp,camps[h.camp][1]),unitName(h.unit),grade(h),availability(h)].join(' · '))}">${card(h)}</a>`
   function renderResults() {
     const {season,camp,arm,query}=filters, pending=season==='pending'
     const words=wordsIn(query)
     const matches=list.filter(h=>
       (pending ? !h.season : season==='until2' ? ['S1','S2'].includes(h.season) : season ? h.season===season : !!h.season) &&
       (!camp||camp===h.camp) && (!arm||arm===h.unit) && words.every(w=>normalize(allWords(h)).includes(w)))
-    const note = pending ? nextSeasons() : ''
+    const note = pending&&!words.length&&!camp&&!arm ? nextSeasons() : ''
     if(pending)matches.sort((a,b)=>(waveOf(a)?.[0]??9)-(waveOf(b)?.[0]??9))
-    byId('heroCount').textContent=matches.length+t(' 位武將',' generals')
-    const grid = matches.map(h=>`<a class="hTile" id="tile-${h.id}" href="#heroes-${h.id}" data-hero="${h.id}" aria-label="${esc([h.name,h.en,t(h.camp,camps[h.camp][1]),unitName(h.unit),grade(h),availability(h)].join(' · '))}">${card(h)}</a>`).join('')
+    const grid = matches.map(rosterTile).join('')
+    const artMatches=words.length&&!camp&&!arm&&(!season||pending)?art.filter(a=>words.every(w=>artWords(a).includes(w))):[]
+    byId('heroCount').textContent=artMatches.length&&!matches.length?artMatches.length+t(' 張立繪',' portraits'):matches.length+t(' 位武將',' generals')
+    const artResults=artMatches.length?artGroup(t('相關立繪','Related artwork'),t('同圖與相似圖以已登場武將作對照。推定姓名尚待確認。','Shared or similar cards are compared with released generals. Inferred names are unconfirmed.'),artMatches):
+      pending&&!camp&&!arm&&!words.length?`<div class="artAside">
+        <a href="#heroes-1031" data-hero="1031"><img src="${photo(1031)}" alt="${t('黃忠','Huang Zhong')}" loading="lazy"></a>
+        <div><a class="artJump" href="#heroes-art">${t('立繪總覽 · '+archiveSize+' 張卡面','Portrait gallery · '+archiveSize+' cards')} ›</a>
+        <p>${t('黃忠、陸遜與夏侯淵曾出現在玩家共創活動，未查到正式登場季別。','Huang Zhong, Lu Xun and Xiahou Yuan appeared in fan designs. No debut season was confirmed.')} ${creatorPost()}</p></div></div>`:''
     const outside=words.length&&list.some(h=>!h.season&&words.every(w=>normalize(allWords(h)).includes(w)))
-    byId('heroResults').innerHTML=note+(matches.length?`<div class="hGrid">${grid}</div>`:
+    byId('heroResults').innerHTML=note+(matches.length?`<div class="hGrid">${grid}</div>`:artMatches.length?'':
       `<div class="hEmpty"><p>${outside&&!pending?t('符合的武將尚未確認在台服登場。','A matching general is not confirmed in Taiwan.'):t('沒有符合條件的武將。','No matching generals.')}</p><button type="button" id="broaden">${outside&&!pending?t('查看待確認武將','Show unconfirmed'):t('清除篩選','Clear filters')}</button></div>`)+
-      (pending&&!camp&&!arm&&!words.length?`<details class="hOrigin"><summary>${t('其他卡面 · 尚無對應武將資料','Other portraits without matching records')} (${heroCatalog.extras.length})</summary>
-       <p>${t('這些立繪沒有對應的台服武將條目。數字為圖片編號，暫不推定姓名、兵種與技能。','The numbers identify art assets only. There is no matching Taiwan roster entry.')}</p>
-       <div class="hGrid">${heroCatalog.extras.map(id=>`<figure><img src="${photo(id)}" alt="" loading="lazy"><figcaption>${id}</figcaption></figure>`).join('')}</div></details>`:'')
+      artResults
     if(byId('broaden'))byId('broaden').onclick=()=>{
       if(outside&&!pending){
         filters.season='pending'
@@ -171,11 +314,11 @@ const heroGuide = (() => {
   }
   root.addEventListener('click',e=>{
     const link=e.target.closest('[data-hero]')
-    if(link&&!e.ctrlKey&&!e.metaKey){lastCard=link.dataset.hero;backY=window.scrollY}
+    if(link&&!e.ctrlKey&&!e.metaKey){lastCard=link.dataset.hero;lastPage=location.hash;backY=window.scrollY}
   })
   function restore(){
     if(!lastCard)return
-    const link=root.querySelector('[data-hero="'+lastCard+'"]')
+    const link=lastPage===location.hash&&root.querySelector('[data-hero="'+lastCard+'"]')
     lastCard=null
     if(link){link.focus({preventScroll:true});window.scrollTo(0,backY)}
   }
@@ -272,6 +415,13 @@ const heroGuide = (() => {
   function grades(h) {
     return Object.keys(arms).map(u=>`<span class="${u===h.unit?'best':''}">${badge(arms[u][0])}${unitName(u)} <b>${h.grades[u]}</b></span>`).join('')
   }
+  function bindShare(){
+    byId('shareHero').onclick=async e=>{
+      const b=e.currentTarget
+      try{await navigator.clipboard.writeText(location.href);b.textContent=t('已複製','Copied')}
+      catch{b.textContent=t('請複製網址列連結','Copy from the address bar')}
+    }
+  }
   function renderProfile(h,skills) {
     const fourth=skills.find(s=>s.slot==='4')
     const side=`<div class="hBio">
@@ -289,7 +439,8 @@ const heroGuide = (() => {
         <button type="button" id="maxLevels">${t('技能滿級','Max skills')}</button>
       </div>
       <div class="hManual">${t('武將星級與兵書星級分開計算。數值為技能面板係數，實戰另受屬性與觸發條件影響。','General stars are separate from book stars. Panel values exclude battle conditions and attribute scaling.')}</div>`
-    const nav=`<div class="hProfileNav"><a href="${h.season?'#heroes':'#heroes-next'}">‹ ${h.season?t('武將介紹','General Archive'):t('後續推估','Forecasts')}</a>
+    const from=originFor(h.id,h.season?'#heroes':'#heroes-next')
+    const nav=`<div class="hProfileNav"><a href="${from}">‹ ${backTitle(from)}</a>
         <button id="shareHero" type="button">${t('複製武將連結','Copy link')}</button></div>`
     root.innerHTML=`${nav}<div class="hDetails"><aside>${side}
       ${!h.incomplete?`<div class="hBookTip"><small>${t('第四技 · 兵書覺醒','Skill 4 · Awakening')}</small>
@@ -307,11 +458,7 @@ const heroGuide = (() => {
         <p>${t('依台服遊戲資料整理，預設顯示武將 0 星與技能滿級。前三技用技能經驗升級，兵書覺醒從 0 星起算。專武獨立列出。武將升星加成會計入對應欄位，固定條件只列在效果說明中。','Compiled from TW game data. Default view uses a 0★ general and max skills. Skills 1–3 use skill EXP. Book awakening starts at 0★. Weapon upgrades are separate. Fixed conditions appear in the effect text.')}</p>
         ${sources()}</details>
       </div></div>`
-    byId('shareHero').onclick=async e=>{
-      const b=e.currentTarget
-      try{await navigator.clipboard.writeText(location.href);b.textContent=t('已複製','Copied')}
-      catch{b.textContent=t('請複製網址列連結','Copy from the address bar')}
-    }
+    bindShare()
     if(h.incomplete)return
     const host=byId('hSkillList')
     function renderAll(){host.innerHTML=skills.map(s=>skillCard(h,s)).join('')}
@@ -358,6 +505,8 @@ const heroGuide = (() => {
     return loaded
   }
   function show(id) {
+    if(id==='art'){drawGallery();return}
+    if(artById.has(id)){showArt(artById.get(id));return}
     const h=lookupById.get(id)
     if(!h){if((id==='next')!==(filters.season==='pending'))switchForecast(id==='next');else drawList();return}
     if(!profile||profile.id!==h.id)profile={id:h.id,stars:0,levels:{},open:new Set()}

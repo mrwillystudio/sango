@@ -17,7 +17,7 @@
 .hTitle small{font-size:15px;color:var(--hGold)}
 .hFilters{border:1px solid var(--hLine);padding:15px 17px;border-radius:13px;background:#172e30;margin-bottom:20px}
 .hQuery{display:grid;grid-template-columns:minmax(140px,1fr) auto auto;gap:12px;align-items:center}
-#heroes select,.hControls button,.hProfileNav button,.hEmpty button,.forecastNav{font:inherit;font-size:14px;min-height:39px;border:1px solid #496960;border-radius:7px;cursor:pointer;color:var(--ink);background:#102628;padding:6px 10px}
+#heroes select,.hControls button,.hProfileNav button,.hEmpty button{font:inherit;font-size:14px;min-height:39px;border:1px solid #496960;border-radius:7px;cursor:pointer;color:var(--ink);background:#102628;padding:6px 10px}
 .hQuery select{max-width:100%;width:210px}
 #heroReset{color:var(--hGold);font-size:15px;min-height:40px}
 .hChips{gap:10px 17px;margin-top:12px}
@@ -50,8 +50,6 @@
 .hOrigin{margin-top:22px;padding:8px 0;border-top:1px solid var(--hLine);font-size:14px}
 .hSources{flex-wrap:wrap;gap:10px 20px}
 .hSources a,.hProfileNav a,.hBookTip button,.hRelease,.hNotice a{color:var(--hGold)}
-.hGrid figure{margin:0;text-align:center}
-.hGrid figure img{width:100%;display:block}
 .hProfileNav{margin-bottom:14px}
 .hProfileNav a{min-height:40px}
 .hDetails{display:grid;grid-template-columns:minmax(204px,25%) minmax(0,1fr);gap:clamp(16px,2vw,28px);align-items:start}
@@ -168,21 +166,69 @@
  .hBookTip small{display:block}
 }
 @media(prefers-reduced-motion:reduce){.hTile{transition:none}.hTile:hover{transform:none}}
-.hTitleActions{display:flex;align-items:center;gap:14px}
-.hTitleActions .forecastNav{display:inline-flex;align-items:center;min-height:37px;background:#27392e;color:#ffdf9c;border-color:#8e7a4b}
 .wavePanel{padding:18px 20px;border-radius:12px;border:1px solid #806c44;background:linear-gradient(120deg,#2d3326,#172c2c);margin-bottom:20px}
 .wavePanel>strong{font-size:20px;color:#f7dfab}
 .wavePanel p,.wavePanel details{margin:6px 0 12px;color:#c4d9cf;font-size:14px}
 .wavePanel details{margin-bottom:0}
 .wave{border-top:1px solid #506047;display:grid;gap:10px;grid-template-columns:86px 1fr 1.2fr auto;align-items:center;font-size:15px;padding:10px 0}
 .wave a,.wavePanel p a{color:#ffe5b3;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#c3be886e}
-.wave>a{font-size:14px;color:#b8cec4}
 @media(max-width:700px){
- .hTitleActions{gap:9px}
  .wave{grid-template-columns:65px 1fr;gap:4px}
  .wave b{grid-row:span 2}
- .wave>a{grid-column:2;font-size:13px}
  .wavePanel{padding:13px}
- .hTitleActions .forecastNav{padding:5px 7px}
 }
-@media(max-width:400px){.hTitleActions small{font-size:13px}}
+
+/* Collection views and artwork comparisons */
+.portraitNav{display:flex;border-bottom:1px solid var(--hLine);gap:26px;margin:0 0 18px}
+.portraitNav a{position:relative;display:flex;align-items:center;justify-content:center;padding:8px 5px 12px;min-height:44px;font-size:16px;line-height:1.4;color:var(--hSoft)}
+.portraitNav a:is(:hover,[aria-current]){color:var(--hGold)}
+.portraitNav a[aria-current]::after{content:"";position:absolute;inset:auto 0 -1px;height:3px;background:var(--hGold)}
+.artGroup{margin:25px 0 0}
+.artGroup h2,.artInfo h2{color:var(--ink);font-size:19px;line-height:1.4;font-family:var(--serif);margin:0 0 9px;letter-spacing:.03em}
+.artGroup h2 span{font:normal 15px/1.25 system-ui;color:var(--hGold);margin-left:4px}
+.artGroup p,.artNames p{font-size:14px;color:var(--hSoft);line-height:1.55;margin:0 0 13px}
+.artGroup .hGrid{margin-top:12px}
+.artStudy{--hRim:#819d90;--hShadow:#294339;--hLight:#fff3cc}
+.artStudy .artTag{position:absolute;top:6px;left:5px;font-size:clamp(11px,8cqw,14px);font-weight:500;background:#101d1dea;color:#e6edcf;border:1px solid #a5bea275;padding:2px 6px;border-radius:4px}
+.artDetail{display:grid;align-items:start;grid-template-columns:minmax(200px,31%) 1fr;gap:clamp(16px,3vw,36px)}
+.artDetail.isPair{grid-template-columns:minmax(340px,46%) 1fr}
+.artVisual{display:flex;gap:10px}
+.artVisual figure{flex:1;margin:0;min-width:0}
+.artVisual img{display:block;width:100%;height:auto;border:1px solid #8f845c;border-radius:4px 4px 14px 4px}
+.artVisual figcaption{text-align:center;color:var(--hSoft);font-size:14px;margin-top:6px}
+.artInfo h1{font-size:clamp(24px,2.25vw,31px);line-height:1.35;margin:2px 0 16px;color:#ffdda1}
+.artInfo>p{line-height:1.75;margin:10px 0 12px}
+.artInfo a,.wavePanel a{color:var(--hGold);text-decoration:underline;text-underline-offset:4px}
+.artNames,.artWeapon{margin-top:20px;padding:16px;border:1px solid var(--hLine);border-radius:12px;background:var(--paper)}
+.artNames ul{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0;margin:10px 0 12px;list-style:none}
+.artNames li{padding:9px 12px;border-radius:6px;background:#112426;color:#f2dfbb;font-size:15px;overflow-wrap:anywhere}
+.artNames p{margin:0}
+.artWeapon{display:flex;align-items:center;gap:14px}
+.artWeapon small,.artWeapon strong{display:block}
+.artWeapon strong{font-size:18px;color:#f2dfbb}
+.artWeapon small{color:var(--hSoft);font-size:14px;margin-bottom:3px}
+.artWeapon img{width:64px;height:64px;object-fit:contain}
+@media(max-width:850px){
+ .artDetail.isPair{grid-template-columns:1fr}
+ .isPair .artVisual{width:100%;max-width:500px;justify-self:center}
+}
+@media(max-width:640px){
+ .portraitNav{gap:0;margin:0 0 14px}
+ .portraitNav a{font-size:15px;flex:1;padding:6px 0 10px;min-height:40px}
+ .artGroup{margin-top:20px}
+ .artDetail{grid-template-columns:1fr}
+ .artVisual{max-width:200px;width:60%;justify-self:center}
+ .artInfo h1{margin-bottom:10px}
+ .artNames,.artWeapon{margin-top:14px;padding:13px}
+}
+@media(max-width:365px){.portraitNav a,.artVisual figcaption{font-size:13px}}
+
+.waveLinks{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end;font-size:14px}
+.wave .waveLinks a{color:#c1dcd3}
+.artAside{margin:23px 0;display:flex;align-items:center;gap:16px;border:1px solid var(--hLine);border-radius:12px;padding:12px;background:var(--paper)}
+.artAside img{width:76px;max-width:none;display:block;border-radius:6px}
+.artAside p{color:var(--hSoft);margin:6px 0 0;font-size:14px;line-height:1.5}
+.artAside a{color:var(--hGold)}
+.artAside .artJump{font-size:18px;font-weight:600}
+@media(max-width:700px){.waveLinks{grid-column:2;justify-content:flex-start;font-size:13px}}
+.waveCaveat{display:block;color:#bcd3ca;font-size:13px}

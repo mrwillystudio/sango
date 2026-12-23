@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><link rel="icon" type="image/png" href="/heroes/mark/shu.png"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="策定九州 S2 凌空對決攻略，查武將、兵書覺醒及逐級係數、行軍地圖與破軍、濟世、詭謀、玄工的 52 個技能點法，比較九種特殊兵種與配將，模擬武將天賦。"><meta name="version" content="s2-guide-20261223.11"><title>九州攻略誌 · 三國群英傳：策定九州</title>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><link rel="icon" type="image/png" href="/heroes/mark/shu.png"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="策定九州 S2 凌空對決攻略，查武將、兵書覺醒及逐級係數、行軍地圖與破軍、濟世、詭謀、玄工的 52 個技能點法，比較九種特殊兵種與配將，模擬武將天賦。"><meta name="version" content="s2-guide-20261223.12"><title>九州攻略誌 · 三國群英傳：策定九州</title>
 <style>
 /* Shared frame */
 :root{color-scheme:dark;--g:#f2ce8d;--l:#345050;--ink:#f6efdd;--sub:#b1cbc2;--paper:#162b2d;--serif:"Noto Serif TC","Songti TC",serif}
@@ -414,7 +414,7 @@ html:lang(en) #guide .line{row-gap:4px}
     <h2 class="groupTitle">武將養成</h2>
     <div class="portals">
       <a class="heroGate" href="#heroes">
-        <div><strong>武將介紹</strong><small>查武將、兵書與逐級係數</small></div>
+        <div><strong>武將介紹</strong><small>查立繪、兵書與逐級係數</small></div>
         <div aria-hidden="true" class="gateArt"><img src="/heroes/portrait/1013.png" alt=""><img src="/heroes/portrait/1003.png" alt=""><img src="/heroes/portrait/1032.png" alt=""></div>
       </a>
       <a href="#special"><span data-icon="22000"></span><div><strong>兵種與陣容</strong><small>選兵種、找隊伍</small></div></a>
@@ -965,7 +965,7 @@ function route(){
  if(!exact)focus.tabIndex=-1
  focus.focus({preventScroll:true})
  window.scrollTo(0,0)
- if(page==='heroes'&&(!number||number==='next'))heroGuide.restore()
+ if(page==='heroes'&&(!number||number==='next'||number==='art'))heroGuide.restore()
  if(exact && target.getBoundingClientRect().bottom>window.innerHeight-16-el('dock').offsetHeight)target.scrollIntoView({block:'center'})
 }
 history.scrollRestoration='manual'
