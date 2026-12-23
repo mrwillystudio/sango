@@ -372,7 +372,7 @@ html:lang(en) #guide .line{row-gap:4px}
  html:lang(en) #choices strong{font-size:14px}
 }
 </style>
-<link rel="stylesheet" href="/heroes/guide.css">
+<link rel="stylesheet" href="/heroes/guide.css?v=15">
 </head><body>
 <a class="skip" href="#main">跳至主內容</a>
 <div id="dock">
@@ -532,7 +532,8 @@ html:lang(en) #guide .line{row-gap:4px}
 <script src="/game-icons.js"></script><script src="/skills.js"></script>
 <script src="/guide-en.js"></script>
 <script src="/heroes/catalog.js"></script>
-<script src="/heroes/guide.js"></script>
+<script src="/heroes/proposals.js?v=15"></script>
+<script src="/heroes/guide.js?v=15"></script>
 <script src="/books-en.js"></script>
 <script src="/formations.js"></script>
 <script src="/formations-en.js"></script>
@@ -965,7 +966,7 @@ function route(){
  if(!exact)focus.tabIndex=-1
  focus.focus({preventScroll:true})
  window.scrollTo(0,0)
- if(page==='heroes'&&(!number||number==='next'||number==='art'))heroGuide.restore()
+ if(page==='heroes'&&!Number(number))heroGuide.restore()
  if(exact && target.getBoundingClientRect().bottom>window.innerHeight-16-el('dock').offsetHeight)target.scrollIntoView({block:'center'})
 }
 history.scrollRestoration='manual'

@@ -51,7 +51,7 @@ const heroGuide = (() => {
       <p>${t('按陸服新武將首發順序推估。劇本名稱取自陸服，台服可能調整順序或合併玩法。','Estimated from mainland debut order. Scenario names are from the mainland release. Taiwan may change the order or combine features.')}</p>
       ${waves.map(([n,zh,eng,ids,post,code,release])=>`<div class="wave"><b>${t('估 S','Est. S')}${n}</b>
         <span>${code?code+' · ':''}${t(zh,eng)}${n===8?`<small class="waveCaveat">${t('台服劇本待定','TW scenario unknown')}</small>`:''}</span>
-        <div>${ids.map(i=>`<a href="#heroes-${i}">${title(lookupById.get(String(i)))}</a>`).join(' · ')}</div>
+        <div>${ids.map(i=>`<a href="#heroes-${i}" data-hero="${i}">${title(lookupById.get(String(i)))}</a>`).join(' · ')}</div>
         <div class="waveLinks">${article(post,t('新將','Preview'))}${article(release,t('登場','Debut'))}</div></div>`).join('')}
       <div class="wave"><b>${t('未定','TBD')}</b><span>${t('陸服新賽季預告','Mainland preview')}</span>
         <div><a href="#heroes-1043" data-hero="1043">${t('夏侯惇 · 魏騎','Xiahou Dun · Wei cavalry')}</a></div><div class="waveLinks">${article('883789442999914326',t('官方預告','Reveal'))}</div></div>
@@ -87,7 +87,7 @@ const heroGuide = (() => {
   }
   const allWords = h => [h.id,...(h.portraitIds||[]),h.name,h.en,h.en.replaceAll(' ',''),...h.aliases,h.camp,camps[h.camp][1],h.unit+'兵',
     arms[h.unit][1],h.ft,traits[h.ft],h.season ? seasonKeywords(h.season) : nextLabel(h)+' '+(waveOf(h)||[]).slice(1,3).join(' '),
-    h.tier,tiers[h.tier],...h.tags,...h.tagsEn,...h.skills.flat()].join(' ')
+    h.tier,tiers[h.tier],...h.tags,...h.tagsEn,...h.skills.flat(),proposalWords(h.id)].join(' ')
 
   // Old portrait links still open the corresponding general.
   const legacyIds=new Map(list.flatMap(h=>(h.portraitIds||[]).map(id=>[String(id),String(h.id)])))
@@ -96,9 +96,118 @@ const heroGuide = (() => {
   const archiveSize=list.length+art.length
   const artTitle=a=>a.name?title(a):t('未辨認立繪','Unidentified portrait')+' '+a.id
   const artWords=a=>normalize([a.id,a.name,a.en,a.en?.replaceAll(' ',''),...(a.aliases||[]),...(a.weapon||[]),
-    ...(a.names||[]).flat()].join(' '))
+    ...(a.names||[]).flat(),proposalWords(a.id)].join(' '))
   const gallery={q:'',kind:''}
   const artRoute='#heroes-art'
+  // A debut confirms the general on that server only. A fan submission is
+  // separate evidence about an idea, even for a general already in the game.
+  const levels = {
+    live: ['官方已實裝','Officially released'],
+    reveal: ['官方已預告','Officially announced'],
+    assets: ['遊戲內已有美術或技能資料','In-game art or skill data'],
+    ideas: ['官方共創得獎提案','Winning fan proposals']
+  }
+  const releaseLevel = h => (h.season || waveOf(h)) ? 'live' : h.id===1043 ? 'reveal' : 'assets'
+  const proof = (level,label) => `<span class="evidenceMark proof-${level}">${label}</span>`
+  const status = h => {
+    const level=releaseLevel(h)
+    const region=level==='assets'?'':h.season?t('台服','TW'):t('陸服','CN')
+    return proof(level,region ? region+' · '+t(...levels[level]) : t('遊戲內資料','Game data'))
+  }
+  const proposalLabel = () => t('玩家投稿・尚未定稿','Player proposal · Not final')
+  const proposalWords = id => {
+    const item=heroProposals[id]
+    return item ? ['玩家投稿 共創 得獎 提案 尚未定稿 fan proposal',...item.entries.flatMap(row=>row.slice(0,3))].join(' ') : ''
+  }
+  function proposalBox(h, expanded) {
+    const item=heroProposals[h.id]
+    if(!item)return ''
+    const {note,entries}=item
+    const open=byId('ideas-'+h.id)?.open ?? expanded
+    return `<details class="proposalBox" id="ideas-${h.id}" ${open?'open':''}>
+      <summary>${proof('ideas',proposalLabel())}<small>${t(entries.length+' 則',entries.length+(entries.length===1?' idea':' ideas'))}</small></summary>
+      <div class="proposalBody">
+        <p class="proposalNote">${esc(note[+en])}</p>
+        <ul>${entries.map(([author,zh,english,body,translation])=>`<li>
+          <div><strong>${esc(t(zh,english))}</strong><small>${t('投稿人','By')} ${esc(author)}</small></div>
+          <p>${esc(t(body,translation))}</p></li>`).join('')}</ul>
+        <div class="proposalFoot">${creatorPost()}<span>${t('得獎不代表官方採用，技能與數值以遊戲為準。','Winning an award does not confirm adoption. Check the game for final effects.')}</span></div>
+      </div></details>`
+  }
+  const evidenceRoute = level => '#heroes-'+level
+  const evidenceTitle = level => t(...levels[level])
+  const namedFuture = [...art.filter(a=>a.name),...list.filter(h=>!h.season)]
+  const withEntries = h => !!heroProposals[h.id]
+  const groups = {
+    live: waves.flatMap(w=>w[3].map(id=>lookupById.get(String(id)))),
+    reveal: namedFuture.filter(h=>releaseLevel(h)==='reveal'),
+    assets: namedFuture.filter(h=>releaseLevel(h)==='assets'),
+    ideas: namedFuture.filter(withEntries)
+  }
+  const otherIdeas=list.filter(h=>h.season&&withEntries(h))
+  function evidenceBar(current) {
+    return `<nav class="evidenceBar" aria-label="${t('資料可信度','Evidence levels')}">
+      <div><strong>${t('資料可信度','Evidence levels')}</strong>
+        ${current?`<a href="#heroes-next">‹ ${t('回賽季推估','Season forecast')}</a>`:''}</div>
+      <div class="proofLinks">${Object.keys(levels).map(key=>
+        `<a href="${evidenceRoute(key)}" ${current===key?'aria-current="page"':''}>
+          ${proof(key,evidenceTitle(key))}<b>${groups[key].length+(key==='ideas'?otherIdeas.length:0)}</b></a>`).join('')}</div>
+      <p>${t('實裝與預告指陸服。白色標示玩家構想，同一位武將也可能有投稿。','Release and announcement status refer to mainland China. White marks fan ideas, which can overlap with other groups.')}</p>
+    </nav>`
+  }
+  function evidenceRow(h,level) {
+    const idea=heroProposals[h.id]
+    const wave=waveOf(h)
+    const sub=level==='ideas'?idea.entries.map(x=>x[en?2:1]).join(' · '):
+      wave?nextLabel(h)+' · '+t(wave[1],wave[2]):
+      level==='reveal'?t('魏騎 · 損兵增傷','Wei cavalry · More damage as troops fall'):
+      h.weapon?.[+en]||h.names?.[0][+en]||h.skills?.[0][+en]||t('立繪與將符','Portrait and token')
+    return `<a class="evidenceRow" href="#heroes-${h.id}" data-hero="${h.id}">
+      <img width="62" height="82" src="${photo(h.id)}" alt="" loading="lazy">
+      <span><strong>${esc(title(h))}</strong>${status(h)}
+        <small>${level==='ideas'?t('投稿 · ','Fan idea · '):''}${esc(sub)}</small></span><span aria-hidden="true">›</span></a>`
+  }
+  let evidenceQuery='', evidencePage=''
+  function drawEvidence(level) {
+    if(evidencePage!==level || (lastCard===null && !byId('heroQuery')?.closest('.proofIntro')))evidenceQuery=''
+    evidencePage=level
+    const ideas=level==='ideas'
+    const heading=evidenceTitle(level)
+    document.title=heading+t('｜九州攻略誌',' | Nine Provinces')
+    const descriptions={
+      live:t('依陸服登場順序排列，台服季別為推估。','In mainland debut order. Taiwan seasons are estimates.'),
+      reveal:t('陸服已公布武將。台服登場時間待確認。','Revealed in mainland China. Taiwan dates are unconfirmed.'),
+      assets:t('僅依遊戲內的立繪、將符或技能資料整理，尚未查到正式登場公告。','Based on portraits, tokens or skill data. No official release announcement was found.'),
+      ideas:t('按武將查看投稿人、提案內容與已知資料的差異。','Choose a general to see the authors, proposals and how they compare with known data.')
+    }
+    root.innerHTML=`<div class="hTitle"><h1>${t('武將介紹','General Archive')}</h1><small id="heroCount" role="status"></small></div>
+      ${navLinks('#heroes-next')}${evidenceBar(level)}
+      <div class="proofIntro"><h2>${ideas?proof(level,proposalLabel()):heading}</h2>
+        <p>${descriptions[level]} ${ideas?creatorPost():''}</p>
+        <input type="search" id="heroQuery" aria-label="${t('搜尋本分類','Search category')}" placeholder="${ideas?t('搜尋武將、技能或投稿人…','General, skill or player…'):t('搜尋武將、技能或專武…','General, skill or weapon…')}">
+      </div><div id="heroResults"></div>`
+    const input=byId('heroQuery')
+    input.value=evidenceQuery
+    function paint(){
+      const words=wordsIn(evidenceQuery)
+      const matches=items=>items.filter(h=>{
+        const body=(h.skills?normalize(allWords(h)):artWords(h))+
+          (ideas?' '+normalize(heroProposals[h.id].entries.flat().join(' ')):'')
+        return words.every(w=>body.includes(w))
+      })
+      const pending=matches(groups[level]), existing=ideas?matches(otherIdeas):[]
+      const count=pending.length+existing.length
+      const block=(items,title)=>items.length?`${title?`<h3 class="proofHeading">${title} <span>${items.length}</span></h3>`:''}
+        <div class="evidenceGrid">${items.map(h=>evidenceRow(h,level)).join('')}</div>`:''
+      byId('heroCount').textContent=count+t(' 位武將',count===1?' general':' generals')
+      byId('heroResults').innerHTML=count?block(pending,ideas?t('台服登場待確認','Unconfirmed in Taiwan'):'')+
+        block(existing,t('台服已登場武將的其他構想','Alternative ideas for the TW roster')):
+        `<p class="hEmpty">${t('沒有符合條件的武將。','No matching generals.')}</p>`
+    }
+    input.oninput=()=>{evidenceQuery=input.value;paint()}
+    paint()
+  }
+
   function indexArt(add){
     add(t('武將立繪總覽','Portrait gallery'),artRoute,'美術圖 插畫 卡面 原圖 立繪 名冊 portraits gallery')
     for(const a of art){
@@ -176,25 +285,35 @@ const heroGuide = (() => {
       t('立繪中的眼罩與技能名「獨目鐵陣」吻合。同編號的將符與專武「碧血狂濤刀」都指向夏侯惇。陸服預告的盔甲與這張立繪不同，台服造型與登場季別待確認。','The eye patch fits the Chinese name of Iron Formation, which refers to a single eye. The officer token and Bloodtide Blade for this ID both name Xiahou Dun. The mainland preview shows different armor. Taiwan artwork and debut season remain unconfirmed.'):
       a.name?artLine():t('遊戲內尚無可核對的姓名，保留原始卡面與編號。','No name could be verified for this portrait. The original artwork is shown with its asset ID.')
     const from=originFor(a.id,artRoute)
+    const showIdeasFirst=from==='#heroes-ideas'
+    const proposals=proposalBox(a,true)
     root.innerHTML=`<div class="hProfileNav"><a href="${from}">‹ ${backTitle(from)}</a><button id="shareHero" type="button">${t('複製立繪連結','Copy link')}</button></div>
       <div class="artDetail">
        <div class="artVisual"><figure><img width="184" height="294" src="${photo(a.id)}" alt="${esc(name)}"><figcaption>${caption} · ${a.id}</figcaption></figure></div>
-       <div class="artInfo"><h1>${headline}</h1><p>${info}</p>
+       <div class="artInfo"><div class="artHeadline"><h1>${headline}</h1>${status(a)}</div><p>${info}</p>
        ${a.id===1043?`<p>${t('陸服預告為魏國騎將，特色是以傷換傷，損兵後增傷。','The mainland preview describes a Wei cavalry general who trades blows and gains damage as his troops fall.')} ${article('883789442999914326',t('陸服預告','Official preview'))}</p>`:''}
+       ${showIdeasFirst?proposals:''}
        ${a.weapon?`<div class="artWeapon"><img alt="" src="${base}weapon/${a.id}.png">
          <div><small>${t('同編號專武','Weapon on file')}</small><strong>${a.weapon[+en]}</strong></div></div>`:''}
        ${a.names?`<section class="artNames"><h2>${t('同編號技能名稱','Skill names on file')}</h2>
-         <ul>${a.names.map(n=>`<li>${esc(n[+en])}</li>`).join('')}</ul>
+         <ul>${a.names.map(n=>`<li>${esc(n[+en])}${n[0]===heroProposals[a.id]?.match?`<small class="skillMatch">${proof('ideas',t('與投稿同名','Same name in proposal'))}</small>`:''}</li>`).join('')}</ul>
          <p>${t('技能效果、兵書解鎖條件和逐級係數尚未確認。','Effects, skill book requirements and level values are not yet verified.')}</p></section>`:''}
-       ${[1015,1018,1026,1031,1042,1044].includes(a.id)?`<p class="hFine">${t('TapTap 同名投稿收錄於玩家共創活動，無法據此確認賽季或技能。','The TapTap fan designs do not establish official dates or skills.')} ${creatorPost()}</p>`:''}
+       ${showIdeasFirst?'':proposals}
        </div></div>`
     bindShare()
   }
   const originFor=(id,fallback)=>lastCard===String(id)?lastPage:fallback
-  const backTitle=href=>href===artRoute?t('立繪總覽','Portrait gallery'):href==='#heroes-next'?t('後續賽季','Forecasts'):t('武將介紹','General Archive')
+  const backTitle=href=>{
+    const key=Object.keys(levels).find(k=>evidenceRoute(k)===href)
+    if(key)return evidenceTitle(key)
+    return href===artRoute?t('立繪總覽','Portrait gallery'):href==='#heroes-next'?t('後續賽季','Forecasts'):t('武將介紹','General Archive')
+  }
 
 
   function searchIndex(add) {
+    for(const key of Object.keys(levels)){
+      add(evidenceTitle(key),evidenceRoute(key),levels[key].join(' '),key==='ideas'?'玩家投稿 尚未定稿 fan proposals':'')
+    }
     add(t('台服後續賽季推估','Upcoming season forecasts'),'#heroes-next','S5 S6 S7 S8 百器通玄 夏侯惇 新武將 預測 推估 陸服 新賽季 '+waves.map(w=>w[1]+' '+w[2]+' '+w[5]).join(' '))
     for(const h of list) {
       add(t('武將','General')+' · '+title(h)+'　'+availability(h),'#heroes-'+h.id,allWords(h),
@@ -234,6 +353,7 @@ const heroGuide = (() => {
     root.innerHTML=`<div class="hTitle"><h1>${t('武將介紹','General Archive')}</h1>
       <small id="heroCount" role="status"></small></div>
       ${navLinks(filters.season==='pending'?'#heroes-next':'#heroes')}
+      ${filters.season==='pending'?evidenceBar():''}
       <div class="hFilters">
         <div class="hQuery"><input type="search" id="heroQuery" aria-label="${t('搜尋武將','Search generals')}" autocomplete="off" placeholder="${t('武將名、技能或專武…','Name, skill or weapon…')}">
         <select id="heroSeason" aria-label="${t('登場賽季','Season')}">${seasonOptions.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select>
@@ -278,12 +398,13 @@ const heroGuide = (() => {
     if(pending)matches.sort((a,b)=>(waveOf(a)?.[0]??9)-(waveOf(b)?.[0]??9))
     const grid = matches.map(rosterTile).join('')
     const artMatches=words.length&&!camp&&!arm&&(!season||pending)?art.filter(a=>words.every(w=>artWords(a).includes(w))):[]
-    byId('heroCount').textContent=artMatches.length&&!matches.length?artMatches.length+t(' 張立繪',' portraits'):matches.length+t(' 位武將',' generals')
+    byId('heroCount').textContent=note?matches.length+t(' 位技能預覽',' skill previews'):
+      [matches.length?matches.length+t(' 位武將',' generals'):'',artMatches.length?artMatches.length+t(' 張立繪',' portraits'):''].filter(Boolean).join(' · ')||'0'
     const artResults=artMatches.length?artGroup(t('相關立繪','Related artwork'),'',artMatches):
       pending&&!camp&&!arm&&!words.length?`<div class="artAside">
         <a href="#heroes-1031" data-hero="1031"><img src="${photo(1031)}" alt="${t('黃忠','Huang Zhong')}" loading="lazy"></a>
         <div><a class="artJump" href="#heroes-art">${t('立繪總覽 · '+archiveSize+' 張卡面','Portrait gallery · '+archiveSize+' cards')} ›</a>
-        <p>${t('黃忠、陸遜與夏侯淵曾出現在玩家共創活動，未查到正式登場季別。','Huang Zhong, Lu Xun and Xiahou Yuan appeared in fan designs. No debut season was confirmed.')} ${creatorPost()}</p></div></div>`:''
+        <p><a href="#heroes-ideas">${proof('ideas',proposalLabel())} ›</a> ${t('看黃忠的五種提案與夏侯淵的「虎步關右」。','Explore five ideas for Huang Zhong and Xiahou Yuan’s Commanding Presence.')}</p></div></div>`:''
     const outside=words.length&&list.some(h=>!h.season&&words.every(w=>normalize(allWords(h)).includes(w)))
     byId('heroResults').innerHTML=note+(matches.length?`<div class="hGrid">${grid}</div>`:artMatches.length?'':
       `<div class="hEmpty"><p>${outside&&!pending?t('符合的武將尚未確認在台服登場。','A matching general is not confirmed in Taiwan.'):t('沒有符合條件的武將。','No matching generals.')}</p><button type="button" id="broaden">${outside&&!pending?t('查看待確認武將','Show unconfirmed'):t('清除篩選','Clear filters')}</button></div>`)+
@@ -442,8 +563,9 @@ const heroGuide = (() => {
           <button id="toBook" type="button">${t('查看覺醒效果 ↓','View awakening ↓')}</button></div>`:''}
       </aside>
       <div class="hRight">
-        <div class="hTitle"><h1>${esc(title(h))}</h1><span class="hRelease">${availability(h)}</span></div>
+        <div class="hTitle"><div class="artHeadline"><h1>${esc(title(h))}</h1>${status(h)}</div><span class="hRelease">${availability(h)}</span></div>
         ${!h.season?forecast(h):''}
+        ${proposalBox(h,from==='#heroes-ideas')}
         ${h.incomplete?`<p class="hNotice">${t('部分技能說明與武將名稱不符，暫只列出技能名稱，不引用係數。','Some descriptions reference another general. Only skill names are shown until verified.')}</p>
           <div class="hPreviewNames">${skills.map(s=>`<p>${typeName(s)} · ${esc(s.name[+en])}</p>`).join('')}</div>`:
           controls+'<div id="hSkillList"></div>'}
@@ -503,6 +625,7 @@ const heroGuide = (() => {
       history.replaceState(null,'','#heroes-'+id)
     }
     if(id==='art'){drawGallery();return}
+    if(Object.hasOwn(levels,id)){drawEvidence(id);return}
     if(artById.has(id)){showArt(artById.get(id));return}
     const h=lookupById.get(id)
     if(!h){if((id==='next')!==(filters.season==='pending'))switchForecast(id==='next');else drawList();return}
