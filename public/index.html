@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="策定九州 S2 凌空對決攻略，查行軍地圖與破軍、濟世、詭謀、玄工的 52 個技能點法，模擬武將天賦。"><meta name="version" content="s2-guide-20261223.4"><title>九州攻略誌 · 三國群英傳：策定九州</title>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="策定九州 S2 凌空對決攻略，查行軍地圖與破軍、濟世、詭謀、玄工的 52 個技能點法，模擬武將天賦。"><meta name="version" content="s2-guide-20261223.5"><title>九州攻略誌 · 三國群英傳：策定九州</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101e20;color:#f5efdb;font:16px/1.65 system-ui,sans-serif;--g:#f2ce8d;--l:#345050}main,nav{width:min(1080px,92%);margin:auto}nav,.line,header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}nav{padding:20px 0}a{color:inherit;text-decoration:none}nav a:first-child,h1,h2,h3,strong{font-family:"Noto Serif TC","Songti TC",serif;font-weight:700}nav a:first-child{letter-spacing:2px}i{background:#993f2b;color:#ffdda8;padding:4px 7px;border:1px solid #dd9864;font-style:normal;margin-right:10px}small,footer,p{color:#aec7c1}small,footer{font-size:14px}header,article,section{border:1px solid var(--l);border-radius:12px;background:#192e30}header{position:relative;isolation:isolate;overflow:hidden;padding:42px 5%;background:linear-gradient(110deg,#14292a 30%,#65867c)}svg{position:absolute;right:0;bottom:0;height:100%;z-index:-1}h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,5vw,56px);letter-spacing:5px}b,nav a:last-child,footer a{color:var(--g)}header b{letter-spacing:3px;font-size:14px}header p{color:#dae7df}header>a,.btn{display:inline-block;color:#19292a;background:var(--g);padding:10px 20px;border-radius:6px;font-weight:bold;margin-top:20px}.line{margin:32px 0 16px;flex-wrap:wrap}h2{font-size:25px;letter-spacing:2px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.grid a{background:linear-gradient(125deg,#213b3b,#152728);padding:18px;border:1px solid var(--l);border-radius:10px;position:relative}.grid a:hover,.grid a[aria-current=true]{border-color:var(--g);background:#293e39}.grid b{font-size:13px;letter-spacing:1px}.grid strong{display:block;font-size:26px;letter-spacing:3px;margin:6px 0}.grid a:after{content:'↗';position:absolute;right:16px;top:14px;color:var(--g)}section{margin-top:20px;padding:22px;scroll-margin:10px}h3{font-size:23px}section p{margin:5px 0 12px}button{font:inherit;cursor:pointer;color:inherit;background:none;border:none}button:hover,footer a:hover{color:#fff3b9}.row{width:100%;display:grid;align-items:center;text-align:left;grid-template-columns:40px 115px 1fr 110px;gap:10px;border-top:1px solid var(--l);padding:14px 0}.row span{border:1px solid #51706b;text-align:center;border-radius:50%;width:32px;line-height:30px;color:var(--g);font-size:14px}.done span{background:#9bd3b9;color:#122626}.row em{font-style:normal;font-size:15px;color:#d1dfda}.row small{font-size:13px}.row strong{font-size:18px}.row strong small{display:block;font:12px system-ui;color:#9dcaba}footer{margin:24px 0 40px;flex-wrap:wrap}details{margin:20px 0;color:#b4cec6}summary{cursor:pointer;color:var(--g)}.line button{color:#aedaca;font-size:14px}section .line{margin:0 0 10px}#guide:empty{display:none}
 @media(max-width:760px){.grid{grid-template-columns:1fr 1fr}header{padding:24px 18px}svg{right:-54px;opacity:.64}header p{max-width:190px}.grid a{padding:12px}.grid small{font-size:12px}.row{grid-template-columns:32px 1fr auto;gap:6px}.row em{grid-column:2/4}.row>small{grid-column:3;grid-row:1}.row strong small{display:inline;margin-left:6px}section{padding:14px}.line{gap:5px}nav{font-size:14px}section .line{justify-content:space-between}h2{font-size:21px}}
@@ -48,6 +48,36 @@ img.glyph{object-fit:contain;flex-shrink:0}
 #growth a{color:var(--g)}
 @media(max-width:950px){.grid a{display:block}.grid .glyph{height:68px;width:38px;margin-bottom:4px}.grid b{display:block;font-size:15px}}
 @media(max-width:480px){#choices button{padding:8px}#choices .glyph{width:30px;height:30px}#choices strong{font-size:16px}#choices b{font-size:13px}.row strong{font-size:16px}.row .glyph{height:26px}#army button{padding:6px}.opts{gap:6px}}
+
+#alliance{scroll-margin:12px;font-variant-numeric:tabular-nums}
+#alliance h2{font-size:clamp(19px,4vw,25px);letter-spacing:1px}
+#alliance .inputs{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:16px;margin:16px 0}
+#alliance label{font-size:14px;color:#c2d7cf;min-width:0}
+#alliance input{display:block;margin-top:5px;width:100%;font:600 18px system-ui;background:#102324;border:1px solid #52716b;border-radius:6px;color:#ffebc4;padding:9px 12px;height:46px}
+#alliance .opts{align-self:end;margin:0}
+#alliance button{min-height:44px}
+#alliance .opts button{flex:1;height:46px}
+#alliance table{width:100%;border-collapse:collapse;text-align:right}
+#alliance :is(th,td){padding:12px 7px;border-bottom:1px solid var(--l)}
+#alliance th{text-align:left}
+#alliance thead td{font-weight:500;color:#bbd1cb}
+#alliance tbody a{border-bottom:1px dotted #aac8bd}
+#alliance td:nth-child(4),#alliance tfoot{font-weight:bold;color:var(--g)}
+#alliance .stripe{display:flex;height:12px;overflow:hidden;border-radius:5px;margin:15px 0 6px}
+#alliance .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+#alliance .bar{margin-bottom:0}
+#alliance textarea{width:100%;height:150px}
+#alliance [role=alert]{color:#ffad97}
+#alliance [hidden]{display:none}
+@media(max-width:640px){
+ #alliance .inputs{grid-template-columns:1fr 1fr;gap:10px}
+ #alliance .opts{grid-column:1/-1}
+ #alliance :is(th,td){font-size:14px;padding:11px 1px}
+ #alliance thead td{font-size:12px}
+ #alliance .dot{margin-right:3px;width:7px;height:7px}
+ #alliance .bar{gap:3px}
+ #alliance .bar button{padding:6px 9px;font-size:14px}
+}
 </style>
 <nav><a href="/"><i>策</i>九州攻略誌</a><a href="/map/">行軍地圖 ↗</a></nav>
 <main><header><div><b>S2　凌空對決　／　戰略工具</b><h1>九州行軍圖</h1><p>查城池、規劃進軍路線，推演雙盟攻防。</p><a class="btn" href="/map/">開啟互動地圖　→</a></div>
@@ -63,9 +93,31 @@ img.glyph{object-fit:contain;flex-shrink:0}
 <path stroke="#e8bd79" stroke-width="7" stroke-dasharray="4 8" d="M546 122h57M555 91h39M540 157h73"/>
 <path stroke="#203c3c" stroke-width="2" fill="none" d="M357 54q9 0 14 7 6-10 16-10M393 78q8 0 12 6 6-9 14-9M327 69q7 0 10 5 5-8 12-8"/></svg></header>
 <a class="portal" href="#talent"><span id="talIcon"></span><div><h2>武將天賦</h2><small>弓・盾・騎　九選五</small></div><b>模擬配點 ↓</b></a>
+<a class="portal" href="#alliance"><span id="allyIcon"></span><div><h2>聯盟職業分配</h2><small>進攻・防守　推薦人數與占比</small></div><b>試算 ↓</b></a>
 <div class="line"><h2>典籍天職</h2><small>點選天職 · 每本 13 點可全開</small></div>
 <div class="grid" id="jobs"></div><section id="guide"></section>
 <details><summary>學識點、洗點與轉職規則</summary>累積歷練取得學識點，每個節點花 1 點。打資源地流寇、拆城防及賺武勳都能累積歷練，每日有上限。技能重置會退還學識點，冷卻 48 小時，技能冷卻中無法重置。重選典籍在新手保護期內有一次機會，天下大勢到特定階段再開一次。</details>
+<section id="alliance">
+<h2>聯盟典籍職業分配計算器</h2>
+<div class="inputs">
+<label>聯盟總人數<input id="members" type="number" inputmode="numeric" min="1" step="1" value="120" required></label>
+<label>活躍人數<input id="activeCount" type="number" inputmode="numeric" min="0" step="1" value="80" required></label>
+<div class="opts" role="group" aria-label="作戰方向"><button id="attack" aria-pressed="true">進攻</button><button id="defend" aria-pressed="false">防守</button></div>
+</div>
+<div id="allyError" role="alert"></div>
+<div id="allocation">
+<b id="allySummary" aria-live="polite"></b>
+<div class="stripe" aria-hidden="true"></div>
+<table aria-label="各職推薦人數與全盟占比">
+<thead><tr><th>職業</th><td>活躍</td><td>低活躍</td><td>推薦總數</td><td>全盟占比</td></tr></thead>
+<tbody></tbody><tfoot></tfoot></table>
+<div class="bar"><small>點職業看典籍順序</small><button id="copyAlly">複製分配表</button></div>
+<textarea id="allyText" readonly hidden aria-label="手動複製分配表"></textarea>
+<details><summary>推薦比例怎麼算？</summary>
+<p id="strategy"></p>
+<p>低活躍成員以支援為主，破軍 12.5%、濟世 62.5%、玄工 25%、詭謀 0%。兩組分開計算，先取整數，剩餘名額依小數餘額由大到小分配，同分按表格順序。</p>
+<small>全盟占比依各職推薦總數除以聯盟總人數計算，尾差調整至合計 100%。這是玩家建議，可依戰線和出勤調整。</small></details>
+</div></section>
 <section id="talent">
 <h2>武將天賦配點</h2>
 <p>每位武將獨立配點。10、20、30、40、50 級各得 1 點，每項限點一次，沒有前置。遊戲內重置有花費與冷卻，請先試配。</p>
@@ -107,7 +159,7 @@ try{progress=JSON.parse(localStorage.sangoS2||'{}')}catch{}
 function show(scroll){
 let role=roles.find(r=>'#'+r[0]===location.hash)
 for(let a of jobs.children)a.setAttribute('aria-current',a.hash===location.hash)
-if(!role){guide.innerHTML='';if(location.hash==='#talent')document.getElementById('talent').scrollIntoView();return}
+if(!role){guide.innerHTML='';if(['#talent','#alliance','#jobs'].includes(location.hash))document.querySelector(location.hash).scrollIntoView();return}
 let [id,name,,,tip,i]=role,n=progress[id]||0
 guide.innerHTML='<div class="line"><h3>'+name+' · 建議順序</h3><button id="clear">清除紀錄</button></div><p>'+tip+'</p><p><b>已點 '+n+' / 13</b>　點選一列記錄進度，僅存於此瀏覽器。</p>'+skills[i].map(([s,pre,desc,cost],k)=>'<button class="row '+(k<n?'done':'')+'" aria-pressed="'+(k<n)+'"><span>'+(k<n?'✓':k+1)+'</span><strong>'+icon(marks[i][k])+s+'<small>'+(cost?'主動':'被動')+'</small></strong><em>'+desc+(cost?'<br><small>'+cost+'</small>':'')+'</em><small>'+(pre==='—'?'起始技能':'前置 · '+pre)+'</small></button>').join('')
 function save(v,k){progress[id]=v;try{localStorage.sangoS2=JSON.stringify(progress)}catch{}show(false);guide.querySelectorAll('button')[k].focus({preventScroll:true})}
@@ -151,5 +203,53 @@ function switchPlan(){
 el('recommend').onclick=()=>{picks=orders[troop][mode].slice();savePlan()}
 el('resetPlan').onclick=()=>{picks=[];savePlan()}
 switchPlan()
+el('allyIcon').innerHTML=icon(11001)
+const professions=[['破軍','pojun','#ec9776'],['濟世','jishi','#8cd5b6'],['玄工','xuangong','#f2ce8d'],['詭謀','guimou','#b7adf8']]
+function apportion(size,weights){
+ const sum=weights.reduce((a,b)=>a+b,0)
+ const counts=weights.map(w=>Math.floor(size*w/sum))
+ const left=size-counts.reduce((a,b)=>a+b,0)
+ weights.map((w,i)=>({i,r:size*w%sum})).sort((a,b)=>b.r-a.r||a.i-b.i)
+   .slice(0,left).forEach(({i})=>counts[i]++)
+ return counts
+}
+let defending=false
+function calculateAlliance(){
+ const total=el('members').valueAsNumber,active=el('activeCount').valueAsNumber
+ const invalid=![total,active].every(n=>Number.isSafeInteger(n*1000)&&Number.isInteger(n))||total<1||active<0
+ const error=invalid?'聯盟人數請填正整數，活躍人數可填 0 或正整數。':active>total?'活躍人數不能超過聯盟總人數。':''
+ el('attack').setAttribute('aria-pressed',!defending)
+ el('defend').setAttribute('aria-pressed',defending)
+ el('allyError').textContent=error
+ el('allocation').hidden=!!error
+ el('allyText').hidden=true
+ el('copyAlly').textContent='複製分配表'
+ if(error)return
+ const weights=defending?[35,30,25,10]:[50,25,15,10]
+ const core=apportion(active,weights),support=apportion(total-active,[1,5,2,0])
+ const sums=core.map((n,i)=>n+support[i]),pct=apportion(1000,sums)
+ const title=(defending?'防守':'進攻')+'推薦 · 全盟 '+total+' 人'
+ el('allySummary').textContent=title
+ el('strategy').textContent=(defending?'守點增加治療與陷阱人手。':'進攻優先安排前線續戰。')+'活躍成員按'+professions.map(([name],i)=>name+' '+weights[i]+'%').join('、')+' 分配。'
+ const area=el('allocation')
+ area.querySelector('.stripe').innerHTML=professions.map(([,id,color],i)=>'<span style="background:'+color+';flex:'+sums[i]+' 1 0"></span>').join('')
+ const lines=[title+'（活躍 '+active+' 人、低活躍 '+(total-active)+' 人）']
+ area.querySelector('tbody').innerHTML=professions.map(([name,id,color],i)=>{
+  const share=pct[i]/10+'%'
+  lines.push(name+' '+sums[i]+' 人（'+share+'）｜活躍 '+core[i]+'、低活躍 '+support[i])
+  return '<tr><th scope="row"><span class="dot" style="background:'+color+'"></span><a href="#'+id+'">'+name+'</a></th>'+[core[i],support[i],sums[i],share].map(v=>'<td>'+v+'</td>').join('')+'</tr>'
+ }).join('')
+ area.querySelector('tfoot').innerHTML='<tr><th>合計</th><td>'+active+'</td><td>'+(total-active)+'</td><td>'+total+'</td><td>100%</td></tr>'
+ el('allyText').value=lines.join('\n')
+}
+for(const id of ['members','activeCount'])el(id).oninput=calculateAlliance
+el('attack').onclick=()=>{defending=false;calculateAlliance()}
+el('defend').onclick=()=>{defending=true;calculateAlliance()}
+el('copyAlly').onclick=async()=>{
+ const box=el('allyText')
+ try{await navigator.clipboard.writeText(box.value);el('copyAlly').textContent='已複製'}
+ catch{box.hidden=false;box.select();el('copyAlly').textContent='請手動複製'}
+}
+calculateAlliance()
 onhashchange=()=>show(true);show(true)
 </script></html>
