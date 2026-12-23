@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="策定九州 S2 凌空對決攻略，查行軍地圖與破軍、濟世、詭謀、玄工的 52 個技能點法，比較九種特殊兵種與配將，模擬武將天賦。"><meta name="version" content="s2-guide-20261223.9"><title>九州攻略誌 · 三國群英傳：策定九州</title>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="策定九州 S2 凌空對決攻略，查行軍地圖與破軍、濟世、詭謀、玄工的 52 個技能點法，比較九種特殊兵種與配將，模擬武將天賦。"><meta name="version" content="s2-guide-20261223.10"><title>九州攻略誌 · 三國群英傳：策定九州</title>
 <style>
 /* Shared frame */
 :root{color-scheme:dark;--g:#f2ce8d;--l:#345050;--ink:#f6efdd;--sub:#b1cbc2;--paper:#162b2d;--serif:"Noto Serif TC","Songti TC",serif}
@@ -135,27 +135,31 @@ main{min-width:0}
 #guide{margin-top:18px}
 #guide .line b{font-size:14px}
 #guide .line button{color:var(--sub);padding:8px}
-.skillList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
-.skill{border-top:1px solid var(--l);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
-.skill p{grid-column:1/-1;padding:0 10px;font-size:15px}
-.skill small{display:block;margin-top:5px}
-.row{display:flex;width:100%;align-items:center;text-align:left;gap:10px;padding:10px 5px}
-.row span{border:1px solid #51706b;text-align:center;border-radius:50%;width:30px;line-height:28px;color:var(--g);font-size:14px;flex:none}
-.done span{background:#9bd3b9;color:#122626}
-.row strong{font-size:17px}
-.row.matched{outline:1px solid var(--g);outline-offset:-1px}
-.skill .more{font-size:14px;color:#ccded8;min-height:44px;padding:5px 10px}
-.skill .more:hover,.skill .more[aria-expanded=true]{color:var(--g)}
+.skillList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+.row{display:flex;align-items:flex-start;text-align:left;gap:10px;padding:15px 6px;border-top:1px solid var(--l)}
+.row:hover,.row:focus-visible{background:#203b3c}
+.row .step{border:1px solid #51706b;text-align:center;border-radius:50%;width:27px;line-height:25px;color:var(--g);font-size:13px;flex:none}
+.done .step{background:#9bd3b9;color:#122626}
+.row .glyph{margin:0}
+.row strong{font-size:18px;color:var(--g)}
+.row .effect{display:block;color:#f0efe4;font-size:15px;margin:4px 0}
+.row small{display:block;color:#b2ccc3;font-size:13px}
+.row.matched{outline:1px solid var(--g);outline-offset:-1px;background:#233b38}
+
 .notes,#allocation details{border-top:1px solid var(--l);padding-top:8px;margin:12px 0 0}
 .notes summary,#allocation summary{font-size:15px}
 @media(max-width:830px){
  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .grid a{padding:11px}
- .grid img.glyph{width:30px;height:54px;margin-right:6px}
+ .grid img.glyph{width:27px;height:42px;margin-right:6px}
+ #classics:not(.chosen) .grid b{display:flex;align-items:center;min-height:42px}
  .grid small{font-size:12px;text-wrap:balance}.fitTag{font-size:12px;text-wrap:balance}
  .grid b{font-size:15px}
- .grid a small{display:none}
- .skillList{display:block}
+ .grid a small{clear:both;padding-top:5px}
+ .skillList{grid-template-columns:1fr}
+ .row{padding:13px 0}
+ .row .glyph{width:26px;height:26px}
+ .row .step{width:24px;line-height:22px}
  .row{gap:6px}
  #classics.chosen .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
  #classics.chosen .grid a{padding:8px 0}
@@ -183,7 +187,7 @@ main{min-width:0}
 #cardList summary::after{content:"＋";color:var(--g)}
 #cardList details[open] summary::after{content:"−"}
 #cardList summary:hover strong,#cardList details[open] strong{color:var(--g)}
-#cardList summary span{font-size:15px;color:#d7e4dc}
+#cardList summary>span{font-size:15px;color:#d7e4dc}
 #cardList summary small{font-size:13px;color:#a9cfbc;border:1px solid #47665d;border-radius:4px;padding:0 6px}
 #cardList summary .theory{color:#f3ca9e;border-color:#907458}
 #cardList details p{margin:0;padding:0 0 12px;color:#c7dcd2}
@@ -196,7 +200,7 @@ main{min-width:0}
  #unitLinks strong{font-size:16px;letter-spacing:0}
  #unitLinks small{font-size:12px;text-wrap:balance}
  #cardList summary{grid-template-columns:1fr auto auto;gap:4px 8px;padding:10px 0}
- #cardList summary span{grid-column:1/4;grid-row:2}
+ #cardList summary>span{grid-column:1/4;grid-row:2}
  #cardList summary small{grid-column:2;grid-row:1}
  #cardList details{padding:0 4px}
 }
@@ -278,9 +282,102 @@ main{min-width:0}
 #main [data-page]:focus{outline:none}
 .grid a{display:flow-root}
 .grid .fitTag{float:left;width:100%}
+/* Persistent language switch, clear of the sidebar and safe areas. */
+#langToggle{position:fixed;z-index:6;left:calc(16px + env(safe-area-inset-left));bottom:calc(14px + env(safe-area-inset-bottom));min-width:84px;min-height:40px;border:1px solid #a89260;border-radius:22px;color:var(--g);background:#10272a;padding:7px 16px;box-shadow:0 4px 14px #06191cb3;font-weight:600;font-size:14px}
+#langToggle:hover{background:#394337;border-color:var(--g)}
+#jumpTop{display:none}
+@media(min-width:1001px){
+ #rail{max-height:calc(100dvh - 100px)}
+}
+@media(max-width:1000px){
+ body{padding-bottom:calc(55px + env(safe-area-inset-bottom))}
+ html{scroll-padding-bottom:70px}
+ #dock{position:fixed;inset:auto 0 0;z-index:6;background:#0e1c1e;border-top:1px solid #2d4848;display:flex;align-items:center;justify-content:space-between;padding:7px calc(14px + env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+ #langToggle{position:static;padding:6px 12px;box-shadow:none}
+ #jumpTop{display:block;color:var(--g);font-size:14px;min-height:40px}
+ #rail{max-height:min(85dvh,calc(100dvh - 56px - env(safe-area-inset-bottom)))}
+ #results{max-height:min(60dvh,calc(100dvh - 200px))}
+}
+#cardList .grade{display:inline-grid;place-items:center;border:1px solid #74b3a3;border-radius:6px;color:#b1e3cf;font:700 15px/1 system-ui;width:26px;height:26px;margin-right:10px;flex:none}
+#cardList .grade-S{background:#413b2a;border-color:#b49656;color:var(--g)}
+#cardList .grade-B{color:#bdcdd4;border-color:#62808b}
+#cardList summary strong{display:flex;align-items:center}
+#cardList summary{grid-template-columns:minmax(0,1.2fr) 2fr auto auto}
+#cardList details .review{color:#a9ddc8}
+#moreTeams{display:block;margin:6px auto;padding:9px 16px;border:1px solid #52716b;border-radius:9px;color:var(--g);min-height:42px}
+#moreTeams:hover{background:#274446}
+#ratings{margin-bottom:0;font-size:14px}
+#unitLinks strong{display:block}
+@media(max-width:700px){
+ #cardList summary{grid-template-columns:minmax(0,1fr) auto auto}
+ #cardList summary>span{padding-left:36px}
+}
+:lang(en) :is(h2,strong,.brand,#season span,.groupTitle,#links small){letter-spacing:normal}
+html:lang(en){--serif:Georgia,serif}
+html:lang(en) .brand{font-size:18px}
+html:lang(en) #links a{padding-inline:9px;font-size:15px}
+html:lang(en) #jobs img{display:none}
+html:lang(en) #jobs b{font:600 17px/1.4 system-ui}
+html:lang(en) #jobs b+small{margin-top:4px}
+html:lang(en) #jobs .roleLabel{color:var(--g);display:block;font-size:17px}
+html:lang(en) #classics.chosen #jobs .roleLabel{display:block}
+html:lang(en) #jobs .fitTag{font-size:14px}
+html:lang(en) .row strong{display:flex;align-items:center;font:600 15px/1.4 system-ui}
+html:lang(en) #choices strong{font:600 16px system-ui}
+html:lang(en) #plan div{min-width:0;overflow-wrap:anywhere}
+html:lang(en) #cardList summary>span{font-size:14px}
+html:lang(en) #teamFilter{font-size:16px}
+html:lang(en) .armLinks img{margin-right:4px}
+html:lang(en) #cardList summary strong{font:600 16px/1.4 system-ui}
+html:lang(en) #unitLinks strong{font:600 16px/1.4 system-ui}
+html:lang(en) #unitLinks small{margin-top:4px}
+html:lang(en) #guide .line{row-gap:4px}
+@media(max-width:830px){
+ html:lang(en) #classics.chosen #jobs{grid-template-columns:1fr 1fr}
+ html:lang(en) #classics.chosen #jobs .roleLabel{font-size:15px}
+}
+@media(max-width:700px){
+ html:lang(en) #season{font-size:15px}
+ html:lang(en) #back{font-size:14px}
+ html:lang(en) .brand{font-size:17px}
+ html:lang(en) .portals strong{font-size:18px}
+ html:lang(en) .mapEntry strong{font-size:19px}
+ html:lang(en) .armLinks a{font-size:14px}
+ html:lang(en) #unitLinks strong{font-size:14px}
+ html:lang(en) #unitLinks a{padding:9px 3px;overflow-wrap:anywhere}
+ html:lang(en) #unitLinks small{font-size:12px;line-height:1.35}
+ html:lang(en) #guide .line h3{width:100%}
+ html:lang(en) #choices img{display:block;margin-bottom:5px}
+ html:lang(en) #plan div{font-size:12px;line-height:1.3}
+ html:lang(en) #allocation table{font-size:12px}
+ html:lang(en) #alliance :is(th,td){font-size:12px;line-height:1.3}
+ html:lang(en) #alliance thead td:nth-child(3){max-width:50px}
+ html:lang(en) #army{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+ html:lang(en) #army button{font-size:13px;padding:8px 2px}
+ html:lang(en) #army .glyph{display:block;margin:0 auto 3px}
+ html:lang(en) #special .line a{font-size:13px}
+ html:lang(en) #talent .bar button{font-size:14px}
+}
+@media(max-width:365px){
+ html:lang(en) #back{font-size:13px}
+ html:lang(en) #finder{width:58%}
+ html:lang(en) #alliance .dot{display:none}
+ html:lang(en) #alliance :is(th,td){font-size:11px}
+ html:lang(en) #special h2{font-size:19px}
+ html:lang(en) #unitLinks small{display:none}
+ html:lang(en) .armLinks .glyph{display:none}
+ html:lang(en) #jobs a{padding:9px}
+ html:lang(en) #jobs .roleLabel{font-size:15px}
+ html:lang(en) #plan div{font-size:10px}
+ html:lang(en) #choices strong{font-size:14px}
+}
 </style>
 </head><body>
 <a class="skip" href="#main">跳至主內容</a>
+<div id="dock">
+  <button type="button" id="langToggle">English</button>
+  <button type="button" id="jumpTop" hidden>回到頂端 ↑</button>
+</div>
 <div class="layout">
 <nav aria-label="快速導覽" id="rail">
   <div class="brand">
@@ -343,7 +440,7 @@ main{min-width:0}
     <div class="grid" id="jobs"></div>
     <div id="guide"></div>
     <details><summary>學識點、洗點與轉職規則</summary>累積歷練取得學識點，每個節點花 1 點。打資源地流寇、拆城防及賺武勳都能累積歷練，每日有上限。技能重置會退還學識點，冷卻 48 小時，技能冷卻中無法重置。重選典籍在新手保護期內有一次機會，天下大勢到特定階段再開一次。</details>
-    <small><a href="https://guide.ludens.com.tw/sanguo-cedingjiuzhou/classics">典籍技能來源 · Ludens ↗</a></small>
+
   </section>
 
   <section id="special" data-page hidden>
@@ -363,13 +460,15 @@ main{min-width:0}
     </div>
     <p id="teamStatus" role="status" hidden></p>
     <div id="cardList"></div>
+    <button id="moreTeams" type="button" aria-controls="cardList" hidden></button>
+    <details id="ratings"><summary>本站評級怎麼看？</summary><p>依武將連動、兵種適配和技能觸發難度評估。同一兵種內，S 優先推薦，A 條件合適時表現好，B 適合特定戰況或替補。評級為本站建議，未統計實戰勝率。</p></details>
     <details class="notes"><summary>選兵建議與資料來源</summary>
       <p><b>弓兵</b>　前排能站穩就選控弦士，沿著橋梁、高地轉戰選無當飛軍，需要越過地形再選飛鳶射手。</p>
 <p><b>盾兵</b>　看敵人從哪裡打你。騎兵繞後就攔截，弓兵集火就減遠傷，自己能同時帶兩隊盾再考慮分傷。</p>
 <p><b>騎兵</b>　追擊選虎豹騎，盟友能集結多隊象騎再選象騎兵，能手動繞到背後就用白馬義從。</p>
-      <p>兵種特性依台服賽季預告整理。每種兵列出 4 套選擇，部分陣容可跨兵種使用。主副將順序與特殊兵種搭配為本站建議，重複武將請擇一隊使用。</p>
+      <p>兵種特性依台服賽季預告整理。每種兵列出 7 套選擇，部分陣容可跨兵種使用。主副將順序與特殊兵種搭配為本站建議，重複武將請擇一隊使用。</p>
 <small>官網、攻略表示出處有列出三人組合。「玩家」代表玩家分享，推演為依技能提出的搭配，未經實戰驗證。混搭會失去同勢力三人的攻防加成。</small>
-<p><small><a href="https://str.uj.com.tw/guide.php?class=194&amp;id=996">台服 S2 陣容</a>　<a href="https://guide.ludens.com.tw/sanguo-cedingjiuzhou/official/">遊戲推薦隊伍整理</a>　<a href="https://guide.ludens.com.tw/sanguo-cedingjiuzhou/pairs/">技能搭配依據</a></small></p>
+<p><small><a href="https://str.uj.com.tw/guide.php?class=194&amp;id=996">台服 S2 陣容</a>　<a href="https://guide.ludens.com.tw/sanguo-cedingjiuzhou/official/">遊戲推薦隊伍整理</a>　<a href="https://guide.ludens.com.tw/sanguo-cedingjiuzhou/pairs/">技能搭配依據</a>　<a href="https://guide.ludens.com.tw/sanguo-cedingjiuzhou/f2p/">平民陣容參考</a></small></p>
 <p><small>飛行攻擊限制與背擊機率依遊戲預告，控弦士移動清層依官網攻略。版本調整後以遊戲內說明為準。</small></p>
 <small><a href="https://str.uj.com.tw/guide.php?class=194&amp;id=983">官方兵種攻略</a>　<a href="https://guide.ludens.com.tw/sanguo-cedingjiuzhou/teams/">武將配隊參考</a></small>
     </details>
@@ -423,7 +522,12 @@ main{min-width:0}
   </footer>
 </main>
 </div>
-<script src="/game-icons.js"></script><script src="/skills.js"></script><script>
+<script src="/game-icons.js"></script><script src="/skills.js"></script>
+<script src="/guide-en.js"></script>
+<script src="/books-en.js"></script>
+<script src="/formations.js"></script>
+<script src="/formations-en.js"></script>
+<script>
 function icon(key){
  return '<img class="glyph" width="32" height="32" alt="" src="data:image/png;base64,'+gameIcons[key]+'">'
 }
@@ -435,13 +539,13 @@ const marks=[
  [30000,30001,30003,30002,32000,32002,31000,31002,33000,33001,33002,32001,31001],
  [40000,40003,40002,40001,43000,43002,43001,41000,41001,41002,42000,42002,42001]
 ]
-const playerFit={
+const zhPlayerFit={
  pojun:{short:'常打野戰、能連續出戰',who:'喜歡拚武勳、能跟著主力連打幾波的玩家。常打短場就下線，較難用足以戰養戰的時間。',attack:'集結後、接戰前開以戰養戰，推進途中用馳援整軍補兵。',defense:'跟著主力輪替守點，預留整軍次數支援下一波反擊。'},
  jishi:{short:'喜歡支援、能定時上線',who:'願意照顧隊友的玩家，無課、小課也能靠研藥支援全盟。上線時間零碎可負責送藥，能配合集結再排前線救援。',attack:'出發前分送藥匣，主力集結時在交戰區附近施放仁心普濟。',defense:'和其他濟世輪流支援守軍，留意自己的補給點存量，缺兵再用重整兵甲。'},
  xuangong:{short:'熟悉地形、能提早到場',who:'喜歡看地圖、研究敵軍路線，能在開戰前到位的玩家。臨時上線可協助加固，不宜單獨負責關鍵路口。',attack:'配合攻城時間強化器械，在敵方援軍必經路口設陷坑。',defense:'提前加固烽火臺，和隊友分區布置陷坑，避免重複設在同一條路。'},
  guimou:{short:'擅長微操、能即時配合',who:'喜歡繞後偵察、能盯著戰況並聽指揮切換目標的玩家。需要在關鍵時段保持在線。',attack:'主力進場前用疑兵牽制側翼，再依指揮偽裝接近目標。敵軍點選就能識破偽裝。',defense:'在次要入口布疑兵引開敵軍，發現對方轉向時立即回報。'}
 }
-const roles=[
+const zhRoles=[
 ['pojun','破軍','前線作戰','軍屯採集・野外補兵','龍鳳弓打團可先走這條。開荒先增加採集與產量，交戰前開以戰養戰，城外缺兵再用馳援整軍。若還沒開始打玩家，先點廣屯。',1],
 ['jishi','濟世','後勤支援','研藥補給・解除重傷','先強化研藥，再解鎖愈戰無傷和補給。常跟盟友打團可在妙生後先點仁心普濟、廣澤。',0],
 ['guimou','詭謀','奇襲干擾','資源增收・偽裝疑兵','先提高資源收益，再用偽裝和疑兵分散敵軍。若近期要攻主城，可在野利之後提早點鴆蝕都源。',2],
@@ -449,43 +553,101 @@ const roles=[
 const el=id=>document.getElementById(id)
 document.querySelectorAll('[data-icon]').forEach(node=>node.innerHTML=icon(node.dataset.icon))
 const jobs=el('jobs'),guide=el('guide')
-jobs.innerHTML=roles.map(([id,name,tag,desc],j)=>
- '<a href="#'+id+'" aria-label="'+name+' · '+tag+'">'+icon("txt_"+["pj","js","gm","xg"][j])+
- '<b>'+tag+'</b><small>'+desc+'</small><span class="fitTag">'+playerFit[id].short+'</span></a>'
-).join('')
+let en=false
+try{en=localStorage.getItem('sango.lang')==='en'}catch{}
+const tr=(zh,english)=>en?english:zh
+const langToggle=el('langToggle')
+const jumpTop=el('jumpTop')
+window.addEventListener('scroll',()=>{jumpTop.hidden=window.scrollY<100},{passive:true})
+jumpTop.onclick=()=>{
+ window.scrollTo(0,0)
+ el('main').focus({preventScroll:true})
+}
+// Capture only the original markup. Dynamic text is generated by its own render function.
+const staticLabels=[]
+const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
+while(walker.nextNode()){
+ const node=walker.currentNode
+ if(node.parentElement.closest('script,style,svg,#langToggle'))continue
+ const zh=node.nodeValue
+ const key=zh.trim()
+ if(Object.hasOwn(guideEN,key))staticLabels.push(()=>{node.nodeValue=tr(zh,zh.replace(key,guideEN[key]))})
+}
+for(const node of document.querySelectorAll('[aria-label],[placeholder]')){
+ for(const attr of ['aria-label','placeholder']){
+  const zh=node.getAttribute(attr)
+  if(zh && Object.hasOwn(guideEN,zh))staticLabels.push(()=>node.setAttribute(attr,tr(zh,guideEN[zh])))
+ }
+}
+function localizePage(){
+ document.documentElement.lang=tr('zh-Hant','en')
+ langToggle.textContent=tr('English','繁中')
+ langToggle.lang=tr('en','zh-Hant')
+ langToggle.title=tr('切換成英文','Switch to Traditional Chinese')
+ langToggle.setAttribute('aria-label',tr('English','繁中'))
+ staticLabels.forEach(update=>update())
+}
+let roles,playerFit,bookSkills,names,modes,troops,professions,formations
+const zhTalentNames=['伐異','兵勢','制敵','埋伏','守衛','殲滅','強襲','善戰','堅韌']
+const enTalentNames=['Hunt','Tactics','Duel','Ambush','Guard','Rout','Raid','Fervor','Grit']
+const zhModes=['開荒轉戰','野外團戰','烽火守點','敵境進攻']
+const enModes=['Expansion','Field battles','Hold a beacon','Enemy territory']
+function selectData(){
+ roles=tr(zhRoles,englishRoles)
+ playerFit=tr(zhPlayerFit,englishPlayerFit)
+ bookSkills=tr(skills,englishSkills)
+ names=tr(zhTalentNames,enTalentNames)
+ modes=tr(zhModes,enModes)
+ troops=tr(['弓兵','盾兵','騎兵'],['Archers','Shields','Cavalry'])
+ formations=tr(zhFormations,englishFormations)
+ professions=[['pojun','#ec9776'],['jishi','#8cd5b6'],['xuangong','#f2ce8d'],['guimou','#b7adf8']]
+   .map(([id,color])=>[roles.find(role=>role[0]===id)[1],id,color])
+}
+function renderJobs(){
+ jobs.innerHTML=roles.map(([id,name,tag,desc],j)=>
+  '<a href="#'+id+'" aria-label="'+name+' · '+tag+'">'+
+  tr(icon('txt_'+['pj','js','gm','xg'][j])+'<b>'+tag+'</b>','<b class="roleLabel">'+name+'</b>')+
+  '<small>'+desc+'</small><span class="fitTag">'+playerFit[id].short+'</span></a>'
+ ).join('')
+}
+
 let progress={}
 try{
  const data=JSON.parse(localStorage.sangoS2)
  if(data && typeof data==='object')progress=data
 }catch{}
 
+let lastBook=''
+try{lastBook=localStorage.getItem('sango.lastBook')}catch{}
 function showBook(role,num){
  el('classics').classList.toggle('chosen',!!role)
- for(const a of jobs.children){
-  if(role && a.hash==='#'+role[0]) a.setAttribute('aria-current','page')
-  else a.removeAttribute('aria-current')
+ if(role){
+  lastBook=role[0]
+  try{localStorage.setItem('sango.lastBook',lastBook)}catch{}
+ }else{
+  role=roles.find(r=>r[0]===lastBook)||roles[0]
  }
- guide.replaceChildren()
- if(!role)return
+ for(const a of jobs.children)markCurrent(a,a.hash==='#'+role[0])
  const [id,name,,,tip,i]=role
- guide.innerHTML='<div class="line"><h3>'+name+' · 推薦順序</h3><b id="progress" role="status"></b><button id="clear">清除紀錄</button></div>'+
-  '<details><summary>適合誰？怎麼點？</summary><p>'+playerFit[id].who+'</p><p>'+tip+'</p></details>'+
-  '<p><small>點技能記錄進度，點「效果」看說明。</small></p><div class="skillList">'+
-  skills[i].map(([skill,pre,desc,cost],k)=>{
-   const uid=id+'-'+(k+1),match=num===k+1
-   return '<div class="skill"><button class="row'+(match?' matched':'')+'" id="'+uid+'">'+
-    '<span></span><strong>'+icon(marks[i][k])+skill+'</strong></button>'+
-    '<button class="more" aria-label="'+skill+'效果" aria-controls="info-'+uid+'" aria-expanded="'+match+'">'+(match?'收合':'效果')+'</button>'+
-    '<p id="info-'+uid+'" '+(match?'':'hidden')+'>'+desc+'<small>'+(pre==='—'?'起始技能':'前置 · '+pre)+'　'+(cost?'主動 · '+cost:'被動')+'</small></p></div>'
+ guide.innerHTML='<div class="line"><h3>'+name+tr(' · 推薦順序',' · Skill order')+'</h3><b id="progress" role="status"></b><button id="clear">'+tr('清除紀錄','Clear progress')+'</button></div>'+
+  '<details><summary>'+tr('適合誰？怎麼點？','Who is this for?')+'</summary><p>'+playerFit[id].who+'</p><p>'+tip+'</p></details>'+
+  '<p><small>'+tr('點選技能，記錄已完成的進度。','Select a skill to mark your progress.')+'</small></p><div class="skillList">'+
+  bookSkills[i].map(([skill,pre,desc,cost],k)=>{
+   const uid=id+'-'+(k+1)
+   return '<button class="row'+(num===k+1?' matched':'')+'" id="'+uid+'">'+
+    '<span class="step"></span>'+icon(marks[i][k])+'<span class="skillText"><strong>'+skill+'</strong>'+
+    '<span class="effect" id="info-'+uid+'">'+desc+'</span><small>'+
+    (pre==='—'?tr('起始技能','Starter'):tr('前置 · ','Requires ')+pre)+' · '+
+    (cost?tr('主動 · ','Active · ')+cost:tr('被動','Passive'))+'</small></span></button>'
   }).join('')+'</div>'
  const rows=guide.querySelectorAll('.row')
  function paint(){
   const n=progress[id]||0
-  el('progress').textContent='已點 '+n+' / '+rows.length
+  el('progress').textContent=tr('已點 ','Progress ')+n+' / '+rows.length
   rows.forEach((button,k)=>{
    button.classList.toggle('done',k<n)
    button.setAttribute('aria-pressed',String(k<n))
-   button.querySelector('span').textContent=k<n?'✓':k+1
+   button.querySelector('.step').textContent=k<n?'✓':k+1
   })
  }
  function save(value){
@@ -495,51 +657,51 @@ function showBook(role,num){
  }
  el('clear').onclick=()=>save(0)
  rows.forEach((button,k)=>button.onclick=()=>save(progress[id]===k+1?k:k+1))
- guide.querySelectorAll('.more').forEach(button=>button.onclick=()=>{
-  const text=el(button.getAttribute('aria-controls'))
-  text.hidden=!text.hidden
-  button.setAttribute('aria-expanded',String(!text.hidden))
-  button.textContent=text.hidden?'效果':'收合'
- })
  paint()
 }
 
 let troop=0,mode=0,picks=[]
-const troops=['弓兵','盾兵','騎兵'],modes=['開荒轉戰','野外團戰','烽火守點','敵境進攻']
-const names=['伐異','兵勢','制敵','埋伏','守衛','殲滅','強襲','善戰','堅韌']
+
 const orders=[
 [[0,1,3,2,4],[1,2,7,8,5],[1,2,4,7,8],[1,2,6,7,5]],
 [[0,1,3,2,4],[2,1,8,7,5],[2,4,1,8,7],[2,1,6,8,7]],
 [[0,1,3,2,6],[2,1,5,7,8],[2,4,1,8,7],[1,2,6,5,7]]]
 const key=()=>'talent.v1.'+troop+'.'+mode
 function renderPlan(){
- const effects=['打非玩家部曲時，攻防各 +10%',['射程 +100','輕傷率 +2.5%','移速 +2.75%'][troop],'對玩家作戰時，攻防各 +10%','野外樹林內攻防各 +10%','聯盟烽火臺範圍內攻防各 +5%','對玩家作戰時，敵軍士兵死亡率 +5%','在敵盟領地內攻防各 +5%','每參與擊殺一支玩家部曲，攻擊 +4%，最多 5 層，脫戰清空','每參與擊殺一支玩家部曲，防禦 +4%，最多 5 層，脫戰清空']
- el('plan').innerHTML=[0,1,2,3,4].map(j=>'<div><small>'+(j+1)*10+' 級</small>'+(names[picks[j]]?talentIcon(picks[j])+names[picks[j]]:'待選')+'</div>').join('')
- el('notice').textContent='已選 '+picks.length+' / 5 · '+(picks.join()===orders[troop][mode].join()?'推薦':'自訂')
+ const effects=en?['+10% attack and defense against NPCs.',['+100 range.','+2.5% light injury rate.','+2.75% movement speed.'][troop],'+10% attack and defense against players.','+10% attack and defense in forests.','+5% attack and defense near an alliance Beacon Tower.','+5% enemy troop death rate in PvP.','+5% attack and defense in enemy alliance territory.','+4% attack per PvP takedown, up to 5 stacks. Resets after combat.','+4% defense per PvP takedown, up to 5 stacks. Resets after combat.']:['打非玩家部曲時，攻防各 +10%',['射程 +100','輕傷率 +2.5%','移速 +2.75%'][troop],'對玩家作戰時，攻防各 +10%','野外樹林內攻防各 +10%','聯盟烽火臺範圍內攻防各 +5%','對玩家作戰時，敵軍士兵死亡率 +5%','在敵盟領地內攻防各 +5%','每參與擊殺一支玩家部曲，攻擊 +4%，最多 5 層，脫戰清空','每參與擊殺一支玩家部曲，防禦 +4%，最多 5 層，脫戰清空']
+ el('plan').innerHTML=[0,1,2,3,4].map(j=>'<div><small>'+tr((j+1)*10+' 級','Lv. '+(j+1)*10)+'</small>'+(names[picks[j]]?talentIcon(picks[j])+names[picks[j]]:tr('待選','Pick'))+'</div>').join('')
+ el('notice').textContent=tr('已選 ','Picked ')+picks.length+' / 5 · '+(picks.join()===orders[troop][mode].join()?tr('推薦','Preset'):tr('自訂','Custom'))
  el('choices').innerHTML=names.map((name,j)=>'<button aria-pressed="'+picks.includes(j)+'"><b>'+(picks.includes(j)?'✓'+(picks.indexOf(j)+1):'+')+'</b>'+talentIcon(j)+'<strong>'+name+'</strong><small>'+effects[j]+'</small></button>').join('')
  Array.from(el('choices').children).forEach((btn,j)=>btn.onclick=()=>{
  if(picks.includes(j))picks=picks.filter(x=>x!==j)
  else if(picks.length<5)picks.push(j)
- else {el('notice').textContent='已滿 5 點，請先取消一項';return}
+ else {el('notice').textContent=tr('已滿 5 點，請先取消一項','All five points used. Remove a talent first.');return}
  savePlan();el('choices').children[j].focus({preventScroll:true})
  })
 }
 function savePlan(){try{localStorage.setItem(key(),JSON.stringify(picks))}catch{}renderPlan()}
-function switchPlan(){
+function switchPlan(keepPicks=false){
  for(const [id,labels,index] of [['army',troops,troop],['mode',modes,mode]]){
  el(id).innerHTML=labels.map((l,j)=>'<button aria-pressed="'+(index===j)+'">'+(id==='army'?icon('icon_talent_01_'+['gong','dun','qi'][j]):'')+l+'</button>').join('')
  Array.from(el(id).children).forEach((btn,j)=>btn.onclick=()=>{if(id==='army')troop=j;else mode=j;switchPlan();el(id).children[j].focus({preventScroll:true})})
  }
- el('reason').textContent=['諸葛亮、龐統、孫權組弓可各自參考這套。兵勢增加射程，方便隔著前排輸出。','盾兵靠兵勢提高輕傷率。常在前排持續接戰，可優先選堅韌。','騎兵用兵勢加快轉場。短打常脫戰，連續擊殺的加成較難維持。'][troop]+['先用伐異打資源地。若很少在樹林作戰，可把制敵提早到第 3 點。','制敵對玩家生效，常在林地交戰可用埋伏取代較難累積的天賦。','守衛限聯盟烽火臺範圍內生效，離開後就失去這項加成。','強襲要進入敵盟領地才生效，出發前先確認戰線位置。'][mode]
+ el('reason').textContent=en?[
+  'For Zhuge Liang, Pang Tong and Sun Quan, Tactics extends range so you can fire from behind the front line.',
+  'For shields, Tactics increases the light injury rate. Try Grit if you stay on the front line for extended fights.',
+  'Tactics helps cavalry move between fights. Repeated disengagement makes kill bonuses harder to maintain.'
+ ][troop]+' '+[
+  'Take Hunt first for resource guards. If you rarely fight in forests, move Duel up to third.',
+  'Duel works against players. In forests, replace a stacking talent with Ambush if you struggle to keep stacks.',
+  'Guard works only within range of your alliance Beacon Tower.',
+  'Raid requires enemy alliance territory. Check where the front line is before setting out.'
+ ][mode]:['諸葛亮、龐統、孫權組弓可各自參考這套。兵勢增加射程，方便隔著前排輸出。','盾兵靠兵勢提高輕傷率。常在前排持續接戰，可優先選堅韌。','騎兵用兵勢加快轉場。短打常脫戰，連續擊殺的加成較難維持。'][troop]+['先用伐異打資源地。若很少在樹林作戰，可把制敵提早到第 3 點。','制敵對玩家生效，常在林地交戰可用埋伏取代較難累積的天賦。','守衛限聯盟烽火臺範圍內生效，離開後就失去這項加成。','強襲要進入敵盟領地才生效，出發前先確認戰線位置。'][mode]
+ if(keepPicks){renderPlan();return}
  picks=orders[troop][mode].slice()
  try{const saved=JSON.parse(localStorage.getItem(key()));if(Array.isArray(saved)&&saved.length<=5&&new Set(saved).size===saved.length&&saved.every(x=>Number.isInteger(x)&&names[x]))picks=saved}catch{}
  renderPlan()
 }
 el('recommend').onclick=()=>{picks=orders[troop][mode].slice();savePlan()}
 el('resetPlan').onclick=()=>{picks=[];savePlan()}
-switchPlan()
-
-const professions=[['破軍','pojun','#ec9776'],['濟世','jishi','#8cd5b6'],['玄工','xuangong','#f2ce8d'],['詭謀','guimou','#b7adf8']]
 function apportion(size,weights){
  const sum=weights.reduce((a,b)=>a+b,0)
  const counts=weights.map(w=>Math.floor(size*w/sum))
@@ -552,33 +714,36 @@ let defending=false
 function calculateAlliance(){
  const total=el('members').valueAsNumber,active=el('activeCount').valueAsNumber
  const invalid=![total,active].every(n=>Number.isSafeInteger(n*1000)&&Number.isInteger(n))||total<1||active<0
- const error=invalid?'聯盟人數請填正整數，活躍人數可填 0 或正整數。':active>total?'活躍人數不能超過聯盟總人數。':''
+ const error=invalid?tr('聯盟人數請填正整數，活躍人數可填 0 或正整數。','Enter whole numbers. Members must be positive and active members can be zero.'):active>total?tr('活躍人數不能超過聯盟總人數。','Active members cannot exceed total members.'):''
  el('attack').setAttribute('aria-pressed',!defending)
  el('defend').setAttribute('aria-pressed',defending)
  el('allyError').textContent=error
  el('allocation').hidden=!!error
  el('allyText').hidden=true
- el('copyAlly').textContent='複製分配表'
+ el('copyAlly').textContent=tr('複製分配表','Copy plan')
  if(error)return
  const weights=defending?[35,30,25,10]:[50,25,15,10]
  const core=apportion(active,weights),support=apportion(total-active,[1,5,2,0])
  const sums=core.map((n,i)=>n+support[i]),pct=apportion(1000,sums)
- const title=(defending?'防守':'進攻')+'推薦 · 全盟 '+total+' 人'
+ const direction=defending?tr('防守','Defense'):tr('進攻','Attack')
+ const title=direction+tr('推薦 · 全盟 '+total+' 人',' · '+total+' members')
  el('allySummary').textContent=title
- el('strategy').textContent=(defending?'守點增加治療與陷阱人手。':'進攻優先安排前線續戰。')+'活躍成員按'+professions.map(([name],i)=>name+' '+weights[i]+'%').join('、')+' 分配。'
+ const shares=professions.map(([name],i)=>name+' '+weights[i]+'%').join(tr('、',', '))
+ el('strategy').textContent=tr((defending?'守點增加治療與陷阱人手。':'進攻優先安排前線續戰。')+'活躍成員按'+shares+' 分配。',
+  (defending?'Defense favors healing and traps. ':'Attack prioritizes a sustainable front line. ')+'Active assignments are '+shares+'.')
  const area=el('allocation')
  area.querySelector('.stripe').innerHTML=professions.map(([,id,color],i)=>'<span style="background:'+color+';flex:'+sums[i]+' 1 0"></span>').join('')
  el('assignments').innerHTML=professions.map(([name,id,color],i)=>{
   const fit=playerFit[id]
-  return '<article><a href="#'+id+'" style="color:'+color+'">'+name+' · '+sums[i]+' 人 ↗</a><p>'+fit.who+'</p><small><b>'+(defending?'防守':'進攻')+'任務　</b>'+(defending?fit.defense:fit.attack)+'</small></article>'
+  return '<article><a href="#'+id+'" style="color:'+color+'">'+name+' · '+sums[i]+tr(' 人 ↗',' ↗')+'</a><p>'+fit.who+'</p><small><b>'+direction+tr('任務　',' task · ')+'</b>'+(defending?fit.defense:fit.attack)+'</small></article>'
  }).join('')
- const lines=[title+'（活躍 '+active+' 人、低活躍 '+(total-active)+' 人）']
+ const lines=[title+tr('（活躍 '+active+' 人、低活躍 '+(total-active)+' 人）',' ('+active+' active, '+(total-active)+' less active)')]
  area.querySelector('tbody').innerHTML=professions.map(([name,id,color],i)=>{
   const share=pct[i]/10+'%'
-  lines.push(name+' '+sums[i]+' 人（'+share+'）｜活躍 '+core[i]+'、低活躍 '+support[i]+'｜'+playerFit[id].short)
+  lines.push(en?name+' '+sums[i]+' ('+share+') · '+core[i]+' active, '+support[i]+' less active · '+playerFit[id].short:name+' '+sums[i]+' 人（'+share+'）｜活躍 '+core[i]+'、低活躍 '+support[i]+'｜'+playerFit[id].short)
   return '<tr><th scope="row"><span class="dot" style="background:'+color+'"></span><a href="#'+id+'">'+name+'</a></th>'+[core[i],support[i],sums[i],share].map(v=>'<td>'+v+'</td>').join('')+'</tr>'
  }).join('')
- area.querySelector('tfoot').innerHTML='<tr><th>合計</th><td>'+active+'</td><td>'+(total-active)+'</td><td>'+total+'</td><td>100%</td></tr>'
+ area.querySelector('tfoot').innerHTML='<tr><th>'+tr('合計','Total')+'</th><td>'+active+'</td><td>'+(total-active)+'</td><td>'+total+'</td><td>100%</td></tr>'
  el('allyText').value=lines.join('\n')
 }
 for(const id of ['members','activeCount'])el(id).oninput=calculateAlliance
@@ -586,156 +751,70 @@ el('attack').onclick=()=>{defending=false;calculateAlliance()}
 el('defend').onclick=()=>{defending=true;calculateAlliance()}
 el('copyAlly').onclick=async()=>{
  const box=el('allyText')
- try{await navigator.clipboard.writeText(box.value);el('copyAlly').textContent='已複製'}
- catch{box.hidden=false;box.select();el('copyAlly').textContent='請手動複製'}
+ try{await navigator.clipboard.writeText(box.value);el('copyAlly').textContent=tr('已複製','Copied')}
+ catch{box.hidden=false;box.select();el('copyAlly').textContent=tr('請手動複製','Copy manually')}
 }
-calculateAlliance()
 const rail=el('rail'),toggle=el('toggleMenu'),lookup=el('lookup'),hits=el('hits')
 const catalog=[]
-function addEntry(title,href,body=''){catalog.push({title,href,body:title+' '+body})}
-for(const a of el('links').querySelectorAll('a'))addEntry(a.textContent,a.getAttribute('href'),a.hash==='#alliance'?'進攻 防守 人數 比例 活躍 職業 計算器':a.hash==='#talent'?names.join(' ')+modes.join(' ')+'模擬':'')
-roles.forEach(([id,name,tag,desc,tip,i])=>{
- addEntry('典籍 · '+name,'#'+id,tag+desc+tip)
- skills[i].forEach(([skill,,effect],j)=>addEntry(name+' · '+skill,'#'+id+'-'+(j+1),effect))
-})
-const formations={
-  "bows": [
-    {
-      "title": "控弦士",
-      "use": "後排定點輸出",
-      "effect": "略降基礎移速。進入戰鬥後持續疊加增傷，有層數上限，另依與主目標的距離獲得增傷。",
-      "teams": [
-        ["攻略", "龍鳳弓", "諸葛亮 龐統 孫權", "龍鳳弓首選。讓諸葛亮保持全隊智力最高，才能吃到龐統的智力判定加成。站在盾後拉開距離，減少走位，避免移動清掉疊層。"],
-        ["官網", "鐵索弓", "諸葛亮 龐統 黃月英", "黃月英強化智力最高者。讓諸葛亮智力居首，站定打低智目標，孫權可留給吳弓。"],
-        ["攻略", "連環弓", "司馬懿 郭嘉 龐統", "隱忍持續命中配合戰鷹冰凍與鐵索，適合長時間交火。確認司馬懿智力高於郭嘉。"],
-        ["攻略", "吳國燃燒弓", "孫權 周瑜 小喬", "孫權先上易傷，周瑜點燃後由小喬接手。敵人擠在關口時優先集火。"]
-      ]
-    },
-    {
-      "title": "無當飛軍",
-      "use": "搶高地、守橋、轉場",
-      "effect": "略增基礎移速。在高地、橋梁、山谷或樹林等特殊地形作戰時，部曲獲得增傷。",
-      "teams": [
-        ["攻略", "燃燒弓", "周瑜 魯肅 小喬", "讓魯肅點火，周瑜和小喬接續輸出。先把自己的弓隊移進有加成的地形。龍鳳弓若常在橋頭轉點，也能直接換這個兵種。"],
-        ["官網", "魏智弓", "郭嘉 司馬懿 荀彧", "先搶橋頭，靠戰鷹冰凍配合隱忍持續輸出，荀彧補易傷。龐統可以留給另一隊。"],
-        ["攻略", "平民火弓", "魯肅 吳國太 程昱", "魯肅點火，吳國太攻擊燃燒目標，程昱補易傷。適合缺周瑜時守林地。"],
-        ["推演", "鐵索火弓", "周瑜 魯肅 龐統", "魯肅確保點火，龐統補鐵索。周瑜需保持智力最高，才有主將暴擊收益。"]
-      ]
-    },
-    {
-      "title": "飛鳶射手",
-      "use": "跨河繞後、突襲",
-      "effect": "略降防禦。非戰鬥時可展翅，大幅加速並飛越障礙。空中無法攻擊，仍會受到遠程攻擊，落地後才能出手。",
-      "teams": [
-        ["攻略", "鬥智弓", "諸葛亮 黃月英 法正", "先找安全落點，再用法正的易傷配合諸葛亮打低智目標。別飛越敵方弓群。官方攻略另註明不能打資源地與青州賊，開荒先用其他弓兵。"],
-        ["攻略", "戰鷹弓", "郭嘉 荀彧 程昱", "落地後召喚戰鷹，靠多段技能觸發冰凍附傷。選有退路的側翼落點。"],
-        ["推演", "繞後龍鳳弓", "諸葛亮 龐統 法正", "空中先找落單低智隊，落地靠法正易傷與龐統暴擊集火。沒有孫權也可試。"],
-        ["推演", "側翼火弓", "孫權 周瑜 魯肅", "落地打密集隊伍，孫權先上易傷。魯肅讓燃燒更穩，但少了小喬的防禦收益。"]
-      ]
-    }
-  ],
-  "shields": [
-    {
-      "title": "大戟士",
-      "use": "攔騎兵、保後排",
-      "effect": "略增基礎移速。普攻對敵方騎兵造成傷害時，有機率禁錮對方，使其無法移動。",
-      "teams": [
-        ["攻略", "平民虛弱盾", "關興 孟獲 廖化", "孟獲施加虛弱，廖化普攻跟進，關興負責輸出。站在弓隊側前方，等騎兵靠近再接戰。禁錮有機率，別追太遠。"],
-        ["官網", "桃園盾", "劉備 張飛 關羽", "劉備治療，張飛施加虛弱，關羽接易傷。攔住騎兵後讓後排集中火力。"],
-        ["攻略", "江東減速盾", "孫堅 黃蓋 甘寧", "多個減速來源讓敵騎難脫身，配合大戟士的禁錮守側翼。"],
-        ["推演", "嘲諷反打盾", "張角 張飛 關羽", "張角嘲諷聚敵，張飛虛弱接關羽易傷。缺治療，讓弓隊跟進，別獨自久戰。"]
-      ]
-    },
-    {
-      "title": "鐵甲兵",
-      "use": "扛遠程集火",
-      "effect": "略降基礎移速，降低部曲受到的遠程傷害。",
-      "teams": [
-        ["攻略", "三仙盾", "張角 于吉 左慈", "張角開盾並嘲諷，于吉補血，左慈分身幫忙承傷。攻關遇到密集弓隊就讓這隊先走，避免後排跑到盾前面。"],
-        ["官網", "混搭抗壓盾", "張角 張飛 劉備", "桃園盾以張角換關羽。張角開盾嘲諷，張飛壓低敵方輸出，劉備補血。適合頂著弓群推進，代價是少了關羽的易傷。"],
-        ["攻略", "黃巾盾", "張角 張寶 張梁", "讓張角先開黃天，張寶接防禦加成。于吉、左慈不齊時可先組這隊扛線。"],
-        ["攻略", "蜀國虛弱盾", "張飛 孟獲 關羽", "張飛與孟獲提高虛弱覆蓋，關羽補易傷。守窄口讓對方難以繞過。"]
-      ]
-    },
-    {
-      "title": "巨盾兵",
-      "use": "雙盾一起守隘口",
-      "effect": "略降基礎移速。進入戰鬥後自動鏈接範圍內自己操控的盾兵部曲。雙方獲得減傷，並互相分攤所有傷害。",
-      "teams": [
-        ["攻略", "三仙主盾", "張角 于吉 左慈", "第二隊用關興主將，搭孟獲、廖化。兩隊保持靠近，留意兩邊兵力。只有盟友的盾在旁邊無法觸發自己的雙盾鏈接。"],
-        ["官網", "開荒副盾", "關興 張苞 魏延", "可跟張角三仙盾同行，三將不重複。等兩隊靠攏再接戰，避免單隊先吃集火。"],
-        ["推演", "雙盾續航", "張角 于吉 劉備", "張角護盾配于吉、劉備治療。第二隊用張飛、孟獲、關羽補傷害，避免兩隊都缺輸出。"],
-        ["推演", "分身反打盾", "張角 左慈 關羽", "嘲諷與分身扛集火，關羽利用被圍增益。第二隊帶關興、孟獲、廖化，留意本隊缺治療。"]
-      ]
-    }
-  ],
-  "riders": [
-    {
-      "title": "虎豹騎",
-      "use": "快速支援、追擊",
-      "effect": "略增基礎移速。定期獲得衝鋒，接近目標時大幅加速。另定期造成範圍傷害，由最多 5 隊部曲分攤。",
-      "teams": [
-        ["攻略", "平民追擊騎", "徐晃 張星彩 關銀屏", "徐晃提速，張星彩利用移速差，關銀屏強化全隊普攻。優先追落單的弓隊，敵人抱團時單隊分到的傷害會降低。"],
-        ["玩家", "混搭速攻騎", "曹操 典韋 馬超", "曹操提速，典韋利用移速差，馬超靠普攻追擊。先核對馬超兵書，遇到減速隊別硬追。"],
-        ["攻略", "魏國遊擊騎", "徐晃 典韋 曹操", "徐晃先減速，曹操提速，讓典韋吃到速度差。適合抓落單隊，也能省下馬超。"],
-        ["官網", "蜀國追擊騎", "趙雲 馬超 關銀屏", "趙雲提速，馬超追擊，關銀屏強化普攻。關銀屏自身追擊需要解鎖兵書。"]
-      ]
-    },
-    {
-      "title": "象騎兵",
-      "use": "集結推進、正面接戰",
-      "effect": "略降基礎移速。附近友方象騎兵越多，自身部曲的增傷與減傷越高，疊加有上限。",
-      "teams": [
-        ["攻略", "呂布單挑騎", "呂布 陳宮 貂蟬", "讓呂布保持全隊武力最高，配合陳宮破甲與貂蟬輔助。和盟友約好集合點再一起推進，單獨追人容易離開加成範圍。"],
-        ["攻略", "群傷騎", "呂布 高順 呂玲綺", "高順強化武力最高者，三人打範圍傷害。跟象群推進到敵人密集處再開戰。"],
-        ["推演", "破甲群攻騎", "呂布 陳宮 高順", "兩名副將集中強化呂布，適合正面打密集敵軍。少了貂蟬的治療，勿脫離象群。"],
-        ["推演", "混搭主將騎", "呂布 貂蟬 曹操", "貂蟬強化呂布，曹操補機動。適合跟團換線，曹操若已配給典韋就改用陳宮。"]
-      ]
-    },
-    {
-      "title": "白馬義從",
-      "use": "手動繞背、普攻爆發",
-      "effect": "略降攻擊與防禦，小幅增加射程。從敵方部曲背後發動攻擊時，全隊武將的普攻有 100% 機率暴擊。",
-      "teams": [
-        ["官網", "蜀國追擊騎", "馬超 趙雲 關銀屏", "關銀屏強化全隊普攻。等前排接戰後從側翼繞到正後方，敵人轉身就重新找角度。背擊暴擊只適用普攻。"],
-        ["攻略", "平民背擊騎", "徐晃 張星彩 關銀屏", "徐晃拉開移速差，張星彩與關銀屏強化普攻。從背面追撤退隊伍。"],
-        ["推演", "高速背擊騎", "趙雲 馬超 曹操", "兩個提速來源協助繞背，讓趙雲、馬超持續普攻。敵人轉向後先調整位置。"],
-        ["推演", "追擊混騎", "馬超 關銀屏 曹操", "曹操提速幫馬超找角度，關銀屏放大全隊普攻。缺趙雲時可用，避免正面互撞。"]
-      ]
-    }
-  ]
-}
 const teamFilter=el('teamFilter')
 const armLinks=[...document.querySelectorAll('.armLinks a')]
 const cards=[]
 let selectedUnit='bows-1'
-for(const [arm,units] of Object.entries(formations)){
- const label=el(arm).textContent
- addEntry(label,'#'+arm)
- units.forEach(({title,use,effect,teams},j)=>{
-  const card=document.createElement('article')
-  card.id=arm+'-'+(j+1)
-  card.innerHTML='<h3>'+title+'</h3><p>'+effect+'</p>'
-  addEntry(label+' · '+title,'#'+card.id,use+' '+effect)
-  teams.forEach(([source,name,heroes,tip],i)=>{
-   const [lead,left,right]=heroes.split(' ')
-   const team=document.createElement('details')
-   team.id=card.id+'-'+(i+1)
-   team.dataset.heroes=heroes
-   team.innerHTML='<summary><strong>'+name+'</strong><span>'+[lead,left,right].join('、')+'</span>'+
-    '<small class="'+(source==='推演'?'theory':'')+'">'+source+'</small></summary>'+
-    '<p><b>主將 '+lead+'</b>　副將 '+left+'、'+right+'</p><p>'+tip+'</p>'
-   card.append(team)
-   addEntry(title+' · '+name+'　'+heroes,'#'+team.id,tip+' '+label)
-  })
-  el('cardList').append(card)
-  cards.push(card)
+let expanded=false
+function normalize(text){
+ return text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[|、，,＋+]/g,' ').replace(/\s+/g,' ').trim()
+}
+const wordsIn=text=>normalize(text).split(' ').filter(Boolean)
+function addEntry(title,href,body='',aliases=''){
+ catalog.push({title,href,body:normalize([title,body,aliases].join(' ')),key:normalize(title+' '+aliases)})
+}
+function buildCatalog(){
+ catalog.length=0
+ cards.length=0
+ el('cardList').replaceChildren()
+ for(const a of el('links').querySelectorAll('a')){
+  const extra=a.hash==='#alliance'?'進攻 防守 人數 比例 活躍 職業 計算器 attack defense calculator allocation':
+   a.hash==='#talent'?[...zhTalentNames,...enTalentNames,...zhModes,...enModes,'模擬'].join(' '):''
+  const zh=Object.keys(guideEN).find(key=>guideEN[key]===a.textContent)||a.textContent
+  addEntry(a.textContent,a.getAttribute('href'),extra,zh+' '+guideEN[zh])
+ }
+ roles.forEach(([id,name,tag,desc,tip,i],r)=>{
+  addEntry(tr('典籍 · ','Profession · ')+name,'#'+id,[tag,desc,tip].join(' '),zhRoles[r][1]+' '+englishRoles[r][1])
+  bookSkills[i].forEach(([skill,,effect],j)=>addEntry(name+' · '+skill,'#'+id+'-'+(j+1),effect,skills[i][j][0]+' '+englishSkills[i][j][0]))
  })
+ for(const [arm,units] of Object.entries(formations)){
+  const label=el(arm).textContent
+  addEntry(label,'#'+arm)
+  units.forEach(({title,use,effect,teams},j)=>{
+   const card=document.createElement('article')
+   card.id=arm+'-'+(j+1)
+   card.innerHTML='<h3>'+title+'</h3><p>'+effect+'</p>'
+   const zh=zhFormations[arm][j],eng=englishFormations[arm][j]
+   addEntry(label+' · '+title,'#'+card.id,use+' '+effect,zh.title+' '+eng.title)
+   teams.forEach(([source,name,heroes,tip,grade,assessment],i)=>{
+    const [lead,left,right]=heroes.split(tr(' ','|'))
+    const roster=[lead,left,right].join(tr('、',', '))
+    const team=document.createElement('details')
+    team.id=card.id+'-'+(i+1)
+    team.dataset.heroes=zh.teams[i][2]
+    team.dataset.aliases=normalize(zh.teams[i][2]+' '+eng.teams[i][2]+' '+eng.teams[i][2].split('|').map(n=>n.replaceAll(' ','')).join(' '))
+    team.innerHTML='<summary><strong><span class="grade grade-'+grade+'" aria-label="'+tr('評級 ','Rating ')+grade+'">'+grade+'</span>'+name+'</strong>'+
+     '<span>'+roster+'</span><small class="'+(source===tr('推演','Theory')?'theory':'')+'">'+source+'</small></summary>'+
+     '<p class="review"><b>'+tr('短評　','Assessment · ')+'</b>'+assessment+'</p>'+
+     '<p><b>'+tr('主將 ','Lead ')+lead+'</b>'+tr('　副將 ',' · Deputies ')+left+tr('、',', ')+right+'</p><p>'+tip+'</p>'
+    card.append(team)
+    addEntry(title+' · '+name+'　'+roster,'#'+team.id,tip+' '+label,team.dataset.aliases+' '+zh.teams[i][1]+' '+eng.teams[i][1])
+   })
+   el('cardList').append(card)
+   cards.push(card)
+  })
+ }
 }
 function chooseUnit(hash){
- const [arm,n]=hash.split('-')
+ const [arm,n,idx]=hash.split('-')
  const type=Object.hasOwn(formations,arm)?arm:'bows'
- selectedUnit=type+'-'+(Number(n)>=1 && Number(n)<=3?Number(n):1)
+ selectedUnit=type+'-'+(['1','2','3'].includes(n)?n:1)
+ expanded=Number(idx)>4
  armLinks.forEach(a=>markCurrent(a,a.id===type))
  el('unitLinks').innerHTML=formations[type].map(({title,use},j)=>{
   const id=type+'-'+(j+1)
@@ -745,40 +824,46 @@ function chooseUnit(hash){
  filterTeams(hash)
 }
 function filterTeams(openId){
- const words=teamFilter.value.trim().split(/[、，,\s＋+]+/).filter(Boolean)
+ const words=wordsIn(teamFilter.value)
  const filtering=words.length>0
  el('allTeams').hidden=!teamFilter.value
  el('selectors').hidden=filtering
  let n=0
  for(const card of cards){
   let count=0
-  for(const team of card.querySelectorAll('details')){
-   const relevant=filtering?words.every(word=>team.dataset.heroes.includes(word)):card.id===selectedUnit
+  card.querySelectorAll('details').forEach((team,index)=>{
+   const relevant=filtering?words.every(word=>team.dataset.aliases.includes(word)):card.id===selectedUnit&&(expanded||index<4)
    team.hidden=!relevant
    if(relevant)count++
-   team.open=team.id===openId
-  }
+   if(openId!==undefined)team.open=team.id===openId
+  })
   card.hidden=!count
   card.querySelector('h3').hidden=!filtering
   card.querySelector('p').hidden=filtering
   n+=count
  }
+ const more=el('moreTeams')
+ const remaining=el(selectedUnit).querySelectorAll('details').length-4
+ more.hidden=filtering||remaining<=0
+ more.setAttribute('aria-expanded',String(expanded))
+ more.textContent=expanded?tr('收合陣容 −','Show fewer −'):tr('更多陣容（另 '+remaining+' 套）＋','Show '+remaining+' more teams ＋')
  el('teamStatus').hidden=!filtering
- el('teamStatus').textContent=n?'找到 '+n+' 筆搭配':'找不到這組武將，試著少輸入一個名字。'
+ el('teamStatus').textContent=n?tr('找到 '+n+' 筆搭配',n+(n===1?' match':' matches')):tr('找不到這組武將，試著少輸入一個名字。','No match. Try fewer names.')
 }
-teamFilter.oninput=()=>filterTeams()
-el('allTeams').onclick=()=>{teamFilter.value='';filterTeams();teamFilter.focus()}
+el('moreTeams').onclick=()=>{expanded=!expanded;filterTeams()}
+teamFilter.oninput=()=>filterTeams('')
+el('allTeams').onclick=()=>{teamFilter.value='';filterTeams('');teamFilter.focus()}
 
 const results=el('results')
 function search(){
- const words=lookup.value.trim().split(/[、，,\s＋+]+/).filter(Boolean)
+ const words=wordsIn(lookup.value)
  hits.replaceChildren()
  results.hidden=!words.length
  if(!words.length)return
  const matches=catalog.filter(item=>words.every(word=>item.body.includes(word)))
- const score=item=>words.filter(word=>item.title.includes(word)).length
+ const score=item=>words.filter(word=>item.key.includes(word)).length
  matches.sort((a,b)=>score(b)-score(a))
- el('count').textContent=matches.length?matches.length+' 筆結果':'查無結果，試試「龐統」或「破軍」'
+ el('count').textContent=matches.length?matches.length+tr(' 筆結果',matches.length===1?' result':' results'):tr('查無結果，試試「龐統」或「破軍」','No matches. Try Pang Tong or Vanguard.')
  for(const item of matches){
   const link=document.createElement('a')
   link.href=item.href
@@ -789,7 +874,7 @@ function search(){
 function menu(open){
  rail.classList.toggle('open',open)
  toggle.setAttribute('aria-expanded',String(open))
- toggle.textContent=open?'收合 ▴':'分類選單 ▾'
+ toggle.textContent=open?tr('收合 ▴','Close ▴'):tr('分類選單 ▾','Menu ▾')
  rail.scrollTop=0
 }
 toggle.onclick=()=>menu(!rail.classList.contains('open'))
@@ -854,9 +939,9 @@ function route(){
  for(const view of pages)view.hidden=view.id!==page
  for(const link of sectionLinks)markCurrent(link,link.hash==='#'+(page==='classics'?'jobs':page))
  el('season').hidden=page!=='home'
- lookup.placeholder=page==='special'?'搜尋全站攻略…':'搜武將、技能…'
+ lookup.placeholder=page==='special'?tr('搜尋全站攻略…','Search guides…'):tr('搜武將、技能…','Search…')
  el('back').hidden=el('footerHome').hidden=page==='home'
- document.title=titles[page]+' · 三國群英傳：策定九州'
+ document.title=tr(titles[page]+' · 三國群英傳：策定九州',guideEN[titles[page]]+' · S2 Guide')
  if(page==='classics')showBook(role,Number(number))
  if(page==='special')chooseUnit(hash)
  if(hash==='growth')el('growth').open=true
@@ -866,10 +951,53 @@ function route(){
  if(!exact)focus.tabIndex=-1
  focus.focus({preventScroll:true})
  window.scrollTo(0,0)
- if(exact && target.getBoundingClientRect().bottom>window.innerHeight-16)target.scrollIntoView({block:'center'})
+ if(exact && target.getBoundingClientRect().bottom>window.innerHeight-16-el('dock').offsetHeight)target.scrollIntoView({block:'center'})
 }
 history.scrollRestoration='manual'
 window.addEventListener('hashchange',route)
-route()
+function applyLanguage(next){
+ if(en===next)return
+ const filter=teamFilter.value
+ const showingMore=expanded
+ const openIds=[...document.querySelectorAll('#cardList details[open]')].map(team=>team.id)
+ const bookAdvice=guide.querySelector('details')?.open
+ const question=lookup.value
+ const activeView=document.querySelector('[data-page]:not([hidden])')
+ const anchor=[...activeView.querySelectorAll('.row,details[open],#cardList details,#choices button')].find(item=>item.getBoundingClientRect().bottom>80)
+ const scroll=window.scrollY,offset=anchor?.getBoundingClientRect().top
+ en=next
+ refreshLanguage()
+ if(filter){teamFilter.value=filter;filterTeams('')}
+ if(showingMore!==expanded){expanded=showingMore;filterTeams()}
+ for(const team of document.querySelectorAll('#cardList details'))team.open=openIds.includes(team.id)
+ if(bookAdvice && guide.querySelector('details'))guide.querySelector('details').open=true
+ lookup.value=question
+ if(scroll>0){
+  const replacement=anchor?.id?el(anchor.id):null
+  window.scrollTo(0,replacement?replacement.getBoundingClientRect().top-offset:scroll)
+ }
+ langToggle.focus({preventScroll:true})
+}
+let initialized=false
+function refreshLanguage(){
+ localizePage()
+ selectData()
+ renderJobs()
+ switchPlan(initialized)
+ initialized=true
+ calculateAlliance()
+ buildCatalog()
+ route()
+}
+langToggle.onclick=()=>{
+ applyLanguage(!en)
+ try{localStorage.setItem('sango.lang',document.documentElement.lang)}catch{}
+}
+window.addEventListener('storage',e=>{if(e.key==='sango.lang')applyLanguage(e.newValue==='en')})
+window.addEventListener('pageshow',e=>{
+ if(e.persisted)try{applyLanguage(localStorage.getItem('sango.lang')==='en')}catch{}
+})
+refreshLanguage()
+
 
 </script></body></html>
