@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="策定九州 S2 凌空對決攻略，查行軍地圖與破軍、濟世、詭謀、玄工的 52 個技能點法，模擬武將天賦。"><meta name="version" content="s2-guide-20261223.3"><title>九州攻略誌 · 三國群英傳：策定九州</title>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="策定九州 S2 凌空對決攻略，查行軍地圖與破軍、濟世、詭謀、玄工的 52 個技能點法，模擬武將天賦。"><meta name="version" content="s2-guide-20261223.4"><title>九州攻略誌 · 三國群英傳：策定九州</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101e20;color:#f5efdb;font:16px/1.65 system-ui,sans-serif;--g:#f2ce8d;--l:#345050}main,nav{width:min(1080px,92%);margin:auto}nav,.line,header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}nav{padding:20px 0}a{color:inherit;text-decoration:none}nav a:first-child,h1,h2,h3,strong{font-family:"Noto Serif TC","Songti TC",serif;font-weight:700}nav a:first-child{letter-spacing:2px}i{background:#993f2b;color:#ffdda8;padding:4px 7px;border:1px solid #dd9864;font-style:normal;margin-right:10px}small,footer,p{color:#aec7c1}small,footer{font-size:14px}header,article,section{border:1px solid var(--l);border-radius:12px;background:#192e30}header{position:relative;isolation:isolate;overflow:hidden;padding:42px 5%;background:linear-gradient(110deg,#14292a 30%,#65867c)}svg{position:absolute;right:0;bottom:0;height:100%;z-index:-1}h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,5vw,56px);letter-spacing:5px}b,nav a:last-child,footer a{color:var(--g)}header b{letter-spacing:3px;font-size:14px}header p{color:#dae7df}header>a,.btn{display:inline-block;color:#19292a;background:var(--g);padding:10px 20px;border-radius:6px;font-weight:bold;margin-top:20px}.line{margin:32px 0 16px;flex-wrap:wrap}h2{font-size:25px;letter-spacing:2px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.grid a{background:linear-gradient(125deg,#213b3b,#152728);padding:18px;border:1px solid var(--l);border-radius:10px;position:relative}.grid a:hover,.grid a[aria-current=true]{border-color:var(--g);background:#293e39}.grid b{font-size:13px;letter-spacing:1px}.grid strong{display:block;font-size:26px;letter-spacing:3px;margin:6px 0}.grid a:after{content:'↗';position:absolute;right:16px;top:14px;color:var(--g)}section{margin-top:20px;padding:22px;scroll-margin:10px}h3{font-size:23px}section p{margin:5px 0 12px}button{font:inherit;cursor:pointer;color:inherit;background:none;border:none}button:hover,footer a:hover{color:#fff3b9}.row{width:100%;display:grid;align-items:center;text-align:left;grid-template-columns:40px 115px 1fr 110px;gap:10px;border-top:1px solid var(--l);padding:14px 0}.row span{border:1px solid #51706b;text-align:center;border-radius:50%;width:32px;line-height:30px;color:var(--g);font-size:14px}.done span{background:#9bd3b9;color:#122626}.row em{font-style:normal;font-size:15px;color:#d1dfda}.row small{font-size:13px}.row strong{font-size:18px}.row strong small{display:block;font:12px system-ui;color:#9dcaba}footer{margin:24px 0 40px;flex-wrap:wrap}details{margin:20px 0;color:#b4cec6}summary{cursor:pointer;color:var(--g)}.line button{color:#aedaca;font-size:14px}section .line{margin:0 0 10px}#guide:empty{display:none}
 @media(max-width:760px){.grid{grid-template-columns:1fr 1fr}header{padding:24px 18px}svg{right:-54px;opacity:.64}header p{max-width:190px}.grid a{padding:12px}.grid small{font-size:12px}.row{grid-template-columns:32px 1fr auto;gap:6px}.row em{grid-column:2/4}.row>small{grid-column:3;grid-row:1}.row strong small{display:inline;margin-left:6px}section{padding:14px}.line{gap:5px}nav{font-size:14px}section .line{justify-content:space-between}h2{font-size:21px}}
@@ -30,6 +30,24 @@
 #choices strong{font-size:18px}
 #talent a{color:var(--g);text-decoration:underline}
 @media(max-width:760px){.row{grid-template-columns:32px 1fr auto}.row strong small{display:none}.row .glyph{width:25px;margin-right:4px}.row>small{font-size:11px}.portal{padding:13px;gap:6px}.portal h2{font-size:20px}.portal small,.portal b{font-size:13px}.portal .glyph{width:32px}#choices{grid-template-columns:repeat(2,1fr)}#choices button{padding:10px}#choices small{font-size:13px}#mode{display:grid;grid-template-columns:1fr 1fr}.opts button{padding:6px 9px;font-size:14px}#plan small{font-size:12px}#plan{gap:3px}.grid a{padding:12px}.grid .glyph{width:32px;height:32px}}
+
+img.glyph{object-fit:contain;flex-shrink:0}
+.grid a{display:grid;grid-template-columns:52px auto;align-items:center;column-gap:10px}
+.grid .glyph{grid-row:1/4;width:48px;height:88px;margin:0}
+.grid strong{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.grid small{grid-column:2}
+.grid b{align-self:end;color:#f6e7cc;font-size:16px}
+.grid a:after{top:5px;right:9px}
+#army .glyph{width:24px;height:24px}
+#army [aria-pressed=true]{background:#344f47;color:#fff;border-color:var(--g)}
+#plan .glyph{display:block;width:34px;height:34px;margin:6px auto}
+#choices .glyph{width:39px;height:39px}
+#choices [aria-pressed=false] img{filter:grayscale(1);opacity:.83}
+#choices button:hover img{filter:none;opacity:1}
+#growth p{margin:8px 0}
+#growth a{color:var(--g)}
+@media(max-width:950px){.grid a{display:block}.grid .glyph{height:68px;width:38px;margin-bottom:4px}.grid b{display:block;font-size:15px}}
+@media(max-width:480px){#choices button{padding:8px}#choices .glyph{width:30px;height:30px}#choices strong{font-size:16px}#choices b{font-size:13px}.row strong{font-size:16px}.row .glyph{height:26px}#army button{padding:6px}.opts{gap:6px}}
 </style>
 <nav><a href="/"><i>策</i>九州攻略誌</a><a href="/map/">行軍地圖 ↗</a></nav>
 <main><header><div><b>S2　凌空對決　／　戰略工具</b><h1>九州行軍圖</h1><p>查城池、規劃進軍路線，推演雙盟攻防。</p><a class="btn" href="/map/">開啟互動地圖　→</a></div>
@@ -45,12 +63,18 @@
 <path stroke="#e8bd79" stroke-width="7" stroke-dasharray="4 8" d="M546 122h57M555 91h39M540 157h73"/>
 <path stroke="#203c3c" stroke-width="2" fill="none" d="M357 54q9 0 14 7 6-10 16-10M393 78q8 0 12 6 6-9 14-9M327 69q7 0 10 5 5-8 12-8"/></svg></header>
 <a class="portal" href="#talent"><span id="talIcon"></span><div><h2>武將天賦</h2><small>弓・盾・騎　九選五</small></div><b>模擬配點 ↓</b></a>
-<div class="line"><h2>典籍天職</h2><small>自製圖示 · 每本 13 點可全開</small></div>
+<div class="line"><h2>典籍天職</h2><small>點選天職 · 每本 13 點可全開</small></div>
 <div class="grid" id="jobs"></div><section id="guide"></section>
 <details><summary>學識點、洗點與轉職規則</summary>累積歷練取得學識點，每個節點花 1 點。打資源地流寇、拆城防及賺武勳都能累積歷練，每日有上限。技能重置會退還學識點，冷卻 48 小時，技能冷卻中無法重置。重選典籍在新手保護期內有一次機會，天下大勢到特定階段再開一次。</details>
 <section id="talent">
 <h2>武將天賦配點</h2>
 <p>每位武將獨立配點。10、20、30、40、50 級各得 1 點，每項限點一次，沒有前置。遊戲內重置有花費與冷卻，請先試配。</p>
+<details id="growth"><summary>武將養成攻略 · 升級、兵書與天賦怎麼分？</summary>
+<p><b>先看等級</b>　武將起手有主動技，15、25 級各開一個被動。到 20 級時，第二個天賦點已經到手，第二個被動還要再等 5 級。</p>
+<p><b>再看兵書</b>　覺醒技要用該武將的專屬兵書解鎖。缺第四招時，先確認兵書，重置天賦無法解鎖覺醒。</p>
+<p><b>按戰況選天賦</b>　龍鳳弓打資源地先選伐異。若主打玩家團戰，優先考慮兵勢和制敵。善戰、堅韌需要連續參戰，常撤退時可換成符合地形的埋伏或守衛。</p>
+<p><b>配隊檢查</b>　用諸葛亮、龐統、孫權時，讓諸葛亮當主將，換裝後再核對他是否仍是全隊智力最高，以符合龐統的暴擊條件。</p>
+<small><a href="https://str.uj.com.tw/guide.php?class=192">官方養成介紹</a>　<a href="https://guide.ludens.com.tw/sanguo-cedingjiuzhou/pairs/">配隊參考</a></small></details>
 <div class="opts" id="army" role="group" aria-label="兵種"></div>
 <div class="opts" id="mode" role="group" aria-label="戰況"></div>
 <p id="reason"></p>
@@ -58,37 +82,26 @@
 <div class="bar"><b id="notice" aria-live="polite"></b><div><button id="recommend">套用推薦</button> <button id="resetPlan">清空</button></div></div>
 <div id="choices"></div>
 <p><small>依點選順序排列，點已選項目可取消。按兵種與戰況分別儲存在本機瀏覽器，不影響遊戲。推薦為玩家建議，實際開放時間與數值以遊戲為準。<a href="https://guide.ludens.com.tw/sanguo-cedingjiuzhou/talent/">天賦資料來源</a></small></p>
-<a href="#jobs">↑ 回到典籍天職</a></section><footer>三國群英傳：策定九州　／　S2 天賦與典籍<a href="https://guide.ludens.com.tw/sanguo-cedingjiuzhou/classics">技能資料參考 · Ludens ↗</a></footer></main>
-<script src="/skills.js"></script><script>
-const shapes={
-劍:'M3 21L8 16M4 13L11 20M8 14L17 3L22 2L21 7L10 16M4 4L8 5L11 9M14 15L20 21M14 20L20 14',
-盾:'M12 2L21 6V11Q21 18 12 22Q3 18 3 11V6ZM12 6V18M7 10H17',
-弓:'M3 4Q18 1 20 21L3 4ZM3 21L20 4M15 4H20V9',
-藥:'M9 3H15M10 3V8Q2 12 6 20Q12 23 18 20Q22 12 14 8V3M9 15H15M12 12V18',
-計:'M4 21L10 14Q4 3 19 2Q23 14 10 14L18 6M10 14L17 10M10 14L13 6M3 18L7 21',
-城:'M3 21L5 12H19L21 21ZM6 12V8H18V12M2 8L12 2L22 8ZM10 21V16H14V21',
-農:'M5 22Q13 15 18 3M14 10Q19 9 20 3Q13 3 14 10ZM11 14Q5 12 7 6Q12 8 11 14ZM9 17Q14 14 19 16Q16 21 9 17Z',
-速:'M3 7H12M2 12H8M4 17H10M17 3L10 14H15L13 21L22 9H17Z',
-靶:'M20 12A8 8 0 1 1 12 4M16 12A4 4 0 1 1 12 8M12 12L21 3M17 3V7H21',
-林:'M12 2L5 11H8L3 18H21L16 11H19ZM12 18V22',
-旗:'M5 22V3Q10 1 14 4Q18 6 21 3V14Q17 17 13 14Q9 11 5 14',
-火:'M12 22Q0 19 6 8L9 12Q14 7 12 2Q26 15 16 21L12 22ZM12 22Q8 19 13 14Q17 20 12 22',
-星:'M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9ZM19 2V6M17 4H21',
-陣:'M4 5H20V19H4ZM4 5L20 19M20 5L4 19M9 12H15M12 9V15',
-隱:'M2 12Q12 -1 22 12Q12 25 2 12ZM9 12A3 3 0 1 0 15 12A3 3 0 1 0 9 12M3 21L21 3',
-馬:'M5 21Q9 17 10 12L5 14L2 11L9 4V2L13 5Q22 6 21 21H5ZM9 8H10M14 6Q18 12 17 16',
-糧:'M3 7L12 2L21 7V18L12 22L3 18ZM3 7L12 12L21 7M12 12V22M8 5L17 9',
-時:'M5 3H19M5 21H19M7 3Q7 10 12 12Q17 10 17 3M7 21Q7 14 12 12Q17 14 17 21'
+<a href="#jobs">↑ 回到典籍天職</a></section><footer>三國群英傳：策定九州　／　S2 天賦與典籍<a href="https://guide.ludens.com.tw/sanguo-cedingjiuzhou/classics">技能資料參考 · Ludens ↗</a></footer><small style="display:block;padding-bottom:24px">玩家攻略站 · 遊戲圖示與題字取自《三國群英傳：策定九州》，著作權屬原權利人。</small></main>
+<script src="/game-icons.js"></script><script src="/skills.js"></script><script>
+function icon(key){
+ return '<img class="glyph" alt="" src="data:image/png;base64,'+gameIcons[key]+'">'
 }
-function icon(key){return '<svg class="glyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+shapes[key]+'"/></svg>'}
-const marks=['藥星藥火盾時糧速藥時陣星糧','農農糧劍農馬速糧時盾隱速時','糧農林城隱時旗陣火劍星盾時','糧糧農城陣時林弓劍星城速盾']
+const talentIcons=['02','01','03','type_01','type_02','type_03','type_04','type_05','type_06']
+const talentIcon=j=>icon('icon_talent_'+talentIcons[j])
+const marks=[
+ [10000,10001,10003,10002,12000,12001,13000,13002,11000,11002,11001,12002,13001],
+ [20000,20001,20003,21000,20002,22000,22002,22001,21002,21001,23000,23002,23001],
+ [30000,30001,30003,30002,32000,32002,31000,31002,33000,33001,33002,32001,31001],
+ [40000,40003,40002,40001,43000,43002,43001,41000,41001,41002,42000,42002,42001]
+]
 const roles=[
 ['pojun','破軍','前線作戰','軍屯採集・野外補兵','龍鳳弓打團可先走這條。開荒先增加採集與產量，交戰前開以戰養戰，城外缺兵再用馳援整軍。若還沒開始打玩家，先點廣屯。',1],
 ['jishi','濟世','後勤支援','研藥補給・解除重傷','先強化研藥，再解鎖愈戰無傷和補給。常跟盟友打團可在妙生後先點仁心普濟、廣澤。',0],
 ['guimou','詭謀','奇襲干擾','資源增收・偽裝疑兵','先提高資源收益，再用偽裝和疑兵分散敵軍。若近期要攻主城，可在野利之後提早點鴆蝕都源。',2],
 ['xuangong','玄工','攻城防守','設伏控場・器械強化','先補資源，接著強化陷坑來守路口。若負責攻城，可在工興後先點精工淬器、強械。',3]]
 const jobs=document.querySelector('#jobs'),guide=document.querySelector('#guide')
-jobs.innerHTML=roles.map(([id,name,tag,desc],j)=>'<a href="#'+id+'">'+icon("劍藥計城"[j])+'<b>'+tag+'</b><strong>'+name+'</strong><small>'+desc+'</small></a>').join('')
+jobs.innerHTML=roles.map(([id,name,tag,desc],j)=>'<a href="#'+id+'">'+icon("txt_"+["pj","js","gm","xg"][j])+'<b>'+tag+'</b><strong>'+name+'</strong><small>'+desc+'</small></a>').join('')
 let progress={}
 try{progress=JSON.parse(localStorage.sangoS2||'{}')}catch{}
 function show(scroll){
@@ -103,7 +116,7 @@ guide.querySelectorAll('.row').forEach((a,k)=>a.onclick=()=>save(n===k+1?k:k+1,k
 if(scroll)jobs.scrollIntoView()
 }
 const el=id=>document.getElementById(id)
-el('talIcon').innerHTML=icon('星')
+el('talIcon').innerHTML=talentIcon(0)
 let troop=0,mode=0,picks=[]
 const troops=['弓兵','盾兵','騎兵'],modes=['開荒轉戰','野外團戰','烽火守點','敵境進攻']
 const names=['伐異','兵勢','制敵','埋伏','守衛','殲滅','強襲','善戰','堅韌']
@@ -114,9 +127,9 @@ const orders=[
 const key=()=>'talent.v1.'+troop+'.'+mode
 function renderPlan(){
  const effects=['打非玩家部曲時，攻防各 +10%',['射程 +100','輕傷率 +2.5%','移速 +2.75%'][troop],'對玩家作戰時，攻防各 +10%','野外樹林內攻防各 +10%','聯盟烽火臺範圍內攻防各 +5%','對玩家作戰時，敵軍士兵死亡率 +5%','在敵盟領地內攻防各 +5%','每參與擊殺一支玩家部曲，攻擊 +4%，最多 5 層，脫戰清空','每參與擊殺一支玩家部曲，防禦 +4%，最多 5 層，脫戰清空']
- el('plan').innerHTML=[0,1,2,3,4].map(j=>'<div><small>'+(j+1)*10+' 級</small>'+(names[picks[j]]||'待選')+'</div>').join('')
+ el('plan').innerHTML=[0,1,2,3,4].map(j=>'<div><small>'+(j+1)*10+' 級</small>'+(names[picks[j]]?talentIcon(picks[j])+names[picks[j]]:'待選')+'</div>').join('')
  el('notice').textContent='已選 '+picks.length+' / 5 · '+(picks.join()===orders[troop][mode].join()?'推薦':'自訂')
- el('choices').innerHTML=names.map((name,j)=>'<button aria-pressed="'+picks.includes(j)+'"><b>'+(picks.includes(j)?'✓'+(picks.indexOf(j)+1):'+')+'</b>'+icon(('靶'+ '弓盾馬'[troop]+'劍林城火旗星盾')[j])+'<strong>'+name+'</strong><small>'+effects[j]+'</small></button>').join('')
+ el('choices').innerHTML=names.map((name,j)=>'<button aria-pressed="'+picks.includes(j)+'"><b>'+(picks.includes(j)?'✓'+(picks.indexOf(j)+1):'+')+'</b>'+talentIcon(j)+'<strong>'+name+'</strong><small>'+effects[j]+'</small></button>').join('')
  Array.from(el('choices').children).forEach((btn,j)=>btn.onclick=()=>{
  if(picks.includes(j))picks=picks.filter(x=>x!==j)
  else if(picks.length<5)picks.push(j)
@@ -127,7 +140,7 @@ function renderPlan(){
 function savePlan(){try{localStorage.setItem(key(),JSON.stringify(picks))}catch{}renderPlan()}
 function switchPlan(){
  for(const [id,labels,index] of [['army',troops,troop],['mode',modes,mode]]){
- el(id).innerHTML=labels.map((l,j)=>'<button aria-pressed="'+(index===j)+'">'+l+'</button>').join('')
+ el(id).innerHTML=labels.map((l,j)=>'<button aria-pressed="'+(index===j)+'">'+(id==='army'?icon('icon_talent_01_'+['gong','dun','qi'][j]):'')+l+'</button>').join('')
  Array.from(el(id).children).forEach((btn,j)=>btn.onclick=()=>{if(id==='army')troop=j;else mode=j;switchPlan();el(id).children[j].focus({preventScroll:true})})
  }
  el('reason').textContent=['諸葛亮、龐統、孫權組弓可各自參考這套。兵勢增加射程，方便隔著前排輸出。','盾兵靠兵勢提高輕傷率。常在前排持續接戰，可優先選堅韌。','騎兵用兵勢加快轉場。短打常脫戰，連續擊殺的加成較難維持。'][troop]+['先用伐異打資源地。若很少在樹林作戰，可把制敵提早到第 3 點。','制敵對玩家生效，常在林地交戰可用埋伏取代較難累積的天賦。','守衛限聯盟烽火臺範圍內生效，離開後就失去這項加成。','強襲要進入敵盟領地才生效，出發前先確認戰線位置。'][mode]
