@@ -5,7 +5,7 @@ const openingTeams = {
         name: ['混搭抗壓盾', 'Mixed Bulwark'],
         ids: [1022, 1008, 1007],
         note: ['讓盾隊先接戰，靠張飛的虛弱和劉備的治療撐住第一波，再讓弓隊跟上。', 'Let Zhang Fei’s Weakness and Liu Bei’s healing absorb the first wave before bringing up your archers.'],
-        source: 'enzo'
+        source: 'player'
       },
       {
         name: ['桃園盾', 'Peach Garden'],
@@ -17,7 +17,7 @@ const openingTeams = {
         name: ['三仙盾', 'Three Immortals'],
         ids: [1022, 1030, 1028],
         note: ['優先接下普攻密集的守軍，讓于吉的符癒多次觸發，左慈的分身則能減少技能傷害。', 'Target guards that use frequent basic attacks to trigger Yu Ji’s heals while Zuo Ci’s clones reduce skill damage.'],
-        source: 'enzo'
+        source: 'player'
       }
     ],
     bow: [
@@ -25,25 +25,25 @@ const openingTeams = {
         name: ['月英小喬弓', 'Yueying and Xiao Qiao'],
         ids: [1003, 1024, 1046],
         note: ['讓諸葛亮保持隊內智力最高，取得黃月英的普攻加成，再借樹林地形強化小喬。', 'Keep Zhuge Liang’s INT highest for Huang Yueying’s basic attack bonus and fight in woods to boost Xiao Qiao.'],
-        source: 'enzo'
+        source: 'player'
       },
       {
         name: ['隱忍弓（龐統版）', 'Endurance Archers · Pang Tong'],
         ids: [1004, 1006, 1032],
         note: ['戰鷹凍住目標後繼續集火，讓司馬懿的隱忍傷害有更多機會觸發冰凍附傷。', 'Keep firing on the War Eagle’s frozen target so Sima Yi’s repeated hits can trigger extra damage.'],
-        source: 'enzo'
+        source: 'player'
       },
       {
         name: ['諸葛司馬弓', 'Zhuge Liang and Sima Yi'],
         ids: [1003, 1004, 1032],
         note: ['換裝後重查三人智力，主將智力須全隊最高，龐統二技才有機會讓主將的主動技暴擊。', 'After changing gear, keep the lead’s INT highest for Pang Tong’s active skill crit bonus.'],
-        source: 'enzo'
+        source: 'player'
       },
       {
         name: ['鐵索火弓', 'Fire and Chains'],
         ids: [1012, 1047, 1032],
         note: ['瞄準聚在一起的守軍，讓孫權多命中幾隊，提高周瑜和龐統的技能傷害。', 'Aim at clustered guards so Sun Quan hits more units and boosts skill damage for Zhou Yu and Pang Tong.'],
-        source: 'enzo'
+        source: 'player'
       }
     ],
     ride: [
@@ -51,20 +51,20 @@ const openingTeams = {
         name: ['追擊騎', 'Pursuit Cavalry'],
         ids: [1001, 1017, 1010],
         note: ['孫堅的騎兵適性為 A，選近戰騎兵才能靠「江東猛虎」嘗試減速留人。', 'Sun Jian rates A in Cavalry and needs a melee unit for Ferocious Tiger to slow enemies.'],
-        source: 'enzo',
+        source: 'player',
         skills: ['1+3>2', '3>2>1', '1+3>2']
       },
       {
         name: ['混搭速攻騎', 'Mixed Speed Rush'],
         ids: [1013, 1010, 1025],
         note: ['先挑移速較慢的守軍，典韋靠速度差增傷，馬超用倒戈補回兵力。', 'Pick slower guards so Dian Wei gains damage from the speed gap while Ma Chao recovers troops on hit.'],
-        source: 'enzo'
+        source: 'player'
       },
       {
         name: ['混搭破陣騎', 'Mixed Linebreakers'],
         ids: [1013, 1025, 1002],
         note: ['想讓呂布橫掃密集守軍，可把他的武力調到隊內最高，吃到曹操主動技的增傷。', 'Keep Lü Bu’s STR highest so Cao Cao’s active skill boosts his sweep against clustered guards.'],
-        source: 'enzo'
+        source: 'player'
       }
     ]
   },
@@ -74,7 +74,7 @@ const openingTeams = {
         name: ['張角關張盾', 'Zhang Jiao and the Oath Brothers'],
         ids: [1022, 1008, 1009],
         note: ['換下劉備後少了治療，先用張角接戰，再讓張飛、關羽的範圍技打到更多守軍。', 'Without Liu Bei’s healing, let Zhang Jiao engage first and line up clustered guards for Zhang Fei and Guan Yu.'],
-        source: 'enzo',
+        source: 'player',
         skills: ['1>3', '1>2', '3>1>2']
       },
       {
@@ -104,14 +104,14 @@ const openingTeams = {
         name: ['戰鷹弓（鳥爆流）', 'War Eagle Burst'],
         ids: [1006, 1071, 1032],
         note: ['鎖定戰鷹冰凍的守軍，利用姜維討伐成功的額外命中，增加觸發冰凍附傷的機會。', 'Focus on the War Eagle’s frozen target so Jiang Wei’s extra hits have more chances to trigger bonus damage.'],
-        source: 'enzo',
+        source: 'player',
         skills: ['1>3>2', '1', '2>1>3']
       },
       {
         name: ['隱忍弓（龐統版）', 'Endurance Archers · Pang Tong'],
         ids: [1004, 1006, 1032],
         note: ['鐵索生效後鎖定主目標，六秒內累計造成超過其兵力 5% 的傷害才能觸發第二段。', 'Trigger Iron Chain’s extra hit by removing over 5% of the target’s troop strength within six seconds.'],
-        source: 'enzo',
+        source: 'player',
         skills: ['1>3', '1>3>2', '2>1>3']
       },
       {

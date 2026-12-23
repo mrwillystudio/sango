@@ -6,7 +6,7 @@ const openingGuide = (() => {
   const seasons = {
     s2: {
       title:['凌空對決','Aerial Clash'], prep:0, progress:61940802, guide:'194&amp;id=996',
-      // Land 6 to 15: suggested level(s), then Enzo's personal trial.
+      // Land 6 to 15: suggested level(s), then one player's trial.
       levels:[[15,16],[18],[23],[27,28],[30],[33,34],[37,38],[40],[41],[42]],
       compare:[11,16,21,26,30,33,37,40,null,null]
     },
@@ -43,7 +43,7 @@ const openingGuide = (() => {
     const source=(url,text)=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${text} ↗</a>`
     const tab=gid=>sheet+gid+'#gid='+gid
     const reference=p==='land'?info.progress:info.prep
-    const links=[source(tab(reference),t('恩佐放鬆台 · 玩家攻略','Enzo · Player guide'))]
+    const links=[source(tab(reference),t('玩家攻略原表','Player guide spreadsheet'))]
     if(p==='prep')links.push(source(tab(info.progress),t('進度原表','Progress sheet')))
     if(s==='s3'||p==='shield')links.push(source('https://str.uj.com.tw/guide.php?class='+info.guide,t('台服官網 · ','Taiwan guide · ')+s.toUpperCase()))
     return `<div class="opSources">${links.join('')}</div>`
@@ -70,7 +70,7 @@ const openingGuide = (() => {
       ? t('先跟主線升君主殿、校場。台服官網建議主隊 6、8、12 級依序試 3、4、5 級地。','Follow the main quests and upgrade the palace and drill ground. The Taiwan guide pairs levels 6, 8 and 12 with land 3, 4 and 5.')
       : t('先跟主線升君主殿，偵查守軍再出兵。盾隊扛傷，弓隊集火，先穩定拿下 5 級地。','Follow the main quests and upgrade the palace. Scout first. Let shields take the hits and archers focus fire. Aim to clear land 5 consistently.')
     if(s==='s3'&&level===15)return t('台服官網建議校場 7 級、主隊 16 級再試 6 級地。若戰損高，先掃蕩 5 級地，17–18 級再試。','The Taiwan guide suggests drill ground 7 and team level 16 for land 6. If losses are high, sweep land 5 and retry at 17–18.')
-    if(s==='s3'&&level<19)return t('恩佐建議 16–18 級可試 7 級地，台服官網建議等到 19 級。若打 6 級地還很吃力，先穩住兵力。','Enzo suggests land 7 at 16–18. The Taiwan guide suggests 19. Hold off if land 6 still drains your reserves.')
+    if(s==='s3'&&level<19)return t('玩家攻略建議 16–18 級可試 7 級地，台服官網建議等到 19 級。若打 6 級地還很吃力，先穩住兵力。','The player guide suggests land 7 at 16–18. The Taiwan guide suggests 19. Hold off if land 6 still drains your reserves.')
     if(level<18)return t('先挑好打的守軍。拿下 6 級地後，如果補兵跟不上，回頭掃蕩 5 級地。','Scout for a favorable matchup. If you cannot replace losses on land 6, sweep land 5.')
     if(target<9)return t('先在內城試高一級，再打外城。18 級開啟蕩寇後，遇到盾弓守軍可試盾騎，先集火弓兵。','Try the higher tier inside your city first. Once bandit hunts open at 18, consider shields and cavalry against shield–archer guards. Focus the archers.')
     if(target===9)return t('補足兵營、帶兵量與主力科技。10 級地可等二階兵解鎖再打，減少預備兵消耗。','Upgrade your barracks, troop capacity and core research. Wait for tier II troops before land 10 to conserve reserves.')
@@ -98,10 +98,10 @@ const openingGuide = (() => {
       <div class="opQuick"></div></div>
       </div>
       <div class="opTable"><table><caption>${t('打地等級對照','Land level reference')}<small>${t('表內數字為主隊等級','Numbers show team level')}</small></caption>
-        <thead><tr><th>${t('目標','Target')}</th><th>${t('恩佐建議','Enzo')}</th><th>${s3?t('台服官網','Taiwan guide'):t('恩佐實測','Enzo’s run')}</th></tr></thead>
+        <thead><tr><th>${t('目標','Target')}</th><th>${t('玩家建議','Player guide')}</th><th>${s3?t('台服官網','Taiwan guide'):t('玩家實測','Player test')}</th></tr></thead>
         <tbody>${levels.map((r,i)=>`<tr><th scope="row">${land(i+6)}</th><td>${r.join('–')}</td><td>${compare[i]??'—'}</td></tr>`).join('')}</tbody>
       </table>
-      <small>${s3?t('官網提醒，25 級試 9 級地有失敗風險。打 11 級地前先解鎖二階兵。','The Taiwan guide warns land 9 is risky at 25. Unlock tier II troops for land 11.'):t('實測為恩佐個人紀錄。破折號表示原表未列實測等級。','The last column shows one player’s results. Dashes mark unreported levels.')}</small></div></div>
+      <small>${s3?t('官網提醒，25 級試 9 級地有失敗風險。打 11 級地前先解鎖二階兵。','The Taiwan guide warns land 9 is risky at 25. Unlock tier II troops for land 11.'):t('實測僅供參考，來自單一玩家的紀錄。破折號表示原表未列實測等級。','The last column shows one player’s results. Dashes mark unreported levels.')}</small></div></div>
       <details id="opDays" class="opDays"><summary>${t('每天打到幾級地？','Daily land targets')}</summary>
         <div>${[
           [t('第一天','Day 1'),t('1–8 級地','Land 1–8'),t('先穩刷 5 級地，睡前再試 8 級。','Secure land 5 first. Try 8 by the end of the day.')],
@@ -109,7 +109,7 @@ const openingGuide = (() => {
           [t('第三天','Day 3'),t('10–12 級地','Land 10–12'),t('資源留給兩隊，準備轉對戰。','Focus on two teams and prepare for PvP.')],
           [t('第四天起','Day 4+'),t('12–15 級地','Land 12–15'),t('依戰報逐級試，保留預備兵。','Check reports at each step and keep reserves.')],
         ].map(([day,goal,tip])=>`<div><b>${day} · ${goal}</b><small>${tip}</small></div>`).join('')}</div>
-        <small>${t('依恩佐進度表整理，可按自己的戰損放慢。','Based on Enzo’s schedule. Slow down if losses are high.')}</small>
+        <small>${t('依玩家進度表整理，可按自己的戰損放慢。','Based on the player guide’s schedule. Slow down if losses are high.')}</small>
       </details>
       <p class="opCaution">${t('以低戰損為優先。星數、技能、科技和守軍配置都會影響結果，補兵跟不上就降一級掃蕩。','Keep losses low. Stars, skills, research and defenders affect each fight. Sweep a lower tier if reserves run short.')}</p>`
     const field=box.querySelector('#opLevel'), slider=box.querySelector('[type=range]')
@@ -131,7 +131,7 @@ const openingGuide = (() => {
       }
       slider.value=level
       const target=i+6, next=levels[i+1]
-      const line=i<0?t('起步目標','Opening goals'):t('恩佐建議可試','Enzo’s suggested trial')
+      const line=i<0?t('起步目標','Opening goals'):t('建議挑戰','Suggested target')
       const goal=i<0?t('1–5 級地','Land 1–5'):land(target)
       const later=next?t('下一階　','Next  ')+land(target+1)+' · '+lv(next.join('–')):t('已達原表最高目標','Top tier in the guide')
       result.innerHTML=`<small>${line}</small><strong>${goal}</strong><span>${later}</span>`
@@ -188,7 +188,7 @@ const openingGuide = (() => {
     const checked=new Set((load(s,'tasks')||'').split(','))
     box.innerHTML=`<div class="opMeter"><strong id="opCount" role="status"></strong><progress value="0" aria-labelledby="opCount"></progress>
       <button type="button" id="opClear">${t('重設本季','Reset season')}</button></div>
-      <p class="opSub">${t('清單依賽季儲存在這台裝置。恩佐估計商店清單約需 4,600 積分，實際價格看當季商店。','Progress is saved per season on this device. Enzo budgets about 4,600 points for the listed shop items. Check current prices.')}</p>
+      <p class="opSub">${t('清單依賽季儲存在這台裝置。換齊清單中的商店物品預估需 4,600 積分，實際價格看當季商店。','Progress is saved per season on this device. The listed shop items cost about 4,600 points. Check current prices.')}</p>
       <div class="opTasks">${groups.map((g,i)=>`<div><h3>${label(g.name)}</h3>${g.tasks.map(([id,zh,eng])=>`<label><input type="checkbox" value="${id}" ${checked.has(id)?'checked':''}><span>${t(zh,eng)}</span></label>`).join('')}
         ${i===0?`<div class="opQuick">${link(route(s,'shield'),t('首發盾隊','Shield teams')+' ›')}${link(route(s,'bow'),t('首發弓隊','Archer teams')+' ›')}</div>`:''}
         ${i===2?`<div class="opQuick">${link('#jobs',t('典籍天職','Professions')+' ›')}${link('#talent',t('天賦配點','Talents')+' ›')}</div>`:''}</div>`).join('')}</div>
@@ -211,7 +211,7 @@ const openingGuide = (() => {
     }
     sync(false)
   }
-  const sources={enzo:['恩佐','Enzo'],official:['台服官網','Taiwan guide'],both:['恩佐・台服官網','Enzo + Taiwan guide']}
+  const sources={player:['玩家攻略','Player guide'],official:['台服官網','Taiwan guide'],both:['玩家・台服官網','Player + Taiwan guide']}
   function teamCard(team,selected){
     const members=team.ids.map(id=>generals.get(id))
     const skillOrder=team.skills?.map(order=>order.replaceAll('>',' → ').replaceAll('+',' + '))
@@ -226,7 +226,7 @@ const openingGuide = (() => {
         ${j===0?`<span>${t('主將','Lead')}</span>`:''}</div>
         <strong>${general(h)}</strong>${skillOrder?`<small>${skillOrder[j]}</small>`:''}</a>`).join('')}</div>
       <p>${label(team.note)}</p>
-      ${skillOrder?`<details id="opSkills-${team.ids.join('-')}"><summary>${t('查看技能順序','Show skills')} · ${label(sources[team.source==='official'?'official':'enzo'])}</summary>
+      ${skillOrder?`<details id="opSkills-${team.ids.join('-')}"><summary>${t('查看技能順序','Show skills')} · ${label(sources[team.source==='official'?'official':'player'])}</summary>
         ${skillNotes}
         ${team.source==='both'?`<p>${t('台服官網另建議龐統第 1、2 技均升。','The Taiwan guide suggests leveling Pang Tong’s skills 1 and 2 evenly.')}</p>`:''}
       </details>`:''}</article>`
@@ -250,7 +250,7 @@ const openingGuide = (() => {
   function searchIndex(add){
     for(const s of Object.keys(seasons)){
       const name=s.toUpperCase()+' '+label(seasons[s].title)
-      const keywords=s+'開荒 '+seasons[s].title.join(' ')+' 開荒 恩佐 enzo season start'
+      const keywords=s+'開荒 '+seasons[s].title.join(' ')+' 開荒 玩家攻略 season start player guide'
       add(name+' · '+label(titles.land),route(s,'land'),keywords+' 等級 主隊 掃蕩 進度 低戰損 盾騎 第一天 第二天 第三天 第四天 1級地 2級地 3級地 4級地 5級地 land level daily '+seasons[s].levels.map((_,i)=>(6+i)+'級地').join(' '),'打地進度 Land levels '+s)
       add(name+' · '+label(titles.prep),route(s,'prep'),keywords+' 開服前 事前須知 賽季商店 4600 checklist '+tasksFor(s).flatMap(g=>g.tasks.flat()).join(' '),'準備清單 preparation '+s)
       for(const [p,teams] of Object.entries(openingTeams[s])){
