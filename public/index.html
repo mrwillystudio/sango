@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="策定九州 S2 凌空對決攻略，查行軍地圖與破軍、濟世、詭謀、玄工的 52 個技能點法，模擬武將天賦。"><meta name="version" content="s2-guide-20261223.5"><title>九州攻略誌 · 三國群英傳：策定九州</title>
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="策定九州 S2 凌空對決攻略，查行軍地圖與破軍、濟世、詭謀、玄工的 52 個技能點法，模擬武將天賦。"><meta name="version" content="s2-guide-20261223.6"><title>九州攻略誌 · 三國群英傳：策定九州</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101e20;color:#f5efdb;font:16px/1.65 system-ui,sans-serif;--g:#f2ce8d;--l:#345050}main,nav{width:min(1080px,92%);margin:auto}nav,.line,header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}nav{padding:20px 0}a{color:inherit;text-decoration:none}nav a:first-child,h1,h2,h3,strong{font-family:"Noto Serif TC","Songti TC",serif;font-weight:700}nav a:first-child{letter-spacing:2px}i{background:#993f2b;color:#ffdda8;padding:4px 7px;border:1px solid #dd9864;font-style:normal;margin-right:10px}small,footer,p{color:#aec7c1}small,footer{font-size:14px}header,article,section{border:1px solid var(--l);border-radius:12px;background:#192e30}header{position:relative;isolation:isolate;overflow:hidden;padding:42px 5%;background:linear-gradient(110deg,#14292a 30%,#65867c)}svg{position:absolute;right:0;bottom:0;height:100%;z-index:-1}h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,5vw,56px);letter-spacing:5px}b,nav a:last-child,footer a{color:var(--g)}header b{letter-spacing:3px;font-size:14px}header p{color:#dae7df}header>a,.btn{display:inline-block;color:#19292a;background:var(--g);padding:10px 20px;border-radius:6px;font-weight:bold;margin-top:20px}.line{margin:32px 0 16px;flex-wrap:wrap}h2{font-size:25px;letter-spacing:2px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.grid a{background:linear-gradient(125deg,#213b3b,#152728);padding:18px;border:1px solid var(--l);border-radius:10px;position:relative}.grid a:hover,.grid a[aria-current=true]{border-color:var(--g);background:#293e39}.grid b{font-size:13px;letter-spacing:1px}.grid strong{display:block;font-size:26px;letter-spacing:3px;margin:6px 0}.grid a:after{content:'↗';position:absolute;right:16px;top:14px;color:var(--g)}section{margin-top:20px;padding:22px;scroll-margin:10px}h3{font-size:23px}section p{margin:5px 0 12px}button{font:inherit;cursor:pointer;color:inherit;background:none;border:none}button:hover,footer a:hover{color:#fff3b9}.row{width:100%;display:grid;align-items:center;text-align:left;grid-template-columns:40px 115px 1fr 110px;gap:10px;border-top:1px solid var(--l);padding:14px 0}.row span{border:1px solid #51706b;text-align:center;border-radius:50%;width:32px;line-height:30px;color:var(--g);font-size:14px}.done span{background:#9bd3b9;color:#122626}.row em{font-style:normal;font-size:15px;color:#d1dfda}.row small{font-size:13px}.row strong{font-size:18px}.row strong small{display:block;font:12px system-ui;color:#9dcaba}footer{margin:24px 0 40px;flex-wrap:wrap}details{margin:20px 0;color:#b4cec6}summary{cursor:pointer;color:var(--g)}.line button{color:#aedaca;font-size:14px}section .line{margin:0 0 10px}#guide:empty{display:none}
 @media(max-width:760px){.grid{grid-template-columns:1fr 1fr}header{padding:24px 18px}svg{right:-54px;opacity:.64}header p{max-width:190px}.grid a{padding:12px}.grid small{font-size:12px}.row{grid-template-columns:32px 1fr auto;gap:6px}.row em{grid-column:2/4}.row>small{grid-column:3;grid-row:1}.row strong small{display:inline;margin-left:6px}section{padding:14px}.line{gap:5px}nav{font-size:14px}section .line{justify-content:space-between}h2{font-size:21px}}
@@ -78,6 +78,15 @@ img.glyph{object-fit:contain;flex-shrink:0}
  #alliance .bar{gap:3px}
  #alliance .bar button{padding:6px 9px;font-size:14px}
 }
+
+.fitTag{display:block;grid-column:1/-1;border-top:1px solid var(--l);margin-top:12px;padding-top:10px;font-size:14px;color:#f3d397}
+.who{padding:12px 15px;border-left:3px solid var(--g);background:#112527}
+#whoHeading{font-size:20px;margin:18px 0 10px}
+#assignments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#assignments article{padding:16px;background:#122627}
+#assignments a{font-weight:700}
+#assignments p{font-size:15px;line-height:1.65;margin:6px 0 10px;color:#e1eae2}
+@media(max-width:700px){#assignments{grid-template-columns:1fr}.fitTag{font-size:13px}}
 </style>
 <nav><a href="/"><i>策</i>九州攻略誌</a><a href="/map/">行軍地圖 ↗</a></nav>
 <main><header><div><b>S2　凌空對決　／　戰略工具</b><h1>九州行軍圖</h1><p>查城池、規劃進軍路線，推演雙盟攻防。</p><a class="btn" href="/map/">開啟互動地圖　→</a></div>
@@ -113,6 +122,8 @@ img.glyph{object-fit:contain;flex-shrink:0}
 <tbody></tbody><tfoot></tfoot></table>
 <div class="bar"><small>點職業看典籍順序</small><button id="copyAlly">複製分配表</button></div>
 <textarea id="allyText" readonly hidden aria-label="手動複製分配表"></textarea>
+<h3 id="whoHeading">四職適合哪些玩家？</h3>
+<div id="assignments"></div>
 <details><summary>推薦比例怎麼算？</summary>
 <p id="strategy"></p>
 <p>低活躍成員以支援為主，破軍 12.5%、濟世 62.5%、玄工 25%、詭謀 0%。兩組分開計算，先取整數，剩餘名額依小數餘額由大到小分配，同分按表格順序。</p>
@@ -147,13 +158,19 @@ const marks=[
  [30000,30001,30003,30002,32000,32002,31000,31002,33000,33001,33002,32001,31001],
  [40000,40003,40002,40001,43000,43002,43001,41000,41001,41002,42000,42002,42001]
 ]
+const playerFit={
+ pojun:{short:'常打野戰、能連續出戰',who:'喜歡拚武勳、能跟著主力連打幾波的玩家。常打短場就下線，較難用足以戰養戰的時間。',attack:'集結後、接戰前開以戰養戰，推進途中用馳援整軍補兵。',defense:'跟著主力輪替守點，預留整軍次數支援下一波反擊。'},
+ jishi:{short:'喜歡支援、能定時上線',who:'願意照顧隊友的玩家，無課、小課也能靠研藥支援全盟。上線時間零碎可負責送藥，能配合集結再排前線救援。',attack:'出發前分送藥匣，主力集結時在交戰區附近施放仁心普濟。',defense:'和其他濟世輪流支援守軍，留意自己的補給點存量，缺兵再用重整兵甲。'},
+ xuangong:{short:'熟悉地形、能提早到場',who:'喜歡看地圖、研究敵軍路線，能在開戰前到位的玩家。臨時上線可協助加固，不宜單獨負責關鍵路口。',attack:'配合攻城時間強化器械，在敵方援軍必經路口設陷坑。',defense:'提前加固烽火臺，和隊友分區布置陷坑，避免重複設在同一條路。'},
+ guimou:{short:'擅長微操、能即時配合',who:'喜歡繞後偵察、能盯著戰況並聽指揮切換目標的玩家。需要在關鍵時段保持在線。',attack:'主力進場前用疑兵牽制側翼，再依指揮偽裝接近目標。敵軍點選就能識破偽裝。',defense:'在次要入口布疑兵引開敵軍，發現對方轉向時立即回報。'}
+}
 const roles=[
 ['pojun','破軍','前線作戰','軍屯採集・野外補兵','龍鳳弓打團可先走這條。開荒先增加採集與產量，交戰前開以戰養戰，城外缺兵再用馳援整軍。若還沒開始打玩家，先點廣屯。',1],
 ['jishi','濟世','後勤支援','研藥補給・解除重傷','先強化研藥，再解鎖愈戰無傷和補給。常跟盟友打團可在妙生後先點仁心普濟、廣澤。',0],
 ['guimou','詭謀','奇襲干擾','資源增收・偽裝疑兵','先提高資源收益，再用偽裝和疑兵分散敵軍。若近期要攻主城，可在野利之後提早點鴆蝕都源。',2],
 ['xuangong','玄工','攻城防守','設伏控場・器械強化','先補資源，接著強化陷坑來守路口。若負責攻城，可在工興後先點精工淬器、強械。',3]]
 const jobs=document.querySelector('#jobs'),guide=document.querySelector('#guide')
-jobs.innerHTML=roles.map(([id,name,tag,desc],j)=>'<a href="#'+id+'">'+icon("txt_"+["pj","js","gm","xg"][j])+'<b>'+tag+'</b><strong>'+name+'</strong><small>'+desc+'</small></a>').join('')
+jobs.innerHTML=roles.map(([id,name,tag,desc],j)=>'<a href="#'+id+'">'+icon("txt_"+["pj","js","gm","xg"][j])+'<b>'+tag+'</b><strong>'+name+'</strong><small>'+desc+'</small><span class="fitTag">'+playerFit[id].short+'</span></a>').join('')
 let progress={}
 try{progress=JSON.parse(localStorage.sangoS2||'{}')}catch{}
 function show(scroll){
@@ -161,7 +178,7 @@ let role=roles.find(r=>'#'+r[0]===location.hash)
 for(let a of jobs.children)a.setAttribute('aria-current',a.hash===location.hash)
 if(!role){guide.innerHTML='';if(['#talent','#alliance','#jobs'].includes(location.hash))document.querySelector(location.hash).scrollIntoView();return}
 let [id,name,,,tip,i]=role,n=progress[id]||0
-guide.innerHTML='<div class="line"><h3>'+name+' · 建議順序</h3><button id="clear">清除紀錄</button></div><p>'+tip+'</p><p><b>已點 '+n+' / 13</b>　點選一列記錄進度，僅存於此瀏覽器。</p>'+skills[i].map(([s,pre,desc,cost],k)=>'<button class="row '+(k<n?'done':'')+'" aria-pressed="'+(k<n)+'"><span>'+(k<n?'✓':k+1)+'</span><strong>'+icon(marks[i][k])+s+'<small>'+(cost?'主動':'被動')+'</small></strong><em>'+desc+(cost?'<br><small>'+cost+'</small>':'')+'</em><small>'+(pre==='—'?'起始技能':'前置 · '+pre)+'</small></button>').join('')
+guide.innerHTML='<div class="line"><h3>'+name+' · 建議順序</h3><button id="clear">清除紀錄</button></div><p class="who"><b>適合誰？</b> '+playerFit[id].who+'</p><p>'+tip+'</p><p><b>已點 '+n+' / 13</b>　點選一列記錄進度，僅存於此瀏覽器。</p>'+skills[i].map(([s,pre,desc,cost],k)=>'<button class="row '+(k<n?'done':'')+'" aria-pressed="'+(k<n)+'"><span>'+(k<n?'✓':k+1)+'</span><strong>'+icon(marks[i][k])+s+'<small>'+(cost?'主動':'被動')+'</small></strong><em>'+desc+(cost?'<br><small>'+cost+'</small>':'')+'</em><small>'+(pre==='—'?'起始技能':'前置 · '+pre)+'</small></button>').join('')
 function save(v,k){progress[id]=v;try{localStorage.sangoS2=JSON.stringify(progress)}catch{}show(false);guide.querySelectorAll('button')[k].focus({preventScroll:true})}
 guide.querySelector('#clear').onclick=()=>save(0,0)
 guide.querySelectorAll('.row').forEach((a,k)=>a.onclick=()=>save(n===k+1?k:k+1,k+1))
@@ -233,10 +250,14 @@ function calculateAlliance(){
  el('strategy').textContent=(defending?'守點增加治療與陷阱人手。':'進攻優先安排前線續戰。')+'活躍成員按'+professions.map(([name],i)=>name+' '+weights[i]+'%').join('、')+' 分配。'
  const area=el('allocation')
  area.querySelector('.stripe').innerHTML=professions.map(([,id,color],i)=>'<span style="background:'+color+';flex:'+sums[i]+' 1 0"></span>').join('')
+ el('assignments').innerHTML=professions.map(([name,id,color],i)=>{
+  const fit=playerFit[id]
+  return '<article><a href="#'+id+'" style="color:'+color+'">'+name+' · '+sums[i]+' 人 ↗</a><p>'+fit.who+'</p><small><b>'+(defending?'防守':'進攻')+'任務　</b>'+(defending?fit.defense:fit.attack)+'</small></article>'
+ }).join('')
  const lines=[title+'（活躍 '+active+' 人、低活躍 '+(total-active)+' 人）']
  area.querySelector('tbody').innerHTML=professions.map(([name,id,color],i)=>{
   const share=pct[i]/10+'%'
-  lines.push(name+' '+sums[i]+' 人（'+share+'）｜活躍 '+core[i]+'、低活躍 '+support[i])
+  lines.push(name+' '+sums[i]+' 人（'+share+'）｜活躍 '+core[i]+'、低活躍 '+support[i]+'｜'+playerFit[id].short)
   return '<tr><th scope="row"><span class="dot" style="background:'+color+'"></span><a href="#'+id+'">'+name+'</a></th>'+[core[i],support[i],sums[i],share].map(v=>'<td>'+v+'</td>').join('')+'</tr>'
  }).join('')
  area.querySelector('tfoot').innerHTML='<tr><th>合計</th><td>'+active+'</td><td>'+(total-active)+'</td><td>'+total+'</td><td>100%</td></tr>'
