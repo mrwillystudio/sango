@@ -764,7 +764,7 @@ let expanded=false
 function normalize(text){
  return text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[|、，,＋+]/g,' ').replace(/\s+/g,' ').trim()
 }
-const wordsIn=text=>normalize(text).split(' ').filter(Boolean)
+const wordsIn=text=>normalize(text).replace(/小[橋桥]/g,'小喬').split(' ').filter(Boolean)
 function addEntry(title,href,body='',aliases=''){
  catalog.push({title,href,body:normalize([title,body,aliases].join(' ')),key:normalize(title+' '+aliases)})
 }
@@ -796,14 +796,15 @@ function buildCatalog(){
     const roster=[lead,left,right].join(tr('、',', '))
     const team=document.createElement('details')
     team.id=card.id+'-'+(i+1)
-    team.dataset.heroes=zh.teams[i][2]
-    team.dataset.aliases=normalize(zh.teams[i][2]+' '+eng.teams[i][2]+' '+eng.teams[i][2].split('|').map(n=>n.replaceAll(' ','')).join(' '))
+    const [,zhName,zhRoster]=zh.teams[i], [,enName,enRoster]=eng.teams[i]
+    team.dataset.heroes=zhRoster
+    team.dataset.aliases=normalize([zhName,enName,zhRoster,zhRoster.replaceAll(' ',''),enRoster,enRoster.replaceAll(' ','')].join(' '))
     team.innerHTML='<summary><strong><span class="grade grade-'+grade+'" aria-label="'+tr('評級 ','Rating ')+grade+'">'+grade+'</span>'+name+'</strong>'+
      '<span>'+roster+'</span><small class="'+(source===tr('推演','Theory')?'theory':'')+'">'+source+'</small></summary>'+
      '<p class="review"><b>'+tr('短評　','Assessment · ')+'</b>'+assessment+'</p>'+
      '<p><b>'+tr('主將 ','Lead ')+lead+'</b>'+tr('　副將 ',' · Deputies ')+left+tr('、',', ')+right+'</p><p>'+tip+'</p>'
     card.append(team)
-    addEntry(title+' · '+name+'　'+roster,'#'+team.id,tip+' '+label,team.dataset.aliases+' '+zh.teams[i][1]+' '+eng.teams[i][1])
+    addEntry(title+' · '+name+'　'+roster,'#'+team.id,tip+' '+label,team.dataset.aliases)
    })
    el('cardList').append(card)
    cards.push(card)
