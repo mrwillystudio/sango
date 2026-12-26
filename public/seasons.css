@@ -1,0 +1,116 @@
+/* Seasonal guides use the same left rail and search as the roster. */
+.seasonGate{margin-top:12px;background:linear-gradient(105deg,#2f3b33,#1e3939 55%,#162b32)}
+.opSeasonLink{display:inline-block;margin:4px 0 12px;font-size:14px}
+#seasons{--sg-border:#47615c;--sg-light:#d0e1d8;overflow-wrap:anywhere}
+.sgHead,.sgTabs,.sgHeading,.sgMore,.sgSamples,.sgBond output,#sgSources div{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.sgHead,.sgHeading,.sgBond output{justify-content:space-between}
+.sgTabs a,.sgMore a,.sgSamples button{padding:7px 14px;background:#102526;border:1px solid var(--sg-border);border-radius:8px;font-size:15px;color:var(--sg-light)}
+.sgTabs a:hover,.sgTopics a:hover,.sgMore a:hover,.sgSamples button:hover{border-color:var(--g);color:var(--g);text-decoration:none}
+.sgTabs a[aria-current],.sgSamples button[aria-pressed=true]{background:var(--g);color:#17282a;border-color:var(--g);font-weight:bold}
+.sgHero{position:relative;isolation:isolate;overflow:hidden;border:1px solid #4e6253;border-radius:12px;background:linear-gradient(115deg,#293f38,#162f31);margin:18px 0 22px;min-height:116px;display:flex;align-items:center}
+.sgArt{position:absolute;inset:0 0 0 auto;z-index:-1;width:32%;max-width:275px;display:flex;mask-image:linear-gradient(to right,transparent,#000 28%)}
+.sgArt img{display:block;width:50%;object-fit:cover;object-position:50% 14%}
+.sgArt img+img{margin-left:-15px;flex:1;mask-image:linear-gradient(to right,transparent,#000 18%)}
+.sgHero>div:last-child{padding:17px 0 17px 20px;width:70%}
+.sgHero h3{font-size:24px;color:var(--g);letter-spacing:.05em}
+.sgHero p{font-size:15px;color:#e1eadd;margin:3px 0 0}
+.sgBody{display:grid;grid-template-columns:minmax(176px,23%) minmax(0,1fr);gap:24px}
+.sgTopics{display:flex;flex-direction:column;gap:5px}
+.sgTopics a{padding:9px 10px;display:flex;align-items:center;border-radius:8px;border:1px solid transparent;gap:12px;color:#d0e2da;line-height:1.4}
+.sgTopics a[aria-current]{background:#394337;border-color:#a18a59;color:var(--g);font-weight:700}
+.sgTopics small{font-variant-numeric:tabular-nums;color:#96b4ac;font-size:13px}
+.sgTopics a[aria-current] small{color:var(--g)}
+.sgArticle{padding-left:24px;min-width:0;border-left:1px solid var(--l)}
+.sgArticle p,.sgRows,.sgBond small{line-height:1.65;font-size:15px;color:var(--sg-light)}
+.sgHeading h3{font-size:23px}
+.sgHeading small{border:1px solid #476861;border-radius:6px;padding:2px 9px;font-size:13px;color:#b8dfd0;background:#213f3f}
+.sgHeading .sgPending{color:#f7d597;border-color:#76653e;background:#3c392b}
+.sgTip{padding:10px 14px;background:linear-gradient(115deg,#354332,#213936);border-left:3px solid #dfbc70;border-radius:0 8px 8px 0}
+.sgTip p{margin:2px 0 0;color:#fff5dc}
+.sgRows{margin:12px 0 0}
+.sgRows>div{display:grid;grid-template-columns:115px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--l)}
+.sgRows dt{font-weight:650;color:#f3deaf}
+.sgRows dt a{display:block;font-size:13px;color:#aad8ca;font-weight:400}
+.sgRoll nav,.sgRoll ol{display:grid;gap:6px}
+.sgRoll nav{margin:16px 0;grid-template-columns:repeat(4,minmax(0,1fr))}
+.sgRoll nav a{display:grid;place-items:center;text-align:center;background:#102526;color:var(--ink);border-radius:7px;border:1px solid var(--sg-border);padding:8px 3px;font-size:14px}
+.sgRoll nav a:hover,.sgRoll nav a[aria-current]{text-decoration:none;background:#394337;color:var(--g);border-color:var(--g)}
+.sgRoll h4{font-size:18px;color:var(--ink)}
+.sgRoll ol{margin:0;padding:0;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none}
+.sgRoll li{display:flex;align-items:center;flex-wrap:wrap;gap:3px 9px;padding:8px;border-radius:6px;font-size:14px;background:#102526;color:var(--sub)}
+.sgRoll li:nth-child(-n+2){background:#27443e;color:#e6f4eb}
+.sgRoll li:nth-child(n+3) b{color:#bdd2c8}
+.sgRows dd{margin:0}
+.sgRows .isMatch{background:#203f3b;border-left:3px solid #91c9b4;padding-inline:10px}
+.sgMore{margin-top:15px}
+.sgMore a{color:var(--g);font-size:14px}
+#sgSources{margin:14px 0 0;font-size:14px}
+#sgSources p{font-size:13px;overflow-wrap:anywhere;color:var(--sub)}
+#sgSources a{font-size:13px;margin-right:10px}
+.sgBond{margin-top:16px}
+.sgSamples{gap:6px}
+.sgSamples button{font-size:14px;padding:6px 10px}
+.sgRoster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.sgRoster label{display:grid;position:relative;border:1px solid var(--sg-border);border-radius:10px;background:#102526;min-width:0}
+.sgRoster img{width:100%;height:clamp(84px,10vw,128px);border-radius:9px 9px 0 0;object-fit:cover;object-position:center 14%}
+.sgRoster span{position:absolute;left:5px;top:5px;font-size:13px;padding:1px 6px;border-radius:4px;background:#0e2323e8;max-width:95%;color:#ffe3a6}
+.sgRoster select{width:100%;min-width:0;height:40px;font:inherit;font-size:15px;background:#102526;color:var(--ink);border:0;border-radius:0 0 10px 10px;padding:2px 6px;cursor:pointer}
+.sgBond output{border-radius:7px;padding:5px 12px;background:#193936;gap:5px;font-size:15px}
+.sgBond output strong{font:700 22px/1.4 system-ui,sans-serif;color:#b9ecd6}
+.sgBond small{display:block;font-size:13px;margin-top:6px}
+html:lang(en) .sgHero h3{letter-spacing:0}
+@media(max-width:1100px){
+ .sgBody{gap:14px}
+ .sgArticle{padding-left:16px}
+ .sgTabs a{padding-inline:10px}
+ .sgRows>div{grid-template-columns:98px minmax(0,1fr)}
+}
+@media(max-width:820px){
+ .sgBody{display:block}
+ .sgTopics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .sgTopics small{display:none}
+ .sgTopics a{justify-content:center;text-align:center;padding:6px 3px;min-height:38px;border-color:#3d5b56;background:#122627;font-size:14px}
+ .sgArticle{border-left:none;padding:0;margin-top:20px}
+ .sgHero{margin:13px 0;min-height:104px}
+ .sgHero h3{font-size:21px}
+ .sgHero p{font-size:14px}
+ .sgHero>div:last-child{padding:12px 0 12px 12px}
+ .sgHeading h3,.sgHead h2{font-size:21px}
+ .sgHead{gap:10px}
+ .sgTabs{gap:5px}
+ .sgTabs a{font-size:14px}
+}
+@media(max-width:630px){
+ .sgRows dt a{float:right;margin:3px 0 0 6px}
+ .sgRoll li{font-size:13px;align-items:start;flex-direction:column}
+ .sgRoll nav a{font-size:13px}
+ html:lang(en) .sgRoll nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .seasonGate{margin-top:9px}
+ .sgTabs{width:100%;display:grid;grid-template-columns:repeat(3,1fr) 1.6fr 1.6fr;text-align:center}
+ .sgTabs a{padding:8px 0;font-size:13px;white-space:nowrap}
+ .sgHero{min-height:96px}
+ .sgHero>div:last-child{width:73%;padding-block:10px}
+ .sgArt{width:31%}
+ .sgArt img:first-child{width:100%}
+ .sgArt img+img{display:none}
+ .sgHero p{font-size:13px}
+ .sgHero h3{font-size:19px}
+ .sgArticle p,.sgRows{font-size:14px}
+ .sgRows>div{display:block;padding:10px 0}
+ .sgRows dt{margin-bottom:2px;font-size:15px}
+ .sgTip{padding:9px 10px}
+ .sgHeading small{font-size:12px}
+ .sgMore a{padding:6px 10px}
+ .sgSamples button{font-size:13px;padding:7px}
+ .sgRoster{gap:6px}
+ .sgRoster select{font-size:14px;padding:2px}
+ .sgBond output{font-size:14px}
+ .sgBond output strong{font-size:19px}
+ html:lang(en) .sgTopics a{font-size:13px}
+}
+@media(max-width:375px){
+ .sgTabs{gap:3px}
+ .sgTabs a,.sgTopics a{font-size:12px}
+ .sgHeading h3{font-size:19px}
+ .sgRoster span{font-size:11px;padding:1px 3px}
+}

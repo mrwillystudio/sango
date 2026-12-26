@@ -59,6 +59,7 @@ const openingGuide = (() => {
     root.innerHTML=`<div class="opHead"><h2>${t('賽季開荒','Season Start')}</h2>
       <nav class="opSeason" aria-label="${t('選擇賽季','Select season')}">${Object.entries(seasons).map(([k,info])=>link(route(k,p),k.toUpperCase()+' '+label(info.title),k===s)).join('')}</nav></div>
       <nav class="opTabs" aria-label="${t('開荒指南','Season guide')}">${Object.keys(titles).map(k=>link(route(s,k),label(titles[k]),k===current)).join('')}</nav>
+      <a class="opSeasonLink" href="#seasons-${s}">${s.toUpperCase()} ${t('賽季新系統與玩法','mechanics and strategies')} ›</a>
       <div id="opView"></div>${references(s,p)}`
     const viewEl=root.querySelector('#opView')
     if(p==='land')progress(viewEl,s)

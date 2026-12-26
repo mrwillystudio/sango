@@ -1,4 +1,9 @@
 const guideEN = {
+  "賽季新系統": "Season Guide",
+  "解鎖條件、推薦玩法與配點": "Unlocks, tactics and builds",
+  "群英並起": "Heroes Arise",
+  "後續劇本": "Previews",
+  "S4 暫停典籍，查看勢力特性 →": "S4 pauses tomes · Faction traits →",
   "登壇拜將": "S3 Traits",
   "S3 選將與配點": "Picks & stats",
   "賽季開荒": "Season Start",

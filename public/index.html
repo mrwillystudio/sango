@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><link rel="icon" type="image/png" href="/heroes/mark/shu.png"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="策定九州 S2 凌空對決、S3 漢魏爭鋒開荒與登壇拜將攻略，查打地等級、開荒配隊、武將、兵書覺醒及逐級係數、行軍地圖與破軍、濟世、詭謀、玄工的 52 個技能點法，比較九種特殊兵種與配將，模擬武將天賦。"><meta name="version" content="sango-guide-20261224.18"><title>九州攻略誌 · 三國群英傳：策定九州</title>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><link rel="icon" type="image/png" href="/heroes/mark/shu.png"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="策定九州 S2 凌空對決、S3 漢魏爭鋒、S4 群英並起與後續劇本攻略，含戰意技、羈絆試算、武魄特技與登壇拜將，查打地等級、開荒配隊、武將、兵書覺醒及逐級係數、行軍地圖與破軍、濟世、詭謀、玄工的 52 個技能點法，比較九種特殊兵種與配將，模擬武將天賦。"><meta name="version" content="sango-guide-20261227.19"><title>九州攻略誌 · 三國群英傳：策定九州</title>
 <style>
 /* Shared frame */
 :root{color-scheme:dark;--g:#f2ce8d;--l:#345050;--ink:#f6efdd;--sub:#b1cbc2;--paper:#162b2d;--serif:"Noto Serif TC","Songti TC",serif}
@@ -375,6 +375,7 @@ html:lang(en) #guide .line{row-gap:4px}
 <link rel="stylesheet" href="/heroes/guide.css?v=15">
 <link rel="stylesheet" href="/opening.css?v=16">
 <link rel="stylesheet" href="/heroes/appoint.css?v=18">
+<link rel="stylesheet" href="/seasons.css?v=19">
 </head><body>
 <a class="skip" href="#main">跳至主內容</a>
 <div id="dock">
@@ -391,6 +392,7 @@ html:lang(en) #guide .line{row-gap:4px}
     <div id="links">
       <a href="#home">攻略首頁</a>
       <a href="#start"><span data-icon="20000"></span>賽季開荒</a>
+      <a href="#seasons"><span data-icon="30001"></span>賽季新系統</a>
       <small>武將養成</small>
       <a href="#heroes"><img class="glyph officerSeal" alt="" src="/heroes/skill/10031.png">武將介紹</a>
       <a href="#special"><span data-icon="22000"></span>兵種與陣容</a>
@@ -418,6 +420,10 @@ html:lang(en) #guide .line{row-gap:4px}
     <div class="startGate">
       <a href="#start"><span data-icon="20000"></span><div><strong>賽季開荒</strong><small>查打地等級、配隊與準備清單</small></div></a>
       <div><a href="#start-s2">S2 <span>凌空對決</span> ›</a><a href="#start-s3">S3 <span>漢魏爭鋒</span> ›</a></div>
+    </div>
+    <div class="startGate seasonGate">
+      <a href="#seasons"><span data-icon="30001"></span><div><strong>賽季新系統</strong><small>解鎖條件、推薦玩法與配點</small></div></a>
+      <div><a href="#seasons-s4">S4 <span>群英並起</span> ›</a><a href="#seasons-future"><span>後續劇本</span> ›</a></div>
     </div>
     <h2 class="groupTitle">武將養成</h2>
     <div class="portals growthLinks">
@@ -451,10 +457,11 @@ html:lang(en) #guide .line{row-gap:4px}
   </div>
 
   <section id="start" data-page hidden></section>
+  <section id="seasons" data-page hidden></section>
   <div id="heroes" data-page hidden></div>
   <section id="appoint" data-page hidden></section>
   <section id="classics" data-page hidden>
-    <h2>典籍天職</h2>
+    <div class="line"><h2>典籍天職</h2><a href="#seasons-s4-traits">S4 暫停典籍，查看勢力特性 →</a></div>
     <div class="grid" id="jobs"></div>
     <div id="guide"></div>
     <details><summary>學識點、洗點與轉職規則</summary>累積歷練取得學識點，每個節點花 1 點。打資源地流寇、拆城防及賺武勳都能累積歷練，每日有上限。技能重置會退還學識點，冷卻 48 小時，技能冷卻中無法重置。重選典籍在新手保護期內有一次機會，天下大勢到特定階段再開一次。</details>
@@ -541,7 +548,7 @@ html:lang(en) #guide .line{row-gap:4px}
 </main>
 </div>
 <script src="/game-icons.js"></script><script src="/skills.js"></script>
-<script src="/guide-en.js?v=18"></script>
+<script src="/guide-en.js?v=19"></script>
 <script src="/heroes/catalog.js"></script>
 <script src="/heroes/proposals.js?v=15"></script>
 <script src="/heroes/guide.js?v=18"></script>
@@ -549,8 +556,13 @@ html:lang(en) #guide .line{row-gap:4px}
 <script src="/formations.js"></script>
 <script src="/formations-en.js"></script>
 <script src="/opening-teams.js?v=17"></script>
-<script src="/opening.js?v=18"></script>
+<script src="/opening.js?v=19"></script>
 <script src="/heroes/appoint.js?v=18"></script>
+<script src="/season-early.js?v=19"></script>
+<script src="/season-s4.js?v=19"></script>
+<script src="/season-common.js?v=19"></script>
+<script src="/season-future.js?v=19"></script>
+<script src="/seasons.js?v=19"></script>
 <script>
 function icon(key){
  return '<img class="glyph" width="32" height="32" alt="" src="data:image/png;base64,'+gameIcons[key]+'">'
@@ -805,6 +817,7 @@ function buildCatalog(){
  heroGuide.searchIndex(addEntry)
  openingGuide.searchIndex(addEntry)
  appointmentGuide.searchIndex(addEntry)
+ seasonGuide.searchIndex(addEntry)
  roles.forEach(([id,name,tag,desc,tip,i],r)=>{
   addEntry(tr('典籍 · ','Profession · ')+name,'#'+id,[tag,desc,tip].join(' '),zhRoles[r][1]+' '+englishRoles[r][1])
   bookSkills[i].forEach(([skill,,effect],j)=>addEntry(name+' · '+skill,'#'+id+'-'+(j+1),effect,skills[i][j][0]+' '+englishSkills[i][j][0]))
@@ -952,7 +965,7 @@ function markCurrent(link,current){
 }
 const pages=[...document.querySelectorAll('[data-page]')]
 const sectionLinks=[...el('links').querySelectorAll('a[href^="#"]')]
-const titles={home:'九州攻略誌',start:'賽季開荒',appoint:'登壇拜將',heroes:'武將介紹',classics:'典籍天職',special:'兵種與陣容',talent:'武將天賦',alliance:'聯盟分配'}
+const titles={home:'九州攻略誌',start:'賽季開荒',seasons:'賽季新系統',appoint:'登壇拜將',heroes:'武將介紹',classics:'典籍天職',special:'兵種與陣容',talent:'武將天賦',alliance:'聯盟分配'}
 function route(){
  const hash=location.hash.slice(1)
  const [slug,number]=hash.split('-')
@@ -963,6 +976,7 @@ function route(){
  else if(slug==='talent'||slug==='growth')page='talent'
  else if(slug==='heroes')page='heroes'
  else if(slug==='start')page='start'
+ else if(slug==='seasons')page='seasons'
  else if(slug==='appoint')page='appoint'
  else if(slug==='alliance')page='alliance'
  menu(false)
@@ -971,11 +985,12 @@ function route(){
  for(const view of pages)view.hidden=view.id!==page
  for(const link of sectionLinks)markCurrent(link,link.hash==='#'+(page==='classics'?'jobs':page))
  el('season').hidden=page!=='home'
- lookup.placeholder=['special','start','home'].includes(page)?tr('搜尋全站攻略…','Search guides…'):tr('搜武將、技能…','Search…')
+ lookup.placeholder=['special','start','seasons','home'].includes(page)?tr('搜尋全站攻略…','Search guides…'):tr('搜武將、技能…','Search…')
  el('back').hidden=el('footerHome').hidden=page==='home'
  document.title=tr(titles[page]+' · 三國群英傳：策定九州',guideEN[titles[page]]+' · Nine Provinces Guide')
  if(page==='heroes')heroGuide.show(number)
  if(page==='start')openingGuide.show(hash)
+ if(page==='seasons')seasonGuide.show(hash)
  if(page==='appoint')appointmentGuide.show(number)
  if(page==='classics')showBook(role,Number(number))
  if(page==='special')chooseUnit(hash)
@@ -986,6 +1001,11 @@ function route(){
  if(!exact)focus.tabIndex=-1
  focus.focus({preventScroll:true})
  window.scrollTo(0,0)
+ if(page==='seasons'&&/^seasons-s4-reroll-[0-7]$/.test(hash)&&innerWidth<=820){
+  const rollNav=el('seasons').querySelector('.sgRoll nav')
+  rollNav?.scrollIntoView({block:'start'})
+  rollNav?.querySelector('[aria-current]')?.focus({preventScroll:true})
+ }
  if((page==='heroes'&&!Number(number))||page==='start'||page==='appoint')heroGuide.restore()
  if(exact && target.getBoundingClientRect().bottom>window.innerHeight-16-el('dock').offsetHeight)target.scrollIntoView({block:'center'})
 }
@@ -995,7 +1015,7 @@ function applyLanguage(next){
  if(en===next)return
  const filter=teamFilter.value
  const showingMore=expanded
- const openIds=[...document.querySelectorAll('#cardList details[open],#start details[open],#appoint details[open]')].map(team=>team.id)
+ const openIds=[...document.querySelectorAll('#cardList details[open],#start details[open],#appoint details[open],#seasons details[open]')].map(team=>team.id)
  const bookAdvice=guide.querySelector('details')?.open
  const question=lookup.value
  const activeView=document.querySelector('[data-page]:not([hidden])')
@@ -1005,7 +1025,7 @@ function applyLanguage(next){
  refreshLanguage()
  if(filter){teamFilter.value=filter;filterTeams('')}
  if(showingMore!==expanded){expanded=showingMore;filterTeams()}
- for(const team of document.querySelectorAll('#cardList details,#start details,#appoint details'))team.open=openIds.includes(team.id)
+ for(const team of document.querySelectorAll('#cardList details,#start details,#appoint details,#seasons details'))team.open=openIds.includes(team.id)
  if(bookAdvice && guide.querySelector('details'))guide.querySelector('details').open=true
  lookup.value=question
  if(scroll>0){
