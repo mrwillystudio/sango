@@ -29,7 +29,8 @@ const squadSim=(()=>{
    targetInt:[150,0,1500],targetStr:[150,0,1500],stacks:[0,0,20],nearby:[1,0,5],
    speedDiff:[0,0,5000],extraAtk:[0,0,500,.1],extraDef:[0,0,500,.1],interval:[3,1,12,.1],
    basicInterval:[1,.1,10,.1],scale:[1,.01,1000,.01],distance:[0,0,3,.1],elephants:[0,0,10],
-   hit:true,chain:false,wild:false,attributeScale:false,terrain:false,behind:false,normal:true,stationary:true,beacon:false
+   hit:true,chain:false,wild:false,attributeScale:false,terrain:false,behind:false,normal:true,stationary:true,beacon:false,
+   critBonus:[0,0,500,.01],chainDelay:[3,1,6],opening:[0,0,12,.1],pangNpc:false
  }
  const defaults=()=>Object.fromEntries(Object.entries(config).map(([k,v])=>[k,typeof v==='boolean'?v:v[0]]))
  let state, pinned, activeSlot=0, detail, pending, loadedHash='', message=''
@@ -64,6 +65,8 @@ const squadSim=(()=>{
    if(/^sim-v1-[0-9.,~-]{1,550}$/.test(hash)){
      const [header,...members]=hash.slice(7).split('~').map(r=>r.split(',').map(Number))
      const o=defaults(),keys=Object.keys(config)
+     if(header.length===keys.length-4)header.push(0,3,0,0)
+     const obs=members.length===4?members.pop():null
      const ready=header.length===keys.length&&header.every((v,j)=>{
        const key=keys[j],rule=config[key],bool=typeof rule==='boolean'
        o[key]=bool?!!v:v
@@ -72,17 +75,18 @@ const squadSim=(()=>{
      if(ready&&(o.type===0||o.tier>=3)&&members.length===3&&new Set(members.map(r=>r[0])).size===3&&members.every(a=>
        a.length===8&&byId.has(a[0])&&valid(a[1],1,50)&&valid(a[2],0,5)&&a.slice(3,6).every(v=>valid(v,1,10))&&valid(a[6],-1,5)&&valid(a[7],0,prefs.length-1))){
        state={o,team:members.map(a=>({id:a[0],lv:a[1],star:a[2],skills:a.slice(3,6),book:a[6],spec:prefs[a[7]]}))}
+       if(obs){const r=record(state,obs);if(r){records=[r];recordIndex=0}}
        return
      }
    }
    message=t('連結格式無效，已保留目前編隊。','Invalid link. Your current squad was kept.')
  }
  const dep=src=>new Promise((ok,bad)=>{
-   const tag=document.createElement('script');tag.src='/'+src+'.js?v=20';tag.onload=ok;tag.onerror=()=>{tag.remove();bad()};document.head.append(tag)
+   const tag=document.createElement('script');tag.src='/'+src+'.js?v=21';tag.onload=ok;tag.onerror=()=>{tag.remove();bad()};document.head.append(tag)
  })
  async function show(hash){
    if(!state)preset(0)
-   if(hash!==loadedHash){message='';decode(hash);loadedHash=hash}
+   if(hash!==loadedHash){message='';previous=null;clearRecords();decode(hash);loadedHash=hash}
    if(!detail){
      root.textContent=t('正在載入武將與技能…','Loading generals and skills…')
      try{
@@ -113,6 +117,8 @@ const squadSim=(()=>{
     field('targetInt',t('敵方最低智力','Lowest enemy INT'))+field('targetStr',t('敵方武力','Enemy STR'))+
     field('nearby',t('身邊敵隊數','Enemies nearby'))+field('stacks',t('已擊潰隊數','Defeats so far'))+
     field('speedDiff',t('移速優勢','Speed advantage'))+field('interval',t('主動技間隔（秒）','Skill interval (s)'))+
+    field('opening',t('首次主動技秒數（0 自動）','First cast in s (0 = auto)'))+
+    (o.chain?field('chainDelay',t('鐵索達標秒數 1–6','Chain delay, 1–6s')):'')+
     field('basicInterval',t('普攻間隔（秒）','Basic interval (s)'))+
     field('scale',t('每係數傷害倍率','Damage scale'))+
     field('extraAtk',t('額外攻擊 %','Extra ATK %'))+field('extraDef',t('額外防禦 %','Extra DEF %'))+
@@ -121,7 +127,7 @@ const squadSim=(()=>{
     '</div><div class="sqFlags">'+field('normal',t('計入普攻','Include basic attacks'))+
     field('hit',t('受到普攻','Taking basic hits'))+
     field('wild',t('對野怪','Monster target'))+field('beacon',t('在烽火臺範圍','Within beacon range'))+
-    field('chain',t('每次觸發鐵索二段','Always trigger Iron Chain'))+
+    field('chain',t('假設鐵索 6 秒內累計傷害超過 5% 兵力','Assume Chain exceeds 5% troop loss within 6s'))+
     field('attributeScale',t('試套用屬性曲線','Experimental stat curves'))+
     (u===6?field('stationary',t('原地持續作戰','Stationary combat')):'')+
     (u===14?field('terrain',t('特殊地形','Special terrain')):'')+
@@ -143,12 +149,14 @@ const squadSim=(()=>{
    // Normalize one coefficient at 10 base ATK. Optional scale is a calibration, not a server damage formula.
    const factor=base[0]/10*o.scale*(1+bonus/100)
    const basic=o.normal?10*factor/o.basicInterval*(u===18&&o.behind?1.75:1):0
-   const combat=simEngine.run(members,{...o,unit,scale:factor,basic,attackPct:atk},detail)
+   const params={...o,unit,scale:factor,basic,attackPct:atk}
+   const combat=simEngine.run(members,params,detail)
+   if(combat.pang)combat.rows[combat.pang.slot].support=combat.pang.dps
    const rider=u===8?Math.floor(o.seconds/9)*210:0
    const extra=rider*factor*(1+atk/100)/o.seconds
    const dps=combat.dps+extra, coef=combat.coefficient+rider
    const def=defense+combat.defPct, conditional=combat.conditionalDefPct
-   return {s,members,combat,base,atk,bonus,reduce,extra,dps,coef,def,conditional,combined:def+conditional,defense}
+   return {s,members,combat,params,base,atk,bonus,reduce,extra,dps,coef,def,conditional,combined:def+conditional,defense}
  }
 
  const button=(key,title,attr='')=>'<button type="button" data-do="'+key+'" '+attr+'>'+title+'</button>'
@@ -180,7 +188,173 @@ const squadSim=(()=>{
     skillRows+
     '<div class="sqPoints">'+label(t('加點','Points')+' +'+s.points,sel('spec',t('加點','stat'),m.spec,prefs.map(k=>[k,k==='auto'?t('主屬 · ','Auto · ')+attribute(s.main):attribute(k)])))+'</div>'+
     '<div class="sqStats">'+['str','int','cmd'].map(k=>'<div><small>'+attribute(k)+'</small><b>'+n(s[k])+'</b></div>').join('')+'</div>'+
-    '<div class="sqBottom"><a href="#heroes-'+h.id+'">'+t('圖鑑','Profile')+' ↗</a><span>'+t('施放 ','Casts ')+r.casts+' · '+n(r.dps,1)+' DPS</span></div></div></article>'
+    '<div class="sqBottom"><a href="#heroes-'+h.id+'">'+t('圖鑑','Profile')+' ↗</a><span>'+t('施放 ','Casts ')+r.casts+' · '+n(r.dps,1)+' DPS</span></div>'+
+    (m.id===1032&&r.skills[1].level?'<small class="sqAid">'+t('主將暴擊貢獻 ','Lead crit gain ')+'+'+n((r.support||0),1)+' DPS</small>':'')+'</div></article>'
+ }
+ // Battle records stay in memory. Retain only the squad and numeric counters,
+ // never account data, messages, paths or per-opponent identifiers.
+ let records=[],recordIndex=0
+ function record(s,nums){
+   if(nums.length!==13||nums.some(v=>!valid(v,0,1e9))||!nums[0]||nums[0]>100000)return null
+   const rows=s.team.map((h,i)=>{
+     const [skill,normal,casts,hits]=nums.slice(1+4*i,5+4*i)
+     return {id:h.id,skill,normal,casts,hits,total:skill+normal}
+   })
+   const kills=rows.reduce((sum,row)=>sum+row.total,0)
+   if(!kills)return null
+   return {state:structuredClone(s),rows,kills,span:nums[0]}
+ }
+ function clearRecords(){records=[];recordIndex=0}
+ function parseWarMail(obj){
+   if(Array.isArray(obj))obj=obj[0]
+   if(!Array.isArray(obj?.myForceList))return []
+   const results=[]
+   for(const f of obj.myForceList.slice(0,12)){
+     if(!Array.isArray(f?.heroTbl)||f.heroTbl.length!==3||!Array.isArray(f.recStatList))continue
+     const team=[],counts=[+f.endRound-(+f.beginRound)+1]
+     const sorted=[...f.heroTbl].sort((a,b)=>Math.abs(a.pos)-Math.abs(b.pos))
+     for(const h of sorted){
+       const id=+h.heroType,lv=+h.heroGrade,star=+h.heroStar
+       if(!byId.has(id)||!valid(lv,1,50)||!valid(star,0,5)||!Array.isArray(h.skillList))break
+       const level=k=>+(h.skillList.find(a=>+a.skillIdx===k)?.level||0)
+       const skills=[1,2,3].map(k=>level(k)||1),book=level(4)-1
+       if(!valid(book,-1,5)||skills.some(k=>!valid(k,1,10)))break
+       const totals=[0,0,0,0],order=[2,3,6,7]
+       for(const r of f.recStatList){
+         if(+r.heroType!==id||!Array.isArray(r.slist))continue
+         for(const stat of r.slist){
+           const j=order.indexOf(+stat.k)
+           if(j>=0)totals[j]+=+stat.v
+         }
+       }
+       counts.push(...totals)
+       team.push({id,lv,star,skills,book,spec:'auto'})
+     }
+     if(team.length!==3||new Set(team.map(h=>h.id)).size!==3)continue
+     const unit=[1,2,4].indexOf(Math.floor(f.soldierType/1000)),tier=f.soldierType%100
+     if(unit<0||!valid(tier,1,5))continue
+     const o={...defaults(),unit,tier,type:0,seconds:Math.max(3,Math.min(counts[0],300))}
+     const rec=record({team,o},counts)
+     if(rec)results.push(rec)
+   }
+   return results
+ }
+ async function importRecord(file){
+   if(!file)return
+   try{
+     if(file.size>8*1024*1024)throw Error()
+     const head=(await file.slice(0,20).text()).trimStart()
+     let data=[]
+     if(head.startsWith('[')||head.startsWith('{')){
+       try{data=parseWarMail(JSON.parse(await file.text()))}catch{}
+     }
+     if(!data.length){
+       const reader=file.stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader()
+       const decoder=new TextDecoder()
+       let raw='',size=0
+       for(;;){
+         const {done,value}=await reader.read()
+         if(done)break
+         size+=value.byteLength
+         if(size>24*1024*1024){await reader.cancel();throw Error()}
+         raw+=decoder.decode(value,{stream:true})
+       }
+       data=parseWarMail(JSON.parse(raw+decoder.decode()))
+     }
+     if(!data.length)throw Error()
+     records=data;loadRecord(0)
+     root.querySelector('#sqActual')?.scrollIntoView({block:'center'})
+   }catch{
+     message=t('讀不到三將戰報。請選 warmailn 中的單場紀錄或對應 JSON，檔案上限 8 MB。','Select a three-general battle from warmailn or its JSON, up to 8 MB.')
+     root.querySelector('#sqMessage').textContent=message
+   }
+ }
+ function loadRecord(i){
+   const rec=records[i];if(!rec)return
+   recordIndex=i;state=structuredClone(rec.state);activeSlot=0;previous=null
+   archive.clear();message='';render()
+ }
+ function observedPanel(m){
+   const r=records[recordIndex]
+   if(!r)return ''
+   const match=r.rows.every((row,i)=>m.members[i].id===row.id)
+   const rate=r.kills/r.span,lead=r.rows[0],share=100*lead.skill/r.kills
+   const title=t('戰報對照','Battle record')
+   const compare=match&&m.dps?100*m.combat.rows[0].skillDps/m.dps:null
+   const show=records.length>1?select('record',t('部曲','Squad'),recordIndex,records.map((a,i)=>[i,(i+1)+' · '+a.rows.map(row=>name(byId.get(row.id))).join(' / ')])):''
+   return '<div id="sqActual" class="sqPanel sqAudit"><div class="sqTopLine"><b>'+title+' · '+r.span+t(' 回合',' rounds')+'</b><div class="sqActions">'+
+     button('loadrecord',t('還原戰報陣容','Restore lineup'))+button('forget',t('移除戰報','Remove record'))+'</div></div>'+show+
+     '<div class="sqTriplet">'+readout(t('戰報每回合擊殺','Kills / round'),n(rate,1))+readout(t('主將技能擊殺占比','Lead skill kill share'),n(share)+'%')+
+     readout(t('目前主將技能試算占比','Modeled lead skill share'),compare==null?'—':n(compare)+'%')+'</div>'+
+     '<details id="sqHistory"><summary>'+t('三將擊殺與施放次數','Kills and casts by general')+' · '+n(r.kills)+t(' 擊殺',' kills')+'</summary>'+
+     gridTable([t('武將','General'),t('技能擊殺','Skill kills'),t('普攻擊殺','Basic kills'),t('施放','Casts')],r.rows.map(row=>[memberTag(row.id),n(row.skill),n(row.normal),n(row.casts)]))+
+     '<p>'+t('實測取戰報的技能與普攻擊殺，含交戰中的空檔和尾刀。擊殺不等於原始傷害。戰報未列出每一擊是否暴擊。','Reported kills include downtime and finishing blows. Kills differ from raw damage. Per-hit crit flags are unavailable.')+'</p></details>'+
+     '<small>'+t('只讀取本機資料。試算另依戰鬥設定，敵方智力、加點與特殊兵種請自行核對。','Processed locally. Check enemy INT, stat allocation and troop specialty in the model.')+'</small></div>'
+ }
+ const readout=(key,value)=>'<div><small>'+key+'</small><b>'+value+'</b></div>'
+ const gridTable=(labels,rows)=>'<table class="sqData"><thead><tr>'+labels.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+
+   rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+ function comparePang(m,rec){
+   const {pang:p,rows,events}=m.combat
+   if(!p)return ''
+   const o=state.o,h=m.members[p.slot],who=memberTag(rows[0].id)
+   const title=memberTag(1032)+' · '+esc(lang(detail[1032][1].name))+' '+h.star+'★'
+   const head='<section id="sqPang" class="sqPanel sqAudit"><div class="sqTopLine"><b><img alt="" src="/heroes/skill/10322.png">'+title+'</b>'+
+     (p.level?select('h'+p.slot+'.1',title,p.level,first(1,10).map(v=>[v,'Lv. '+v]),'class="sqQuick"').replace('data-key=','data-fast='):'')+'</div>'
+   if(!p.level)return head+'<p>'+t('龐統 15 級解鎖二技。','Unlocks at Pang Tong level 15.')+'</p></section>'
+   const npc=(o.wild?field('pangNpc',t('試算未確認的對野怪增傷','Test unverified NPC bonus')):'')+
+     (o.wild?'<small>'+t('技能表另有 npcTarAdd = 1，暫以智力最高者技能增傷 +100% 試算。適用目標與疊加規則待驗證，這項加成與暴擊分開計算。','Skill data also contains npcTarAdd = 1. Test as +100% skill damage to the top INT officer, separate from crits. Target and stacking rules are unknown.')+'</small>':'')
+   if(!p.eligible)return head+'<p>'+t('主將','Leader · ')+who+t('智力 ',' INT ')+n(p.leadInt)+t('，低於',' < ')+memberTag(rows[p.top].id)+' '+n(p.topInt)+t('。暴擊未生效，試著把智力最高的武將拖到主將。',' · Crit inactive. Drag the highest INT general into the lead slot.')+'</p>'+npc+'</section>'
+   if(!rows[0].casts)return head+'<p>'+t('尚無可計算的主將主動技。','No modeled lead active during this window.')+'</p></section>'
+   const at=level=>{
+     const team=m.members.map(v=>v.id===1032?{...v,skills:[v.skills[0],level,v.skills[2]]}:v)
+     const c=level===p.level?m.combat:simEngine.run(team,m.params,detail)
+     return {rate:c.pang.rate,skill:c.rows[0].skillDps,dps:c.dps+m.extra}
+   }
+   const lo=at(1),hi=at(10)
+   const change=(x,y)=>x>0?plus((y/x-1)*100):'—'
+   const diff=(title,a,b,unit='')=>[title,n(a)+unit,n(b)+unit,unit?t('+'+n(b-a)+' 個百分點','+'+n(b-a)+' pp'):change(a,b)]
+   const pair=[diff(t('暴擊率','Crit rate'),lo.rate,hi.rate,'%'),diff(t('主將技能 DPS','Lead skill DPS'),lo.skill,hi.skill),diff(t('全隊 DPS','Team DPS'),lo.dps,hi.dps)]
+   let anchor='',observed=''
+   // Scale only the measured lead's active damage when isolating 2157.
+   // Only Zhuge's active and its repeat share this same multiplier.
+   if(rec&&rows[0].id===1003&&rec.rows.every((r,i)=>r.id===rows[i].id)&&rec.rows[0].skill>0){
+     const ref=rec.state.team[p.slot],p0=ref.skills[1]
+     if(ref.star===h.star && ref.lv>=15){
+       const atRef=at(p0).skill
+       const adjusted=v=>(rec.kills-rec.rows[0].skill+rec.rows[0].skill*v/atRef)/rec.span
+       if(atRef>0){
+         observed='<span>'+t('依戰報推估每回合擊殺 ','Estimated kills / round from record ')+change(adjusted(lo.skill),adjusted(hi.skill))+'</span>'
+         pair.push(diff(t('戰報推估擊殺／回合','Est. kills / round'),adjusted(lo.skill),adjusted(hi.skill)))
+         anchor='<p>'+t('戰報推估固定該場出手次數及其餘擊殺，只依 '+p0+' 級與各等級的主將期望倍率換算。沒有重算戰損、溢傷或戰鬥長度。','The record estimate rescales only lead skill kills from Lv. '+p0+'. Casts and other kills stay fixed. Losses, overkill and duration are not recalculated.')+'</p>'
+       }
+     }
+   }
+   const firstCast=events.find(e=>e.i===0&&e.type==='cast')
+   const src=o.critBonus?t('手動','Manual'):o.attributeScale?t('屬性試算','Stat estimate'):t('技能表','Skill data')
+   const tie=m.members.filter(h=>h.stats.int===p.leadInt).length>1
+   return head+
+     '<div class="sqTriplet">'+readout(who+t('主動技暴擊率',' · Active crit'),n(p.rate)+'%')+
+       readout(t('暴擊額外傷害 · ','Crit bonus · ')+src,plus(p.bonus))+
+       readout(t('已計入主將的暴擊貢獻','Crit DPS included in lead'),'+'+n(p.dps,1)+' DPS')+'</div>'+
+     '<div class="sqTopLine sqGain"><span>'+t('二技 1 → 10 級','Lv. 1 → 10')+'　'+t('主將技能 ','Lead skills ')+change(lo.skill,hi.skill)+' · '+t('全隊 ','Team ')+change(lo.dps,hi.dps)+'</span>'+observed+'</div>'+
+     '<small>'+t('主將智力最高才觸發。升級提高機率，智力對暴傷的換算還沒驗證。','Lead must have the highest INT. Level raises crit chance. INT scaling remains unverified.')+
+     (tie?t(' 智力同分暫按主將優先。',' Lead wins INT ties in this estimate.'):'')+
+     (o.wild&&o.pangNpc?t(' 已套用對野怪增傷假設。',' NPC test enabled.'):'')+'</small>'+npc+
+     '<details id="sqCritMath"><summary>'+t('比較 1 級與 10 級 · 核對單次暴擊','Lv. 1 vs 10 · Check a crit')+'</summary>'+
+       gridTable([t('指標','Metric'),'Lv. 1','Lv. 10',t('差異','Change')],pair)+anchor+
+       '<p>'+t('技能表基礎機率每級 8%，一星起加 20 個百分點。只對主將主動技的直接傷害試算，普攻與其他武將不套用。','Base chance rises 8 pp per level, plus 20 pp from 1★. Applies to the lead’s direct active hits only.')+'</p>'+
+       (firstCast?line(t('首發係數 · 未暴擊／暴擊／期望','Opening coeff. · normal / crit / mean'),[firstCast.plain,firstCast.critical,firstCast.mean].map(v=>n(v)).join(' / ')):'')+
+       line(t('期望倍率','Expected factor'),'1 + '+n(p.rate)+'% × '+n(p.bonus)+'% = '+n(1+p.rate*p.bonus/10000,4))+
+       '<div class="sqInputs">'+field('critBonus',t('實測額外暴傷 %（0 自動）','Observed crit bonus % (0 = auto)'))+'</div>'+
+       '<small>'+t('可填（同條件暴擊傷害 ÷ 未暴擊傷害 − 1）× 100。請用相同敵人、兵力及增益下的同一招，勿直接用戰報總殺敵。','Use (crit hit ÷ normal hit − 1) × 100. Match skill, target, troop count and buffs. Do not use total kills.')+'</small>'+ 
+       '<p><a href="https://str.uj.com.tw/guide.php?class=194&amp;id=984" target="_blank" rel="noopener">'+t('台服龐統技能說明 ↗','TW skill reference ↗')+'</a></p></details></section>'
+ }
+ function timeline(c){
+   const ev=c.events
+   return '<details id="sqEvents"><summary>'+t('逐次試算 · 主動技能與追加傷害','Cast timeline · Actives and follow-ups')+'</summary>'+
+     '<p>'+t('按施放時間列出期望係數，已計入追加機率與暴擊。普攻及獨立被動傷害另計。','Expected coefficients include crits and follow-up chances. Basic hits and independent passives are separate.')+'</p><div class="sqScroll">'+
+     gridTable([t('秒','Time'),t('武將','General'),t('事件','Action'),t('期望係數','Mean coeff.')],ev.map(e=>[n(e.t)+'s',memberTag(c.rows[e.i].id),e.type==='chain'?t('鐵索二段','Chain'):e.type==='recast'?t('八卦陣 ','Recast ')+n(e.weight*100)+'%':t('主動技','Active'),n(e.mean*e.weight)]))+'</div></details>'
  }
  function metrics(m){
    const o=state.o
@@ -191,7 +365,7 @@ const squadSim=(()=>{
        '<small>'+caption+'</small></div>'
    }
    return '<div class="sqMetrics" aria-live="polite">'+
-     tile('dps',t('基準 DPS','Modeled DPS'),'',t('技能 ','Skills ')+n(m.combat.skillDps+m.extra,1)+t(' · 普攻 ',' · Basic ')+n(m.combat.basicDps,1))+
+     tile('dps',t('試算 DPS','Modeled DPS'),'',t('技能 ','Skills ')+n(m.combat.skillDps+m.extra,1)+t(' · 普攻 ',' · Basic ')+n(m.combat.basicDps,1))+
      tile('coef',t('技能傷害係數','Skill coefficient'),'',o.seconds+t(' 秒累計','s total'))+
      tile('def',t('常駐防禦加成','Steady DEF'),'%','+'+n(m.conditional)+t('% 條件加成','% conditional'))+
      tile('combined',t('含條件防禦','Triggered DEF'),'%',t('各項同時觸發時','If all effects trigger'))+'</div>'
@@ -228,7 +402,7 @@ const squadSim=(()=>{
      '<small>'+t('按百分點相加。觸發時間可能錯開，防禦加成不能直接換算為減傷率。','Summed as percentage points. Buff windows can differ. DEF is separate from damage reduction.')+'</small></div>'+
      '</div><div class="sqBreak"><div><h3>'+t('兵種與特性','Troop stats')+'</h3>'+
      line(t('基礎攻擊 ／ 防禦','Base ATK / DEF'),n(b[0])+' / '+n(b[1]))+
-     line(t('生命 ／ 移速 ／ 射程','HP / Speed / Range'),n(b[2])+' / '+n(b[3])+' / '+n(b[4]))+
+     line(t('生命 ／ 移速 ／ 射程','HP / Speed / Range'),n(b[2])+' / '+n(b[3])+' / '+n(b[4]+c.effects.filter(a=>a.id===1047&&a.unit===''&&[4,5].includes(a.slot)).reduce((sum,a)=>sum+a.value,0)))+
      (prop?'<p>'+esc(prop)+'</p>':'')+
      (m.bonus?line(t('兵種平均增傷','Average damage bonus'),plus(m.bonus)):'')+
      (m.reduce?line(t('額外減傷','Damage reduction'),plus(m.reduce)):'')+
@@ -259,11 +433,13 @@ const squadSim=(()=>{
  }
  function method(){
    const paragraphs=t([
+    '匯入戰報會在這個分頁解讀 warmailn 的單場紀錄或 JSON，不上傳檔案。自動帶入三將、星級、技能等級和基本兵種。未列出的屬性分配以預設值試算，特殊兵種請另選。複製編隊連結不包含戰報。',
     '係數以台服技能表、武將星數和兵書星數計算，含模型支援的額外觸發與期望暴擊。主動技預設第 3、6、9 秒由主將、副將一、副將二依序施放，循環至設定秒數。普攻暫以每將每秒 1 次、係數 10 試算，可自行調整。',
     '基準 DPS ＝（每秒技能係數 ＋ 每秒普攻係數）× 兵種面板基礎攻擊 ÷ 10 × 攻擊加成倍率 × 兵種增傷倍率 × 自訂倍率。基準為攻擊 10、每點係數 1 傷害。適合在相同條件下比較編隊，未代入敵防、兵力衰減與伺服器傷害換算。',
     '武將屬性按初值與成長值推算。依台服版本，武將 2 星有 20 點、4 星累計 50 點可分配，另有指定星數強化技能。預設集中於主屬性。同陣營兩人攻防各加 2%，三人各加 5%。兵種適性只顯示評級。額外攻防預設為 0。',
     '防禦依技能面板百分比加總。若勾選試套用屬性曲線，會用遊戲參數分段估算，箭頭右側為估值。假設全程交戰，未完整模擬控制、召喚、傷害分攤、部分追加技、專武、天賦及賽季增益。'
    ],[
+    'Import reads a single warmailn record or JSON locally in this tab. It loads generals, stars, skill levels and the base troop type. Check stat points and specialty manually. Copied squad links exclude the record.',
     'Coefficients use TW skill data, general and book stars, modeled triggers and expected critical hits. By default the lead and deputies cast at 3, 6 and 9 seconds in rotation. Basic attacks assume 10 coefficient per general every second. Timing is editable.',
     'Modeled DPS = (skill + basic coefficients per second) × base troop ATK / 10 × ATK multiplier × troop damage multiplier × custom scale. At 10 base ATK one point is one benchmark damage. Compare under identical conditions. Enemy DEF, losses, and server damage conversion are unknown.',
     'Stats use starting values and growth. TW data assigns 20 points at 2★ and 50 total at 4★, allocated to the main stat by default. Other ranks boost specific effects. Two / three same-faction generals add 2% / 5% ATK and DEF. Aptitude is displayed only. Extra stats default to zero.',
@@ -273,41 +449,251 @@ const squadSim=(()=>{
      '<a href="https://str.uj.com.tw/guide.php?class=192&amp;id=971" target="_blank" rel="noopener">'+t('台服武將養成指南 ↗','TW general guide ↗')+'</a></details>'
  }
 
+ // The squad and per-general settings live only for this tab.
+ const roster={query:'',camp:'',arm:'',page:0}
+ const mobile=matchMedia('(max-width:760px)')
+ const archive=new Map()
+ let previous=null,drag=null,releaseClick=0
+ const full=()=>state.team.every(Boolean)
+ const slotFor=id=>state.team.findIndex(h=>h?.id===id)
+ const roleName=i=>roles(i)+(state.team[i]?' · '+name(byId.get(state.team[i].id)):'')
+ const nativeOff=' draggable="false"'
+ const tileArt=h=>pic(h).replace('<img','<img'+nativeOff)+swatch(h).replace('<img','<img'+nativeOff)
+ function remember(){
+   previous={team:structuredClone(state.team),slot:activeSlot}
+   for(const h of state.team)if(h)archive.set(h.id,structuredClone(h))
+ }
+ function place(id,dest){
+   if(!byId.has(id)||![0,1,2].includes(dest))return
+   const source=slotFor(id),team=state.team
+   if(source===dest){selectSeat(dest);return}
+   remember()
+   if(source>=0){
+     const held=team[dest];team[dest]=team[source];team[source]=held
+   }else{
+     const sample=samples.find(s=>s[4]&&s[3].includes(id))
+     team[dest]=archive.has(id)?structuredClone(archive.get(id)):inputHero(id,dest,sample?.[4][sample[3].indexOf(id)])
+   }
+   const next=team.indexOf(null)
+   activeSlot=next<0?dest:next
+   message=''
+   render()
+   announce(t('已上陣','Deployed')+' · '+roleName(dest))
+ }
+ function selectSeat(i){
+   activeSlot=i
+   for(const seat of root.querySelectorAll('[data-seat]'))seat.setAttribute('aria-pressed',+seat.dataset.seat===i)
+   for(const card of root.querySelectorAll('[data-slot]'))card.classList.toggle('showing',+card.dataset.slot===i)
+   for(const tab of root.querySelectorAll('.sqTabs button'))tab.setAttribute('aria-pressed',tab.dataset.do==='slot-'+i)
+   const hint=root.querySelector('#sqTarget')
+   if(hint)hint.textContent=roles(i)
+ }
+ function announce(s){
+   const live=root.querySelector('#sqAnnounce')
+   if(live)live.textContent=s
+ }
+ function seat(m,i){
+   const h=m&&byId.get(m.id),title=h?name(h):t('空位','Empty')
+   const label=esc(roles(i)+' · '+title+t('，點選或拖曳換位',', select or drag to exchange'))
+   const flag='<span class="sqFlag">'+roles(i)+'</span>'
+   const art=h?tileArt(h)+
+    '<span class="sqRank">'+mark(badges[state.o.unit])+h.grades[front[state.o.unit]]+'</span>'+
+    '<span class="sqFoot"><span class="sqStars" aria-label="'+m.star+'★">'+'★'.repeat(m.star)+'<span>'+'★'.repeat(5-m.star)+'</span></span>'+
+    '<span class="sqName"><small>Lv.'+m.lv+'</small>'+esc(title)+'</span></span>':
+    '<span class="sqVacancy"><b>＋</b>'+t('拖到此處','Drop here')+'</span>'
+   return '<div class="sqSeatBox">'+
+     button('seat-'+i,flag+art,'class="sqSeat" data-seat="'+i+'" data-id="'+(h?h.id:'')+'" aria-pressed="'+(activeSlot===i)+'" aria-label="'+label+'"')+
+     (h?button('out-'+i,'×','class="sqOut" title="'+esc(t('卸下','Remove ')+title)+'" aria-label="'+esc(t('卸下','Remove ')+title)+'"'):'')+
+     '</div>'
+ }
+ function stage(){
+   const team=state.team,filled=team.filter(Boolean).length
+   return '<div class="sqStage"><div class="sqField">'+
+     '<div class="sqBarHead"><h3>'+t('出戰部曲','Active squad')+' <small>'+filled+' / 3</small></h3><div class="sqActions">'+
+     button('undo',t('復原','Undo'),previous?'':'disabled')+
+     button('empty',t('清空','Clear'),filled?'':'disabled')+'</div></div>'+
+     '<div class="sqSeats">'+team.map(seat).join('')+'</div>'+
+     '<div class="sqTip">'+t('拖入武將換人，兩張卡互拖換位。','Drag in a general or drag one card onto another to swap.')+'</div>'+
+     '<div class="sqFormation">'+dropdown('unit',t('兵種','Unit'),front.map((a,i)=>[i,unitName(i)]))+
+     dropdown('tier',t('兵階','Tier'),first(1,5).map(i=>[i,t(i+' 階','Tier '+i)]))+
+     dropdown('type',t('兵種專精','Specialty'),[[0,t('一般'+unitName(state.o.unit),'Standard')],...(state.o.tier>=3?formations[slug[state.o.unit]].map((a,i)=>[i+1,a.title]):[])])+'</div>'+
+     '</div><div class="sqPool"><div class="sqBarHead"><h3>'+t('武將庫','Generals')+' <small id="sqCount"></small></h3>'+
+     '<small>'+t('點選上陣至 ','Tap to fill ')+'<b id="sqTarget">'+roles(activeSlot)+'</b></small></div>'+
+     '<div class="sqFilters"><input type="search" id="sqFind" aria-label="'+t('搜尋武將','Search generals')+'" placeholder="'+t('搜尋武將','Find a general')+'" autocomplete="off" value="'+esc(roster.query)+'">'+
+     '<select id="sqCamp" aria-label="'+t('篩選陣營','Filter faction')+'">'+optsList([['',t('全陣營','Faction')],...['魏','蜀','吳','群'].map(c=>[c,campName(c)])],roster.camp)+'</select>'+
+     '<select id="sqArm" aria-label="'+t('篩選擅長兵種','Filter preferred unit')+'">'+optsList([['',t('全兵種','Any unit')],...front.map((k,i)=>[k,unitName(i)])],roster.arm)+'</select></div>'+
+     '<div class="sqShelf" id="sqShelf"></div>'+
+     '<div class="sqPages">'+button('backpage','‹','aria-label="'+t('上一頁','Previous page')+'"')+'<span id="sqPage"></span>'+button('nextpage','›','aria-label="'+t('下一頁','Next page')+'"')+
+     button('unfilter',t('清除篩選','Clear filters'))+'</div></div></div><div class="sr" id="sqAnnounce" role="status"></div>'
+ }
+ function paintShelf(){
+   const wrap=root.querySelector('#sqShelf')
+   if(!wrap)return
+   const per=mobile.matches?12:18,q=normalize(roster.query.trim()).replaceAll(' ','')
+   const entries=all.filter(h=>(!roster.camp||roster.camp===h.camp)&&(!roster.arm||roster.arm===h.unit)&&
+     [h.name,h.en,...(h.aliases||[])].some(s=>normalize(s).replaceAll(' ','').includes(q)))
+   const grade=h=>h.grades[front[state.o.unit]]
+   entries.sort((a,b)=>'SABC'.indexOf(grade(a))-'SABC'.indexOf(grade(b)))
+   const pages=Math.max(1,Math.ceil(entries.length/per))
+   roster.page=Math.max(0,Math.min(roster.page,pages-1))
+   wrap.innerHTML=entries.slice(roster.page*per,(roster.page+1)*per).map(h=>{
+     const i=slotFor(h.id)
+     const label=esc(name(h)+' · '+campName(h.camp)+' · '+unitName(state.o.unit)+' '+grade(h)+(i>=0?' · '+roles(i):''))
+     return button('recruit-'+h.id,tileArt(h)+'<span class="sqBadges">'+mark(badges[state.o.unit])+grade(h)+'</span>'+
+       (i>=0?'<span class="sqDeployed">'+roles(i)+'</span>':'')+
+       '<span class="sqTileName">'+memberTag(h.id)+'</span>',
+       'class="sqToken'+(i>=0?' selected':'')+'" data-pool="'+h.id+'" aria-label="'+label+'" title="'+label+'"')
+   }).join('')||'<span class="sqNothing">'+t('找不到武將，請調整篩選。','No match. Try different filters.')+'</span>'
+   root.querySelector('#sqCount').textContent=entries.length
+   root.querySelector('#sqPage').textContent=(roster.page+1)+' / '+pages
+   root.querySelector('[data-do="backpage"]').disabled=roster.page===0
+   root.querySelector('[data-do="nextpage"]').disabled=roster.page===pages-1
+ }
+ function filterShelf(e){
+   const key=({sqFind:'query',sqCamp:'camp',sqArm:'arm'})[e.target.id]
+   if(!key)return
+   roster[key]=e.target.value
+   roster.page=0;paintShelf()
+ }
+ root.addEventListener('input',filterShelf)
+ root.addEventListener('change',filterShelf)
+ mobile.addEventListener('change',()=>{if(state)paintShelf()})
+
+ // Pointer capture makes the same drop targets usable by touch, mouse and pen.
+ const draggable='[data-pool], [data-seat][data-id]:not([data-id=""]), .sqPortrait, .sqTabs button'
+ function targetAt(x,y){
+   const node=document.elementFromPoint(x,y)?.closest('[data-seat],.sqSeatBox,.sqCard,.sqTabs button')
+   if(!node||!root.contains(node))return null
+   return node.classList.contains('sqSeatBox')?node.querySelector('[data-seat]'):node
+ }
+ function destination(node){
+   if(!node)return -1
+   return Number(node.dataset.seat??node.dataset.slot??node.dataset.do?.split('-')[1])
+ }
+ function cancelDrag(){
+   if(!drag)return
+   const d=drag
+   drag=null
+   if(d.ghost){
+     d.ghost.remove()
+     d.source.classList.remove('sqMoving')
+     d.over?.classList.remove('sqOver')
+     root.classList.remove('sqDragging')
+     releaseClick=performance.now()+360
+   }
+   if(d.source.hasPointerCapture(d.pointer))d.source.releasePointerCapture(d.pointer)
+ }
+ root.addEventListener('pointerdown',e=>{
+   if(!e.isPrimary||e.button!==0||drag)return
+   releaseClick=0
+   const source=e.target.closest(draggable)
+   if(!source)return
+   const id=Number(source.dataset.pool||source.dataset.id||state.team[+(source.dataset.do||'').split('-')[1]]?.id)
+   if(!byId.has(id))return
+   drag={source,id,pointer:e.pointerId,x:e.clientX,y:e.clientY}
+   source.setPointerCapture(e.pointerId)
+ })
+ root.addEventListener('pointermove',e=>{
+   if(!drag||drag.pointer!==e.pointerId)return
+   const d=drag
+   if(!d.ghost){
+     if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return
+     d.ghost=document.createElement('div')
+     d.ghost.className='sqGhost'
+     d.ghost.setAttribute('aria-hidden','true')
+     d.ghost.innerHTML=pic(byId.get(d.id))+'<span>'+memberTag(d.id)+'</span>'
+     document.body.append(d.ghost)
+     d.source.classList.add('sqMoving')
+     root.classList.add('sqDragging')
+   }
+   d.ghost.style.transform='translate3d('+e.clientX+'px,'+e.clientY+'px,0)'
+   const over=targetAt(e.clientX,e.clientY)
+   if(d.over!==over){
+     d.over?.classList.remove('sqOver')
+     d.over=over
+     over?.classList.add('sqOver')
+   }
+ },{passive:true})
+ root.addEventListener('pointerup',e=>{
+   if(!drag||drag.pointer!==e.pointerId)return
+   const {id,ghost}=drag
+   const slot=destination(targetAt(e.clientX,e.clientY))
+   cancelDrag()
+   if(!ghost)return
+   e.preventDefault()
+   if(slot>=0&&slotFor(id)!==slot)place(id,slot)
+ })
+ for(const event of ['lostpointercapture','pointercancel'])root.addEventListener(event,e=>{
+   if(drag?.pointer===e.pointerId)cancelDrag()
+ })
+ root.addEventListener('dragstart',e=>{if(e.target.closest(draggable))e.preventDefault()})
+ root.addEventListener('contextmenu',e=>{if(drag&&e.target.closest(draggable))e.preventDefault()})
+ root.addEventListener('click',e=>{
+   if(e.detail&&performance.now()<releaseClick){e.preventDefault();e.stopImmediatePropagation()}
+ },true)
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')cancelDrag()})
+ window.addEventListener('blur',cancelDrag)
+ window.addEventListener('hashchange',cancelDrag)
+ function edit(k,a){
+   if(k==='seat'){selectSeat(+a);return true}
+   if(k==='recruit'){place(+a,activeSlot);return true}
+   if(k==='empty'||k==='out'){
+     remember()
+     if(k==='empty'){state.team=[null,null,null];activeSlot=0}
+     else{state.team[+a]=null;activeSlot=+a}
+     render();return true
+   }
+   if(k==='undo'&&previous){
+     state.team=previous.team;activeSlot=previous.slot;previous=null;render();return true
+   }
+   if(k==='backpage'||k==='nextpage'){
+     roster.page+=k==='backpage'?-1:1
+     paintShelf();return true
+   }
+   if(k==='unfilter'){
+     Object.assign(roster,{camp:'',arm:'',query:'',page:0})
+     for(const key of ['sqCamp','sqArm','sqFind'])root.querySelector('#'+key).value=''
+     paintShelf();return true
+   }
+   return false
+ }
  function render(){
+   cancelDrag()
    const before=[...root.querySelectorAll('details[open]')].map(e=>e.id)
    const hadFocus=root.contains(document.activeElement),focused=document.activeElement.dataset
-   const o=state.o,m=measure(),c=m.combat, team=state.team
+   const o=state.o,m=full()?measure():null,c=m?.combat, team=state.team
    
-   const match=samples.findIndex(a=>a[2]===o.unit&&a[3].every((v,j)=>v===team[j].id))
+   const match=samples.findIndex(a=>a[2]===o.unit&&a[3].every((v,j)=>v===team[j]?.id))
    const selected=langIndex=>samples.map((s,i)=>button('preset-'+i,s[langIndex],'aria-pressed="'+(i===match)+'"')).join('')
-   root.innerHTML='<header class="sqHeader"><h2>'+t('編隊模擬器','Squad Simulator')+'</h2><div class="sqActions">'+button('share',t('複製編隊連結','Copy link'))+button('reset',t('重設','Reset'))+'</div></header>'+
+   root.innerHTML='<header class="sqHeader"><h2>'+t('編隊模擬器','Squad Simulator')+'</h2><div class="sqActions">'+button('war',t('匯入戰報','Import'),'title="'+t('在本機讀取 warmailn 的單場戰報或 JSON，不上傳檔案','Read a warmailn record or JSON locally. No file upload.')+'"')+'<input id="sqFile" type="file" hidden>'+button('share',t('複製連結','Copy link'),m?'':'disabled')+button('reset',t('重設','Reset'))+'</div></header>'+
    '<div class="sqSamples"><small>'+t('套用範例','Presets')+'</small>'+selected(+en)+'</div>'+
    '<div id="sqMessage" role="status">'+esc(message)+'</div>'+
-   '<div class="sqPanel">'+
-   '<div class="sqConfig">'+dropdown('unit',t('兵種','Unit'),front.map((a,i)=>[i,unitName(i)]))+
-    dropdown('tier',t('兵階','Tier'),first(1,5).map(i=>[i,t(i+' 階','Tier '+i)]))+
-    dropdown('type',t('兵種專精','Specialty'),[[0,t('一般'+unitName(o.unit),'Standard')],...(o.tier>=3?formations[slug[o.unit]].map((a,i)=>[i+1,a.title]):[])])+
-    dropdown('seconds',t('戰鬥時間','Duration'),[9,15,30,60,90,120,180,300].map(v=>[v,v+t(' 秒','s')]))+
+   stage()+
+   '<div class="sqPanel sqFight"><div class="sqConfig">'+
+    dropdown('seconds',t('戰鬥時間','Duration'),[...new Set([9,15,30,60,90,120,180,300,o.seconds])].sort((a,b)=>a-b).map(v=>[v,v+t(' 秒','s')]))+
     dropdown('targets',t('目標數','Targets'),first(1,5).map(v=>[v,v+t(' 隊','')]))+'</div>'+
    '<details id="sqAdjust"><summary>'+t('戰鬥設定 · 敵方屬性、觸發條件與科技','Combat settings · Enemy stats, conditions and research')+'</summary>'+settings()+'</details></div>'+
+   (!m?'<div class="sqIncomplete" role="status">'+t('再選 '+team.filter(v=>!v).length+' 位武將，即可試算傷害與防禦。','Choose '+team.filter(v=>!v).length+' more to calculate damage and defense.')+(pinned?button('restore',t('還原對照隊','Restore baseline')):'')+'</div>':
    '<div class="sqCompare"><span>'+t('即時試算','Live model')+' · '+(m.s.camp?campName(m.s.camp)+' × '+m.s.count+' '+t('攻防','ATK / DEF')+' '+plus(m.s.campPct):t('無陣營加成','No faction bonus'))+'</span><div class="sqActions">'+
    (pinned?button('restore',t('還原對照隊','Restore'))+button('unpin',t('清除對照','Clear')):button('pin',t('設為比較基準','Set baseline')))+'</div></div>'+
    (pinned?'<small class="sqPinned">'+t('比較基準　','Baseline · ')+pinned.state.team.map(h=>memberTag(h.id)).join(' / ')+' · '+unitName(pinned.state.o.unit)+' · '+pinned.state.o.seconds+'s · '+n(pinned.dps,1)+' DPS</small>':'')+
    metrics(m)+
-   '<div class="sqExplanation"><small>'+t('DPS 採用基準傷害，供同條件比較。未計敵防及實際戰損。','Benchmark damage for like-for-like comparisons. Enemy DEF and losses excluded.')+'</small>'+button('formula',t('看公式','Formula'))+'</div>'+
+   observedPanel(m)+comparePang(m,records[recordIndex])+
+   '<div class="sqExplanation"><small>'+t('DPS 供同條件比較，尚未還原伺服器傷害公式、敵防與戰損。','Benchmark damage for like-for-like comparisons. Enemy DEF and losses excluded.')+'</small>'+button('formula',t('看公式','Formula'))+'</div>'+
    (o.tier<3?'<p>'+t('特殊兵種從三階開放。','Specialties unlock at tier 3.')+'</p>':'')+
    (c.rows.some(r=>r.unavailable)?'<p class="sqAlert">'+t('呂蒙的技能係數尚未確認，只計基本屬性與普攻。','Lü Meng’s skill values are unavailable. Only stats and basic attacks are counted.')+'</p>':'')+
    '<div class="sqMini" hidden><span>DPS <b>'+n(m.dps,1)+'</b></span><span>'+t('係數','Coeff.')+' <b>'+n(m.coef,1)+'</b></span><span>'+t('常駐防禦','DEF')+' <b>'+n(m.def)+'%</b></span></div>'+
    '<div class="sqTabs">'+team.map((h,i)=>button('slot-'+i,pic(byId.get(h.id))+'<small>'+roles(i)+'</small>'+memberTag(h.id),'aria-pressed="'+(i===activeSlot)+'"')).join('')+'</div>'+
    '<div class="sqCards">'+m.members.map((v,i)=>card(v,i,c.rows[i])).join('')+'</div>'+
-   '<div class="sqPanel sqReport">'+dashboard(m)+
+   '<div class="sqPanel sqReport">'+dashboard(m)+timeline(c)+
    (c.notes.length?'<div class="sqNotes">'+c.notes.map(k=>'<p>'+esc(t(k.zh,k.en))+'</p>').join('')+'</div>':'')+
-   c.rows.map(skillDetail).join('')+method()+'</div>'+
+   c.rows.map(skillDetail).join('')+method()+'</div>')+
    '<dialog id="sqDialog" aria-labelledby="sqDialogLabel"></dialog>'
+   paintShelf()
    for(const k of before){const d=root.querySelector('#'+k);if(d)d.open=true}
    floatMetrics()
    if(hadFocus){
-     const key=focused.key?'key':focused.do?'do':null
+     const key=focused.key?'key':focused.fast?'fast':focused.do?'do':null
      if(key)root.querySelector('[data-'+key+'="'+focused[key]+'"]')?.focus({preventScroll:true})
    }
  }
@@ -344,8 +730,10 @@ const squadSim=(()=>{
    modal.onclick=e=>{if(e.target===modal&&(e.clientX<modal.getBoundingClientRect().left||e.clientX>modal.getBoundingClientRect().right||e.clientY<modal.getBoundingClientRect().top||e.clientY>modal.getBoundingClientRect().bottom))modal.close()}
  }
  root.addEventListener('change',e=>{
-   const key=e.target.dataset.key
+   if(e.target.id==='sqFile'){importRecord(e.target.files[0]);return}
+   const key=e.target.dataset.key||e.target.dataset.fast
    if(!key)return
+   if(key==='record'){loadRecord(+e.target.value);return}
    const el=e.target
    message=''
    if(/^h[012]\./.test(key)){
@@ -359,7 +747,7 @@ const squadSim=(()=>{
      if(typeof rule==='boolean')state.o[key]=el.checked
      else if(el.value!==''&&valid(+el.value,...rule.slice(1)))state.o[key]=+el.value
      else{el.value=state.o[key];message=t('請輸入範圍內的數值。','Use a value within the indicated range.')}
-     if(key==='unit')state.o.type=state.o.tier<3?0:[2,1,1][state.o.unit]
+     if(key==='unit'){roster.page=0;state.o.type=state.o.tier<3?0:[2,1,1][state.o.unit]}
      if(state.o.tier<3)state.o.type=0
    }
    render()
@@ -369,25 +757,23 @@ const squadSim=(()=>{
    if(!btn)return
    const [k,a,b]=btn.dataset.do.split('-')
    message=''
+   if(edit(k,a))return
    if(k==='retry'){show(loadedHash);return}
    if(k==='pick'){picker(+a);return}
    if(k==='close'){root.querySelector('dialog').close();return}
-   if(k==='slot'){activeSlot=+a}
+   if(k==='slot'){selectSeat(+a);return}
    if(k==='hero'){
      root.querySelector('dialog').close()
-     const slot=+a,known=samples.find(s=>s[4]&&s[3].includes(+b))
-     state.team[slot]=inputHero(+b,slot,known?.[4]?.[known[3].indexOf(+b)])
-     activeSlot=slot
+     place(+b,+a);return
    }
-   if(k==='swap'){
-     const team=state.team
-     ;[team[+a],team[+b]]=[team[+b],team[+a]]
-     activeSlot=+b
-   }
-   if(k==='preset')preset(+a)
-   if(k==='reset'){state=null;pinned=null;preset(0)}
+   if(k==='swap'){place(state.team[+a].id,+b);return}
+   if(k==='war'){root.querySelector('#sqFile').click();return}
+   if(k==='forget'){clearRecords();render();return}
+   if(k==='loadrecord'){loadRecord(recordIndex);return}
+   if(k==='preset'){clearRecords();state.o.critBonus=0;state.o.pangNpc=false;previous=null;roster.page=0;preset(+a)}
+   if(k==='reset'){clearRecords();state=null;pinned=null;archive.clear();previous=null;Object.assign(roster,{camp:'',arm:'',query:'',page:0});preset(0)}
    if(k==='pin')pinned={...measure(),state:structuredClone(state)}
-   if(k==='restore')state=structuredClone(pinned.state)
+   if(k==='restore'){state=structuredClone(pinned.state);previous=null}
    if(k==='unpin')pinned=null
    if(k==='share'){
      const url=location.href.split('#')[0]+encode()
@@ -400,4 +786,3 @@ const squadSim=(()=>{
  })
  return {link,show}
 })()
-

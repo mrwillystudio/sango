@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><link rel="icon" type="image/png" href="/heroes/mark/shu.png"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="策定九州 S2 凌空對決、S3 漢魏爭鋒、S4 群英並起與後續劇本攻略，含戰意技、羈絆試算、武魄特技與登壇拜將，查打地等級、開荒配隊、武將、兵書覺醒及逐級係數、行軍地圖與破軍、濟世、詭謀、玄工的 52 個技能點法，比較九種特殊兵種與配將，模擬武將天賦與三人編隊，試算 DPS、傷害係數與防禦加成。"><meta name="version" content="sango-guide-20261230.20"><title>九州攻略誌 · 三國群英傳：策定九州</title>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><link rel="icon" type="image/png" href="/heroes/mark/shu.png"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="策定九州 S2 凌空對決、S3 漢魏爭鋒、S4 群英並起與後續劇本攻略，含戰意技、羈絆試算、武魄特技與登壇拜將，查打地等級、開荒配隊、武將、兵書覺醒及逐級係數、行軍地圖與破軍、濟世、詭謀、玄工的 52 個技能點法，比較九種特殊兵種與配將，模擬武將天賦與三人編隊，試算 DPS、傷害係數與防禦加成。"><meta name="version" content="sango-guide-20261230.21"><title>九州攻略誌 · 三國群英傳：策定九州</title>
 <style>
 /* Shared frame */
 :root{color-scheme:dark;--g:#f2ce8d;--l:#345050;--ink:#f6efdd;--sub:#b1cbc2;--paper:#162b2d;--serif:"Noto Serif TC","Songti TC",serif}
@@ -376,7 +376,7 @@ html:lang(en) #guide .line{row-gap:4px}
 <link rel="stylesheet" href="/opening.css?v=16">
 <link rel="stylesheet" href="/heroes/appoint.css?v=18">
 <link rel="stylesheet" href="/seasons.css?v=19">
-<link rel="stylesheet" href="/sim.css?v=20">
+<link rel="stylesheet" href="/sim.css?v=21">
 </head><body>
 <a class="skip" href="#main">跳至主內容</a>
 <div id="dock">
@@ -567,7 +567,7 @@ html:lang(en) #guide .line{row-gap:4px}
 <script src="/season-common.js?v=19"></script>
 <script src="/season-future.js?v=19"></script>
 <script src="/seasons.js?v=19"></script>
-<script src="/sim.js?v=20"></script>
+<script src="/sim.js?v=21"></script>
 <script>
 function icon(key){
  return '<img class="glyph" width="32" height="32" alt="" src="data:image/png;base64,'+gameIcons[key]+'">'
@@ -816,7 +816,7 @@ function buildCatalog(){
  cards.length=0
  el('cardList').replaceChildren()
  for(const a of el('links').querySelectorAll('a')){
-  const extra=a.hash==='#sim'?'DPS 模擬器 編隊 配隊 傷害 兵書 技能 星數 試算 係數 攻擊 防禦 calculator simulator squad damage defense skill bonus':a.hash==='#alliance'?'進攻 防守 人數 比例 活躍 職業 計算器 attack defense calculator allocation':
+  const extra=a.hash==='#sim'?'DPS 模擬器 編隊 配隊 自由搭配 拖曳 換將 拖拉 drag drop 傷害 兵書 技能 星數 試算 係數 攻擊 防禦 calculator simulator squad damage defense skill bonus':a.hash==='#alliance'?'進攻 防守 人數 比例 活躍 職業 計算器 attack defense calculator allocation':
    a.hash==='#talent'?[...zhTalentNames,...enTalentNames,...zhModes,...enModes,'模擬'].join(' '):''
   const zh=Object.keys(guideEN).find(key=>guideEN[key]===a.textContent)||a.textContent
   addEntry(a.textContent,a.getAttribute('href'),extra,zh+' '+guideEN[zh])
@@ -1067,4 +1067,3 @@ refreshLanguage()
 
 
 </script></body></html>
-
