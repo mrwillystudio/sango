@@ -492,18 +492,62 @@ const squadSim=(()=>{
    const live=root.querySelector('#sqAnnounce')
    if(live)live.textContent=s
  }
+ // Keep the rating beside the drag handle, so a star is a native button
+ // with independent focus, touch, and click behavior.
+ function starRow(m,i,title){
+   const label=t(title+'目前 '+m.star+' 星，點選星數，再點同一顆歸零',
+     title+' · '+m.star+' stars. Select a rating, or press the current rating to reset.')
+   return '<div class="sqStars" role="group" data-current="'+m.star+'" aria-label="'+esc(label)+'">'+
+     first(1,5).map(rank=>{
+       const current=rank===m.star
+       const action=current?t('再點一次歸零','Press again to reset'):t('點選設定','Set rating')
+       return button('star-'+i+'-'+rank,'★','class="sqStar'+(rank<=m.star?' lit':'')+
+         '" data-star="'+rank+'" aria-pressed="'+current+'" aria-label="'+esc(title+' · '+rank+'★ · '+action)+'"')
+     }).join('')+'</div>'
+ }
+ function previewStars(el){
+   const row=el.parentElement,rank=+el.dataset.star,current=+row.dataset.current
+   if(row.dataset.preview===String(rank))return
+   for(const star of row.children){
+     const k=+star.dataset.star
+     star.classList.toggle('lit',k<=rank)
+     star.classList.toggle('pending',k<=rank && (rank<current||k>current))
+   }
+   row.dataset.preview=rank
+ }
+ function restoreStars(row){
+   if(!row?.hasAttribute('data-preview'))return
+   for(const star of row.children){
+     star.classList.toggle('lit',+star.dataset.star<=+row.dataset.current)
+     star.classList.remove('pending')
+   }
+   delete row.dataset.preview
+ }
+ root.addEventListener('pointermove',e=>{
+   if(drag||e.pointerType==='touch'||e.buttons)return
+   const el=e.target.closest('[data-star]')
+   if(el)previewStars(el)
+ },{passive:true})
+ root.addEventListener('pointerout',e=>{
+   const row=e.target.closest('.sqStars')
+   if(row&&!row.contains(e.relatedTarget))restoreStars(row)
+ })
+ root.addEventListener('focusin',e=>{
+   if(e.target.matches('[data-star]:focus-visible'))previewStars(e.target)
+ })
+ root.addEventListener('focusout',e=>restoreStars(e.target.closest('.sqStars')))
  function seat(m,i){
    const h=m&&byId.get(m.id),title=h?name(h):t('空位','Empty')
    const label=esc(roles(i)+' · '+title+t('，點選或拖曳換位',', select or drag to exchange'))
    const flag='<span class="sqFlag">'+roles(i)+'</span>'
-   const art=h?tileArt(h)+
-    '<span class="sqRank">'+mark(badges[state.o.unit])+h.grades[front[state.o.unit]]+'</span>'+
-    '<span class="sqFoot"><span class="sqStars" aria-label="'+m.star+'★">'+'★'.repeat(m.star)+'<span>'+'★'.repeat(5-m.star)+'</span></span>'+
-    '<span class="sqName"><small>Lv.'+m.lv+'</small>'+esc(title)+'</span></span>':
-    '<span class="sqVacancy"><b>＋</b>'+t('拖到此處','Drop here')+'</span>'
+   const art=h?tileArt(h):'<span class="sqVacancy"><b>＋</b>'+t('拖到此處','Drop here')+'</span>'
    return '<div class="sqSeatBox">'+
      button('seat-'+i,flag+art,'class="sqSeat" data-seat="'+i+'" data-id="'+(h?h.id:'')+'" aria-pressed="'+(activeSlot===i)+'" aria-label="'+label+'"')+
-     (h?button('out-'+i,'×','class="sqOut" title="'+esc(t('卸下','Remove ')+title)+'" aria-label="'+esc(t('卸下','Remove ')+title)+'"'):'')+
+     (h?'<div class="sqFoot"><div class="sqToolLine">'+
+       '<span class="sqRank">'+mark(badges[state.o.unit])+h.grades[front[state.o.unit]]+'</span>'+
+       button('out-'+i,'×','class="sqOut" title="'+esc(t('卸下','Remove ')+title)+'" aria-label="'+esc(t('卸下','Remove ')+title)+'"')+
+       '</div>'+starRow(m,i,title)+
+       '<span class="sqName"><small>Lv.'+m.lv+'</small>'+esc(title)+'</span></div>':'')+
      '</div>'
  }
  function stage(){
@@ -513,7 +557,7 @@ const squadSim=(()=>{
      button('undo',t('復原','Undo'),previous?'':'disabled')+
      button('empty',t('清空','Clear'),filled?'':'disabled')+'</div></div>'+
      '<div class="sqSeats">'+team.map(seat).join('')+'</div>'+
-     '<div class="sqTip">'+t('拖入武將換人，兩張卡互拖換位。','Drag in a general or drag one card onto another to swap.')+'</div>'+
+     '<div class="sqTip">'+t('拖曳換將或換位，點星星調整，再點同一顆歸零。','Drag to swap. Tap a star to set it, tap it again to reset.')+'</div>'+
      '<div class="sqFormation">'+dropdown('unit',t('兵種','Unit'),front.map((a,i)=>[i,unitName(i)]))+
      dropdown('tier',t('兵階','Tier'),first(1,5).map(i=>[i,t(i+' 階','Tier '+i)]))+
      dropdown('type',t('兵種專精','Specialty'),[[0,t('一般'+unitName(state.o.unit),'Standard')],...(state.o.tier>=3?formations[slug[state.o.unit]].map((a,i)=>[i+1,a.title]):[])])+'</div>'+
@@ -634,7 +678,18 @@ const squadSim=(()=>{
  document.addEventListener('keydown',e=>{if(e.key==='Escape')cancelDrag()})
  window.addEventListener('blur',cancelDrag)
  window.addEventListener('hashchange',cancelDrag)
- function edit(k,a){
+ function edit(k,a,b){
+   if(k==='star'){
+     const hero=state.team[+a]
+     if(!hero||!valid(+b,1,5))return true
+     remember()
+     hero.star=hero.star===+b?0:+b
+     if(full())activeSlot=+a
+     render()
+     restoreStars(document.activeElement.closest('.sqStars'))
+     announce(roleName(+a)+' · '+hero.star+t(' 星',' stars'))
+     return true
+   }
    if(k==='seat'){selectSeat(+a);return true}
    if(k==='recruit'){place(+a,activeSlot);return true}
    if(k==='empty'||k==='out'){
@@ -757,7 +812,7 @@ const squadSim=(()=>{
    if(!btn)return
    const [k,a,b]=btn.dataset.do.split('-')
    message=''
-   if(edit(k,a))return
+   if(edit(k,a,b))return
    if(k==='retry'){show(loadedHash);return}
    if(k==='pick'){picker(+a);return}
    if(k==='close'){root.querySelector('dialog').close();return}

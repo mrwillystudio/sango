@@ -162,15 +162,21 @@ html:lang(en) .sqBio strong{font-size:19px;letter-spacing:0;line-height:1.18}
 #sim .sqSeat .sqPhoto+img,#sim .sqToken .sqPhoto+img{position:absolute;top:3%;left:3%;width:20%;max-width:27px;filter:drop-shadow(0 2px 2px #101415aa)}
 .sqFlag{position:absolute;right:4%;top:0;padding:7px 4px 12px;background:linear-gradient(#145083,#173e65ed);color:#c3edff;font:700 15px/1.25 var(--serif);writing-mode:vertical-rl;letter-spacing:2px;clip-path:polygon(0 0,100% 0,100% 100%,50% 88%,0 100%);text-shadow:0 1px 2px #032336}
 html:lang(en) .sqFlag{font:600 12px/1 system-ui;letter-spacing:.02em;clip-path:none;border-radius:0 0 4px 4px;padding:5px}
-.sqFoot{position:absolute;inset:auto 0 0;display:flex;align-items:center;flex-direction:column;padding:24% 0 6%;background:linear-gradient(transparent,#0e1412d9 47%,#251c10ed 78%,#895a1a);font-family:var(--serif);text-shadow:0 1px 4px #271c07}
+.sqFoot{position:absolute;inset:auto 1px 1px;border-radius:0 0 13px 4px;pointer-events:none;user-select:none;text-align:center;color:#ffe3a0;display:flex;align-items:center;flex-direction:column;padding:24% 0 6%;background:linear-gradient(transparent,#0e1412d9 47%,#251c10ed 78%,#895a1a);font-family:var(--serif);text-shadow:0 1px 4px #271c07}
 .sqName{font-weight:700;font-size:clamp(16px,1.42vw,21px);line-height:1.35}
 .sqName small{color:#f5dda6;font:500 12px system-ui;margin-right:6px}
-.sqStars{color:#ffc650;font:16px/1.5 system-ui;letter-spacing:.1em}
-.sqStars span{color:#9ba1a09e}
+.sqStars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,112px);pointer-events:auto;font-size:17px}
+#sim .sqStar{display:grid;place-items:center;padding:0;min-width:0;height:26px;background:none;border:0;border-radius:4px;font:normal 1em/1 system-ui,sans-serif;letter-spacing:0;color:#929a97;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-shadow:0 1px 3px #15100b}
+#sim .sqStar.lit{color:#ffc650}
+#sim .sqStar.pending{opacity:.55}
+#sim .sqStar:focus-visible{outline:2px solid #ffe3a0;outline-offset:-1px}
+.sqToolLine{position:relative;height:0;width:100%;--rating-gap:clamp(6px,1vw,15px)}
+.sqSeat.sqMoving+.sqFoot{opacity:.44}
+#sim.sqDragging .sqStars{pointer-events:none}
 .sqRank,.sqBadges{position:absolute;display:flex;align-items:center;gap:2px;font:600 14px/1.2 system-ui;background:#122220cb;color:#ffe3a0;border-radius:4px;padding:2px 4px;text-shadow:0 1px 2px #000}
-.sqRank{bottom:34%;left:4%}
+.sqRank{bottom:var(--rating-gap);left:4%}
 .sqRank img,.sqBadges img{width:15px;max-height:17px;object-fit:contain}
-#sim .sqOut{position:absolute;bottom:34%;right:4%;background:#071618cc;color:#f7e6ca;line-height:1;font-size:18px;border-radius:50%;width:24px;height:24px;padding:0;border:1px solid #f0dfb774;cursor:pointer}
+#sim .sqOut{position:absolute;pointer-events:auto;bottom:var(--rating-gap);right:4%;background:#071618cc;color:#f7e6ca;line-height:1;font-size:18px;border-radius:50%;width:24px;height:24px;padding:0;border:1px solid #f0dfb774;cursor:pointer}
 #sim .sqSeat[data-id=""]{background:linear-gradient(150deg,#253a36,#142b2a);border:1px dashed #a08d66;cursor:pointer}
 .sqVacancy{display:flex;flex-direction:column;align-items:center;color:#bdcebf;font-size:14px;gap:4px}
 .sqVacancy b{font:300 36px/1.2 system-ui}
@@ -230,7 +236,7 @@ html:lang(en) .sqName small{display:block;margin:0;font-size:11px}
  #sim .sqToken{min-height:0}
  .sqTip{margin:7px 0;font-size:12px}.sqFlag{font-size:13px}
  #sim .sqBarHead h3{font-size:16px}.sqName{font-size:16px}
- .sqStars{font-size:14px}.sqName small{font-size:11px;margin-right:3px}
+ .sqStars{font-size:16px}#sim .sqStar{height:24px}.sqName small{font-size:11px;margin-right:3px}
  .sqRank{left:2%;font-size:12px}.sqRank img{width:12px}
  #sim .sqFilters :is(input[type=search],select){font-size:16px}
  .sqFilters{margin:6px 0 9px;grid-template-columns:1.4fr 1fr 1fr}
@@ -246,14 +252,14 @@ html:lang(en) .sqName small{display:block;margin:0;font-size:11px}
 @media(max-width:480px){
  .sqBadges img{display:none}.sqTileName{font-size:12px}.sqDeployed{font-size:10px}
  .sqBarHead small{font-size:12px}
- html:lang(en) .sqTileName{font-size:10px}html:lang(en) .sqStars{font-size:12px}
+ html:lang(en) .sqTileName{font-size:10px}
  html:lang(en) .sqName{font-size:12px}html:lang(en) .sqFlag{font-size:10px}
  html:lang(en) .sqFormation select{font-size:14px!important}
  html:lang(en) #sim .sqFight .sqConfig label{display:block}
 }
 @media(max-width:365px){
  .sqTip{font-size:11px}.sqSeats{gap:7px}
- .sqStars{font-size:12px}.sqName{font-size:14px}.sqName small{font-size:10px}
+ .sqStars{font-size:14px}#sim .sqStar{height:24px}.sqName{font-size:14px}.sqName small{font-size:10px}
  .sqTileName{font-size:11px}
  #sim .sqFight .sqConfig label{display:block}
  #sim .sqFormation select,#sim .sqFilters :is(input[type=search],select){font-size:14px}
