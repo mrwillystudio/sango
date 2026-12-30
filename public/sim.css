@@ -410,3 +410,36 @@ html:lang(en) .sqName small{display:block;margin:0;font-size:11px}
  #sim .sqSide h4{font-size:15px}
  #sim .sqSide small{font-size:12px}
 }
+
+/* V25 · scenario inputs and frozen report comparisons */
+#sim .sqVersion{display:inline-block;padding:2px 7px;color:var(--g);font:600 12px/1.35 system-ui;background:#3b3f2d;border:1px solid #776241;border-radius:5px;vertical-align:middle}
+#sim .sqScenario{flex:1 0 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));align-items:end;gap:12px}
+#sim .sqScenario label{min-width:0}
+#sim .sqScenario input,#sim .sqScenario select{width:100%}
+#sim .sqEstimate{display:grid;align-content:center;gap:2px;padding:7px 13px;border-radius:7px;border-left:3px solid #daaf68;background:linear-gradient(112deg,#414431,#213e39)}
+#sim .sqEstimate small{color:#e5e8d1;font-size:14px}
+#sim .sqEstimate b{font:650 23px/1.2 system-ui;color:var(--g);overflow-wrap:anywhere}
+#sim .sqUptime{flex:1 0 100%;border-bottom:1px solid var(--ed);padding:0 0 9px;margin:6px 0 8px}
+#sim .sqScore{margin:10px 0;padding:11px 14px 13px;border-radius:8px;background:#102628;color:#d3e4dc}
+#sim .sqScore>b{font-size:15px;color:var(--mint)}
+#sim .sqScore>.sqData td:nth-child(2){color:var(--g);font-weight:600}
+#sim .sqScore>.sqData td:last-child{color:var(--mint);font-weight:600}
+#sim .sqScore details{margin:0 0 6px}
+#sim .sqScore .sqData :is(th,td):first-child{width:25%}
+#sim .sqExtraDef{margin-top:9px}
+#sim .sqExtraDef .sqCapacity{display:flex;gap:10px;flex-wrap:wrap}
+#sim .sqExtraDef label{flex:1 1 95px;max-width:220px}
+#sim #sqTargets{overflow-x:auto}
+#sim #sqTargets .sqData{min-width:0}
+#sim #sqTargets .sqData :is(th,td):first-child{width:20%}
+@media(max-width:760px){
+ #sim .sqScenario{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 9px}
+ #sim .sqEstimate:last-child:nth-child(odd){grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+ #sim .sqScenario :is(input,select){font-size:14px;padding-inline:5px}
+ #sim .sqEstimate{padding:5px 9px}
+ #sim .sqEstimate b{font-size:19px}
+ #sim .sqScore{padding:9px 6px}
+ #sim #sqTargets .sqData :is(td,th){font-size:11px;padding:6px 1px;line-height:1.35}
+ #sim #sqTargets .sqData th{vertical-align:bottom}
+ #sim .sqScore .sqData :is(th,td){padding:6px 1px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+}

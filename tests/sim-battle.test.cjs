@@ -75,7 +75,7 @@ test('Timeline agrees with every lineup total including delayed hits, depletion 
     const h=squad([id,ids[(i+19)%ids.length],ids[(i+31)%ids.length]],j?50:1)
     for(const m of h){m.star=j;m.book=j?5:-1}
     const params={...opts,seconds,unit:['盾','弓','騎'][j%3],pressure:j===2?50000:300,
-      guard:j*5,targets:j||1,stacks:4,rider:j===4,chain:true,opening:j/10,interval:j===1?1.1:3,
+      guard:j*5,targets:j||1,def2:15,def3:200,def4:0,def5:500,stacks:4,rider:j===4,chain:true,opening:j/10,interval:j===1?1.1:3,
       basicInterval:j===5?.1:1.3,start:13000,attributeScale:j===5,aimed:j===1,
       duel:{incoming:.7,outgoing:1.1,enemyRanged:!!(j%2)}}
     const c=engine.run(h,params,details)
@@ -88,4 +88,18 @@ test('Timeline agrees with every lineup total including delayed hits, depletion 
     assert.ok(c.trace.every(z=>z.left>=0&&z.left<=params.start&&(z.initial>0||z.normal+z.skill===0)))
     assert.ok(c.events.every(e=>e.t<=c.alive))
   }
+})
+
+test('Secondary DEF affects splash, not primary attacks or raw coefficients',()=>{
+  const args={targets:3,rider:true,pressure:0}
+  const uniform=run(args),weak=run({...args,def2:0}),strong=run({...args,def2:300})
+  near(uniform.dps,run({...args,def2:100,def3:-1}).dps)
+  near(run().dps,run({def2:0,def3:300}).dps)
+  assert.ok(strong.dps<uniform.dps&&uniform.dps<weak.dps)
+  near(strong.coefficient,weak.coefficient)
+  near(strong.basicDps,weak.basicDps)
+  near(strong.rows[0].dps,weak.rows[0].dps)
+  assert.ok(strong.rows[2].skillDps<weak.rows[2].skillDps)
+  assert.ok(strong.extra<weak.extra)
+  near(strong.trace.reduce((s,x)=>s+x.normal+x.skill,0)/opts.seconds,strong.dps)
 })

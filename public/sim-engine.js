@@ -126,6 +126,31 @@ globalThis.simEngine = (() => {
     // and deferred hits. Only the aggregate at each second needs scaling.
     const vector=()=>new Float64Array(seconds+1)
     const bins=rows.map(()=>({normal:vector(),skill:vector(),casts:vector(),crit:vector(),heals:vector(),lowHp:vector()}))
+    const foe=cap(opts.enemyDef,0,1000)
+    // Preserve raw coefficients. Track only the difference from giving every
+    // target the primary DEF. This ratio is independent of troop strength.
+    const side=[]
+    for(let j=1;j<targets;j++){
+      const d=opts['def'+(j+1)]
+      if(!(d>=0)||d===foe)continue
+      const ratio=k=>[-1,0,1].map(edge=>response(15000,d,k,edge)/response(15000,foe,k,edge)-1)
+      side.push({j,basic:ratio('basic'),skill:ratio('skill')})
+    }
+    const deltas=()=>[vector(),vector(),vector()]
+    if(side.length)for(const bin of bins){
+      bin.sideSkill=deltas()
+      bin.sideBasic=deltas()
+      bin.sideCrit=vector()
+    }
+    function splash(bin,t,kind,hits,each,critical=0){
+      for(const d of side){
+        if(d.j>=hits)continue
+        const v=typeof each==='function'?each(d.j):each
+        const delta=kind==='basic'?bin.sideBasic:bin.sideSkill
+        for(let k=0;k<3;k++)delta[k][t]+=v*d[kind][k]
+        if(critical)bin.sideCrit[t]+=v*critical*d.skill[1]
+      }
+    }
     const tick=t=>Math.min(seconds,Math.max(1,Math.ceil(t-1e-9)))
     const duel=opts.duel||{incoming:1,outgoing:1,enemyRanged:false}
     const auto=opts.autoSupport!==false
@@ -410,6 +435,7 @@ globalThis.simEngine = (() => {
 
       if(id===1074)crit+=proc(Math.min(stacks,x(4,4))*x(4,1))*pct(x(4,2))
       // Skill 2233 affects all enemies hit. Assume the same ordered targets.
+      const one=extra?collateral/extra:0
       if(extra && sun>=0 && collateral)
         collateral*=1+pct(sunTaken(t))*Math.min(extra,Math.max(0,nHits(sun)-1))/extra
       const boosted=skillBoost(i,t), taken=vulnerability(t), direct=(main*taken+collateral)*boosted
@@ -419,6 +445,13 @@ globalThis.simEngine = (() => {
       const mean=plain+critDelta*critHit
       const bin=bins[i],sec=tick(t)
       bin.skill[sec]+=weight*(direct*crit+critDelta*critHit)
+      if(side.length){
+        const bonus=i===0?pct(critBonus)*critHit:0
+        const mult=weight*boosted*(crit+bonus)
+        const share=i===0&&pang?bonus/(crit+bonus):0
+        if(one)splash(bin,sec,'skill',n,j=>one*mult*(sun>=0&&j<nHits(sun)?1+pct(sunTaken(t)):1),share)
+        if(id===1074&&x(6,1))splash(bin,sec,'skill',x(6,1),x(6,2)*taken*mult,share)
+      }
       if(id===1004||id===1076)bin.lowHp[sec]+=weight*(id===1004?x(3,2):x(1,6))*taken*boosted*(crit+(i===0?pct(critBonus)*critHit:0))
       for(const [offset,amount] of delayed)bin.skill[tick(t+offset)]+=weight*amount*boosted
       if(i===0 && pang)bin.crit[sec]+=weight*critDelta*critHit
@@ -480,6 +513,8 @@ globalThis.simEngine = (() => {
       if(id===1016||id===2023||id===2028){
         const slot=id===2023?3:2, k=id===1016?2:1
         extra+=Math.min(targets-1,x(slot,k))*x(slot,k+1)
+        if(side.length)splash(bins[i],tick(t),'basic',1+x(slot,k),
+          basic*(1+pursuitHits)*(1+pct(bonus))*x(slot,k+1)/10*crit*vulnerability(t))
       }
       return (1+pursuitHits)*(1+pct(bonus))*(1+extra/10)*crit*vulnerability(t)
     }
@@ -508,7 +543,11 @@ globalThis.simEngine = (() => {
         }
         if(row.id===1022&&v(i,3,2)>0&&v(i,4,2)>0){
           const triggers=Math.floor(seconds/v(i,3,2))
-          for(let k=1;k<=triggers;k++)bins[i].skill[tick(k*v(i,3,2))]+=Math.min(v(i,4,1),targets)*v(i,4,2)*skillBoost(i,k*v(i,3,2))
+          for(let k=1;k<=triggers;k++){
+            const when=k*v(i,3,2), amount=v(i,4,2)*skillBoost(i,when)
+            bins[i].skill[tick(when)]+=Math.min(v(i,4,1),targets)*amount
+            if(side.length)splash(bins[i],tick(when),'skill',v(i,4,1),amount)
+          }
           note('張角兵書假設每次護盾週期結束時觸發。','Zhang Jiao’s book is modeled at the end of each shield cycle.')
         }
       }
@@ -524,7 +563,6 @@ globalThis.simEngine = (() => {
     const end=opts.endCount>=0?cap(opts.endCount,0,999999):start
     const replay=!!opts.byCount
     const pressure=replay?0:cap(opts.pressure,0,99999)
-    const foe=cap(opts.enemyDef,0,1000)
     const passiveDef=teamDefs()
     const periodZ=canHeal?val(1022,3,2):0
     let left=start, reserve=replay?0:cap(opts.shield,0,999999)
@@ -575,6 +613,7 @@ globalThis.simEngine = (() => {
         const ramp=opts.aimed?1+.003*Math.min(t,10):1
         const out=attack*duel.outgoing*ramp
         const basicMult=out*normalFactor, skillMult=out*scale*skillFactor
+        const sideN=[0,0,0],sideS=[0,0,0]
         for(const [i,row] of rows.entries()){
           const bin=bins[i]
           let coefficient=bin.skill[t]
@@ -584,25 +623,34 @@ globalThis.simEngine = (() => {
           row.coefficient+=coefficient
           normal+=bin.normal[t]
           skill+=coefficient*scale
-          row.basicDps+=bin.normal[t]*basicMult/seconds
-          row.skillDps+=coefficient*skillMult/seconds
-          critDmg+=bin.crit[t]*skillMult
+          if(side.length)for(let k=0;k<3;k++){
+            sideN[k]+=bin.sideBasic[k][t]
+            sideS[k]+=bin.sideSkill[k][t]*scale
+          }
+          row.basicDps+=(bin.normal[t]+(bin.sideBasic?.[1][t]||0))*basicMult/seconds
+          row.skillDps+=(coefficient+(bin.sideSkill?.[1][t]||0))*skillMult/seconds
+          critDmg+=(bin.crit[t]+(bin.sideCrit?.[t]||0))*skillMult
           if(healers)heals+=bin.heals[t]*levy+(row.id===1010?coefficient*skillMult*pct(val(1010,1,1)):0)
         }
         if(bins[0]?.skill[t])leadHits++
         if(opts.rider&&t%9===0){
           skill+=210*scale
-          rider+=210*skillMult
+          // Charge damage is divided among up to five targets.
+          const split=side.map(d=>d.skill)
+          const adjustment=k=>210/targets*sum(split,r=>r[k])
+          for(let k=0;k<3;k++)sideS[k]+=adjustment(k)*scale
+          rider+=(210+adjustment(1))*skillMult
         }
         if(!roll){
           for(const edge of [-1,1]){
-            const estimate=out*(normal*response(left,foe,'basic',edge)+skill*response(left,foe,'skill',edge))
+            const estimate=out*((normal+sideN[edge+1])*response(left,foe,'basic',edge)+
+              (skill+sideS[edge+1])*response(left,foe,'skill',edge))
             if(edge<0)low+=estimate
             else high+=estimate
           }
         }
-        normal*=basicMult
-        skill*=out*skillFactor
+        normal=(normal+sideN[1])*basicMult
+        skill=(skill+sideS[1])*out*skillFactor
         if(replay){
           left=start+(end-start)*t/seconds
         }else{

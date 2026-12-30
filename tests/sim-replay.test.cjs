@@ -1,0 +1,87 @@
+// Synthetic inputs only. No user battle reports are bundled.
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const path=require('node:path')
+const fs=require('node:fs')
+const vm=require('node:vm')
+const read=name=>fs.readFileSync(path.join(__dirname,'../public',name),'utf8')
+const space=vm.createContext({document:{getElementById:()=>({})},window:{},en:false,
+  details:JSON.parse(read('heroes/details.json')),structuredClone})
+const entry=read('sim.js').split(' async function importRecord(')[0]+
+  ' detail=details;return {parseWarMail,defaults,measure,forecastKills,share(s){state=s;return encode()},load(hash){decode(hash.slice(1));return state}}})();'
+const sim=vm.runInContext(read('heroes/catalog.js')+';'+read('sim-stats.js')+
+  ';const simStats=window.simStats;'+read('sim-engine.js')+';'+entry+'squadSim',space)
+function fixture(pvp=true){
+ const force={fid:'ours',eType:2,soldierType:2103,beginSCnt:15000,endSCnt:9000,beginRound:1,endRound:30,beginBuff:[{k:'atk',v:712}],
+ heroTbl:[1003,1032,1047].map((heroType,pos)=>({heroType,heroGrade:38,heroStar:2,pos,skillList:[10,7,7,2].map((level,j)=>({level,skillIdx:j+1}))}))}
+ force.recStatList=force.heroTbl.flatMap(({heroType})=>['a','b'].map(tarfid=>({tarfid,heroType,slist:[{k:2,v:400},{k:3,v:500},{k:6,v:2},{k:7,v:8}]})))
+ return [{myForceList:[force],enemyForceList:['a','b'].map((fid,i)=>({fid,beginSCnt:1000,eType:pvp?2:1,soldierType:4103,beginBuff:[{k:'def',v:i?2000:500}]})),recType:5},
+ {ours:{roundTbl:{a:[{myRoundInfo:{roundStartCnt:12000},enemyRoundInfo:{fid:'a'}}],b:[{myRoundInfo:{roundStartCnt:12000},enemyRoundInfo:{fid:'b'}}]}}}]
+}
+
+test('Predictions are independent of reported kills. Only replay uses actual actions',()=>{
+  const pair=fixture(),[r]=sim.parseWarMail(pair)
+  assert.equal(r.method,'targets')
+  assert.equal(r.state.o.totalAtk,71.2)
+  assert.equal(r.kills,5400)
+  assert.equal(r.encounters.length,2)
+  assert.ok(r.encounters[0].raw>r.encounters[1].raw)
+  assert.equal(sim.forecastKills(sim.measure(r.state),r.state.o),r.forecast)
+  const mail=pair[0],f=mail.myForceList[0]
+  f.recStatList[0].slist[0].v+=200
+  mail.enemyForceList[0].endSCnt=1
+  const [b]=sim.parseWarMail(pair)
+  assert.equal(b.kills,r.kills+200)
+  assert.equal(b.replay,r.replay)
+  assert.equal(b.forecast,r.forecast)
+  f.recStatList[0].slist[2].v+=3
+  f.endSCnt=50
+  const [c]=sim.parseWarMail(pair)
+  assert.equal(c.forecast,r.forecast)
+  assert.ok(c.replay>r.replay)
+  assert.doesNotMatch(JSON.stringify(c),/"fid"|tarfid|heroTbl|roundTbl/)
+})
+
+test('NPC cap is shared across squads. Missing detailed actions fall back to timeline',()=>{
+  const pair=fixture(false),f=pair[0].myForceList[0]
+  pair[0].myForceList.push(structuredClone(f))
+  const [a,b]=sim.parseWarMail(pair)
+  assert.equal(a.method,'counts')
+  assert.equal(a.report.kills,10800)
+  for(const k of ['replay','forecast']){
+    assert.ok(Math.abs(a[k]+b[k]-2000)<1e-6)
+    assert.equal(a[k],b[k])
+  }
+  f.recStatList.forEach(x=>x.slist.splice(2))
+  assert.equal(sim.parseWarMail(pair)[0].method,'timeline')
+})
+
+test('Report settings stay out of links. Custom settings and existing links still load',()=>{
+  const [a]=sim.parseWarMail(fixture())
+  const s=a.state,link=sim.share(s),r=sim.load(link)
+  assert.equal(r.o.totalAtk,-1)
+  assert.equal(r.o.forces,5)
+  assert.equal(r.o.startCount,0)
+  Object.assign(r.o,{def2:42.5,mode:1,uptime:47})
+  const user=sim.share(r)
+  assert.equal(sim.load(user).o.def2,42.5)
+  assert.equal(sim.load(user).o.uptime,47)
+  const [head,...tail]=user.split('~')
+  const old=[head.split(',').slice(0,-9).join(','),...tail].join('~')
+  assert.equal(sim.load(old).o.uptime,100)
+  assert.equal(sim.load(old).o.def2,-1)
+})
+
+test('ATK override replaces the sum. Uptime only rescales basic output',()=>{
+  const [a]=sim.parseWarMail(fixture())
+  const s=a.state
+  s.o.extraAtk=150
+  const full=sim.measure(s)
+  assert.equal(full.atk,71.2)
+  s.o.uptime=0
+  const zero=sim.measure(s)
+  assert.equal(zero.combat.basicDps,0)
+  assert.equal(full.combat.skillDps,zero.combat.skillDps)
+  s.o.totalAtk=-1
+  assert.ok(sim.measure(s).atk>=150)
+})
