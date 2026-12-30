@@ -44,6 +44,32 @@ globalThis.simEngine = (() => {
     }
     return {slot,level,values,base,included:false,indices:[]}
   }
+  // Relative kill-per-action fits on PvP records, not raw server damage.
+  // N = troops at the start of the second. D is a *bonus* in percentage points.
+  const fit = {
+    basic: [0.382, 1.752, 0.317, 0.432, 1.082, 2.449],
+    skill: [0.500, 1.450, 0.429, 0.613, 0.288, 2.080]
+  }
+  function response(n, def, kind, edge=0) {
+    if(n<=0)return 0
+    const [a,b,aMin,aMax,bMin,bMax]=fit[kind]
+    // Vary one set of fitted parameters along a fixed troop path. The
+    // corner cases bound sensitivity, not the distribution of game hits.
+    const power=edge===0?a:(n>=15000)===(edge>0)?aMax:aMin
+    const resistance=edge===0?b:edge>0?bMin:bMax
+    return Math.pow(n/15000,power)/Math.pow(1+Math.max(0,def)/100,resistance)
+  }
+  // Relative to standard tier-3 cavalry. Keep panel assumptions separate
+  // from buff percentages. No universal rock-paper-scissors multiplier.
+  function matchup(own,enemy,ownKind,enemyKind,panels=true){
+    const resistance=p=>panels?(7.2/p[1])*(1.452/p[2]):1
+    const ranged=own[4]>0, enemyRanged=enemy[4]>0
+    const armorOut=enemyKind===13&&ranged ? .7 : 1
+    const armorIn=ownKind===13&&enemyRanged ? .7 : 1
+    return {ranged,enemyRanged,armorOut,armorIn,
+      outgoing:resistance(enemy)*armorOut,
+      incoming:resistance(own)*(panels?enemy[0]/16.2:1)*armorIn}
+  }
   function run(team, opts={}, details={}, roll=null) {
     // With no roll callback this is the analytic expectation. A roll returns
     // zero or one, including deterministic results at 0% and 100%.
@@ -68,7 +94,7 @@ globalThis.simEngine = (() => {
     const targetInt=cap(opts.targetInt,0,9999,150)
     const targetStr=cap(opts.targetStr,0,9999,150)
     const speed = cap(opts.speedDiff,0,1e5)
-    const ranged=opts.unit==='弓'||opts.unit==='bow'
+    const ranged=opts.duel?.ranged??(opts.unit==='弓'||opts.unit==='bow')
     const ride=opts.unit==='騎'||opts.unit==='ride'
     const notes=[], effects=[]
     const note=(zh,en)=>notes.push({zh,en})
@@ -96,6 +122,18 @@ globalThis.simEngine = (() => {
       return skill.values[j]
     }
     const val=(id,s,j=0)=>v(index(id),s,j)
+    // Keep attacks in their actual time bins, including recasts, poison
+    // and deferred hits. Only the aggregate at each second needs scaling.
+    const vector=()=>new Float64Array(seconds+1)
+    const bins=rows.map(()=>({normal:vector(),skill:vector(),casts:vector(),crit:vector(),heals:vector(),lowHp:vector()}))
+    const tick=t=>Math.min(seconds,Math.max(1,Math.ceil(t-1e-9)))
+    const duel=opts.duel||{incoming:1,outgoing:1,enemyRanged:false}
+    const auto=opts.autoSupport!==false
+    const canHeal=auto&&!opts.byCount
+    const teamDefs=()=>sum(rows,r=>r.defPct)+cap(opts.defense,0,1e5)
+    const lowHP=(id,slot,troops,start)=>troops*100<start*val(id,slot,1)
+    const levy=cap(opts.aidScale,0,1000,1)
+    const healBoost=1+Math.floor(cmd/(val(1007,3)||Infinity))*pct(val(1007,3,1))
     const emit=(i,slot,zh,en,value,kind='bonus',conditional=false,unit='%')=>{
       if (value) effects.push({id:rows[i].id,slot,zh,en,value:round(value),kind,conditional,unit})
     }
@@ -121,7 +159,7 @@ globalThis.simEngine = (() => {
     const pang=chain<0 ? null : {
       slot:chain,leadInt:team[0].stats.int,topInt:peak('int'),top:highInt,
       level:rows[chain].skills[1].level,rate:round(mainCrit*100),bonus:critBonus,
-      eligible:highInt===0,extra:0,delay:Math.round(cap(opts.chainDelay,1,6,3)),followUps:0
+      eligible:highInt===0,dps:0,delay:Math.round(cap(opts.chainDelay,1,6,3)),followUps:0
     }
     const events=[]
     if(chain>=0 && rows[chain].skills[1].level){
@@ -240,7 +278,10 @@ globalThis.simEngine = (() => {
         killed(4,3,x(4,4))
       }
       if(id===1076&&hit)def(4,1,Math.min(front,x(4,3)),'符印加防','Seal DEF')
-      if(id===1077&&opts.wild)def(2,1,1,'對野怪加防','DEF vs monsters')
+      if(id===1077&&(opts.wild||!duel.enemyRanged))def(2,1,1,'對近戰或野怪加防','DEF vs melee or monsters')
+      if(id===1006&&!duel.enemyRanged)def(4,3,1,'對近戰加防','DEF vs melee')
+      if(id===1014&&duel.enemyRanged)def(2,1,1,'對遠程加防','DEF vs ranged')
+      if(id===1060&&!duel.enemyRanged&&hit)def(4,1,1,'對近戰普攻加防','DEF vs melee basics')
       if(id===1077)def(4,4,Math.min(swings,x(4,6)),'普攻疊層加防','Basic attack DEF stacks')
       if(id===2001&&hit&&x(3))def(3,1,1,'不屈觸發時加防','DEF during Unyielding')
       if(id===2001&&casts&&x(4))def(4,2,1,'施技觸發加防','DEF if cast buff triggers')
@@ -320,6 +361,9 @@ globalThis.simEngine = (() => {
       const ticks=d=>Math.min(Math.max(0,Math.floor(seconds-t)),d)
       let main=x(1,area.has(id)?2:id===1002||id===1009?1:0)
       let collateral=0, later=0
+      const delayed=[]
+      const defer=(sec,value)=>{delayed.push([sec,value]);later+=value}
+      const repeatDot=(duration,amount)=>{for(let k=1;k<=ticks(duration);k++)defer(k,amount)}
       if (id===1002||id===1009) {
         collateral=extra*(x(1,2)+(ride&&id===1002 ? x(1,3):0))
         if(id===1009)main+=x(4)
@@ -332,7 +376,7 @@ globalThis.simEngine = (() => {
       if(id===1004){
         const count=ticks(x(1,3))*x(1,1)
         for(let k=1;k<=count;k++)
-          later+=x(1,2)*(1+pct(x(4)*Math.min(x(4,1),k)))
+          defer(Math.ceil(k/x(1,1)),x(1,2)*(1+pct(x(4)*Math.min(x(4,1),k))))
       }
       if([1005,1007,1066,2001].includes(id))main+=proc(x(1,1))*x(1,2)
       if(id===2002)main+=proc(x(3))*x(3,1)
@@ -340,20 +384,20 @@ globalThis.simEngine = (() => {
       if([1065,2004].includes(id))main+=proc(x(4,2))*x(4,3)
       if(id===1012){
         main+=int*x(1,4)
-        later+=timed(1012,t,x(2),true)*x(2,1)*ticks(x(2,2))
+        repeatDot(x(2,2),timed(1012,t,x(2),true)*x(2,1))
       }
       if(id===1014)main+=Math.max(0,str-targetStr)*x(1,1)
       if(id===1025)main+=Math.floor(speed/(x(1,1)||Infinity))*x(1,2)
 
       if(id===1033&&opts.wild)main+=x(4,1)
-      if(id===1035)later+=x(1,2)*x(1,3)*ticks(x(1,4))*(1+(opts.wild?pct(x(2,1)):0))
+      if(id===1035)repeatDot(x(1,4),x(1,2)*x(1,3)*(1+(opts.wild?pct(x(2,1)):0)))
       if(id===1047)main+=x(2)
       if(id===1057){
         const fire1=after(1012,t,2,2)?timed(1012,t,val(1012,2)):0
         const fire2=after(1060,t,1,6)?timed(1060,t,val(1060,1,4)):0
         main+=x(2)*(1-(1-fire1)*(1-fire2))
       }
-      if(id===1060)later+=timed(1060,t,x(1,4),true)*x(1,5)*ticks(x(1,6))
+      if(id===1060)repeatDot(x(1,6),timed(1060,t,x(1,4),true)*x(1,5))
       if(id===1067)main+=proc(x(1,1)+x(4))*x(1,2)*x(1,3)
       if(id===1071) {
         const boost=highInt!==i ? Math.min(x(4,1),pct(x(4))*peak('int')) : 0
@@ -368,14 +412,24 @@ globalThis.simEngine = (() => {
       // Skill 2233 affects all enemies hit. Assume the same ordered targets.
       if(extra && sun>=0 && collateral)
         collateral*=1+pct(sunTaken(t))*Math.min(extra,Math.max(0,nHits(sun)-1))/extra
-      const boosted=skillBoost(i,t), direct=(main*vulnerability(t)+collateral)*boosted
+      const boosted=skillBoost(i,t), taken=vulnerability(t), direct=(main*taken+collateral)*boosted
       const plain=direct*crit+later*boosted
       const critDelta=i===0?direct*pct(critBonus):0
       const critHit=critDelta && roll && mainCrit>0 && mainCrit<1 ? roll(mainCrit) : mainCrit
       const mean=plain+critDelta*critHit
-      if(i===0 && pang)pang.extra+=weight*critDelta*critHit
+      const bin=bins[i],sec=tick(t)
+      bin.skill[sec]+=weight*(direct*crit+critDelta*critHit)
+      if(id===1004||id===1076)bin.lowHp[sec]+=weight*(id===1004?x(3,2):x(1,6))*taken*boosted*(crit+(i===0?pct(critBonus)*critHit:0))
+      for(const [offset,amount] of delayed)bin.skill[tick(t+offset)]+=weight*amount*boosted
+      if(i===0 && pang)bin.crit[sec]+=weight*critDelta*critHit
+      if(canHeal){
+        if(id===1007)bin.heals[sec]+=x(1,3)*healBoost
+        if(id===1034)bin.heals[sec]+=proc(x(3))*x(3,1)
+        if(id===1035)bin.heals[sec]+=x(4,6)
+        if(id===1051)bin.heals[sec]+=proc(x(2))*x(2,1)*n
+        if(id===1070)bin.heals[sec]+=n*x(1,4)
+      }
       if(!roll)events.push({i,t:round(t),type:weight===1?'cast':'recast',weight,plain,critical:plain+critDelta,mean})
-      return weight*mean
     }
     // Normal coefficient is 10 in skill 5001. The 'basic' input permits
     // separate per-general calibration, with one attack per combat second.
@@ -413,7 +467,7 @@ globalThis.simEngine = (() => {
       if([2016,2022].includes(id)&&after(id,t,1,3))extra+=proc(x(1,1))*x(1,2)
       if(id===2021&&hit)bonus+=x(4,1)
       if(id===2025)bonus+=x(2)
-      const crit=id===1077 ? 1+proc(x(4,1))*pct(x(4,2)):1
+      const crit=id===1077 ? 1+proc(x(4,1))*pct(x(4,2)+(duel.enemyRanged?0:x(4,3))):1
       // Zhao Yun's book: subProb=0.03 and clientMaxRepeat includes the first pursuit.
       let pursuitHits=proc(rate)
       if(id===1001&&x(2)>0){
@@ -433,10 +487,11 @@ globalThis.simEngine = (() => {
       if(!row.unavailable){
         let chainUntil=-1
         for(const t of times(i)){
-          row.coefficient+=activeCoefficient(i,t)
+          bins[i].casts[tick(t)]++
+          activeCoefficient(i,t)
           if(row.id===1003&&t+1<=seconds&&v(i,4)>0){
             const repeat=proc(v(i,4))
-            if(repeat)row.coefficient+=activeCoefficient(i,t+1,repeat)
+            if(repeat)activeCoefficient(i,t+1,repeat)
           }
           // Skill 2156 has a non-stacking mark. Damage must exceed the
           // troop-loss threshold before expiry. We do not infer HP from ATK.
@@ -446,28 +501,172 @@ globalThis.simEngine = (() => {
             if(when<=seconds && pang.delay<=v(i,1,1)){
               const amount=v(i,1,3)*(1+pct(v(i,4,2)))*skillBoost(i,when)*vulnerability(when)
               events.push({i,t:when,type:'chain',weight:1,plain:amount,critical:amount,mean:amount})
-              row.coefficient+=amount
+              bins[i].skill[tick(when)]+=amount
               pang.followUps++
             }
           }
         }
         if(row.id===1022&&v(i,3,2)>0&&v(i,4,2)>0){
           const triggers=Math.floor(seconds/v(i,3,2))
-          for(let k=1;k<=triggers;k++)row.coefficient+=Math.min(v(i,4,1),targets)*v(i,4,2)*skillBoost(i,k*v(i,3,2))
+          for(let k=1;k<=triggers;k++)bins[i].skill[tick(k*v(i,3,2))]+=Math.min(v(i,4,1),targets)*v(i,4,2)*skillBoost(i,k*v(i,3,2))
           note('張角兵書假設每次護盾週期結束時觸發。','Zhang Jiao’s book is modeled at the end of each shield cycle.')
         }
       }
-      if(basic) for(let turn=1;turn<=rounds;turn++)row.basicDps+=basic*normalRatio(i,turn*period,turn)*attack/seconds
-      row.skillDps=row.coefficient*scale*attack/seconds
-      row.dps=row.basicDps+row.skillDps
-      for (const s of row.skills)s.indices.sort((a,b)=>a-b)
+      if(basic) for(let turn=1;turn<=rounds;turn++){
+        const sec=tick(turn*period)
+        bins[i].normal[sec]+=basic*normalRatio(i,turn*period,turn)
+        if(canHeal&&row.id===1024)bins[i].heals[sec]+=proc(v(i,3))*v(i,3,1)
+      }
     }
-    if(pang)pang.dps=pang.extra*scale*attack/seconds
+    // Attrition is a forward scenario, independent of damage units. A replay
+    // endpoint already includes healing/shields, so never apply those twice.
+    const start=cap(opts.start,1,999999,15000)
+    const end=opts.endCount>=0?cap(opts.endCount,0,999999):start
+    const replay=!!opts.byCount
+    const pressure=replay?0:cap(opts.pressure,0,99999)
+    const foe=cap(opts.enemyDef,0,1000)
+    const passiveDef=teamDefs()
+    const periodZ=canHeal?val(1022,3,2):0
+    let left=start, reserve=replay?0:cap(opts.shield,0,999999)
+    let yellow=0,ning=0,ningEnd=0,shieldEnded=-Infinity
+    let restored=0,absorbed=0,prevented=0,rider=0,alive=0
+    let low=0,high=0,critDmg=0,leadHits=0
+    const trace=[]
+    const stacksAt=(id,t)=>Math.min(rows[index(id)]?.casts||0,Math.max(0,Math.ceil((t-opening-index(id)*interval)/(3*interval)-1e-9)))
+    const healers=canHeal&&[1007,1024,1030,1034,1035,1051,1070,1010].some(id=>index(id)>=0)
+    const shieldZ=val(1022,3)*levy,shieldN=val(1076,1,3)*levy
+    const iron=opts.unit==='盾'||opts.unit==='shield'
+    const relief=(1-chance(opts.guard||0))*(1-chance(opts.unitGuard||0))*(1-(iron&&auto?chance(val(1007,5,2)):0))
+    const supportDef=auto?val(1007,4,1)*Math.min(front,val(1007,4,3)):0
+    const incomingSkill=hit?chance(opts.skillShare??50):1
+    const perHit=(id,t,slot,a)=>after(id,t,slot,a)?val(id,slot,a-1):0
+    function defenseAt(t) {
+      if(!auto)return passiveDef
+      const swings=rounds?Math.floor((t-1)/period+1e-9)*team.length:0
+      let d=passiveDef+supportDef+perHit(1022,t,1,2)
+      d+=duel.enemyRanged?val(1014,2,1):val(1006,4,3)
+      if(!duel.enemyRanged||opts.wild)d+=val(1077,2,1)
+      if(opts.wild)d+=val(1017,3,1)+val(1058,3,1)
+      if(hit&&incomingSkill<1&&t>1)d+=val(1003,3)+val(1008,2)+val(1013,2)+val(1037,4)
+      if(t<=shieldEnded+val(1030,2,1))d+=val(1030,2)
+      if(after(1028,t,2,1))d+=val(1028,2)*val(1028,1,1)
+      d+=Math.min(stacksAt(1032,t),val(1032,3,1))*val(1032,3)
+      d+=Math.min(leadHits,val(1072,3,2))*val(1072,3,1)
+      d+=Math.min(swings,val(1063,2,1))*val(1063,2)+Math.min(swings,val(1077,4,6))*val(1077,4,4)
+      if(lowHP(1004,2,left,start))d+=val(1004,2,2)
+      if(left*100<start*val(1072,4,2))d+=val(1072,4,3)
+      if(left*100>start*val(1063,4,2))d+=val(1063,4,3)
+      return d
+    }
+    for(const r of rows){r.coefficient=0;r.casts=0}
+    for(let t=1;t<=seconds;t++){
+      const initial=left
+      let normal=0,skill=0,heals=0,block=0,lost=0,saved=0
+      let def=passiveDef
+      if(left>0){
+        alive=t
+        def=defenseAt(t)
+        if(periodZ&&(t-1)%periodZ===0)yellow=shieldZ
+        if(shieldN&&bins[index(1076)]?.casts[t-1]){
+          ning=shieldN
+          ningEnd=t+val(1076,1,5)-1
+        }
+        const normalFactor=response(left,foe,'basic'), skillFactor=response(left,foe,'skill')
+        const ramp=opts.aimed?1+.003*Math.min(t,10):1
+        const out=attack*duel.outgoing*ramp
+        const basicMult=out*normalFactor, skillMult=out*scale*skillFactor
+        for(const [i,row] of rows.entries()){
+          const bin=bins[i]
+          let coefficient=bin.skill[t]
+          if(row.id===1004&&lowHP(1004,3,left,start))coefficient+=bin.lowHp[t]
+          if(row.id===1076&&reserve+yellow+ning>0)coefficient+=bin.lowHp[t]
+          row.casts+=bin.casts[t]
+          row.coefficient+=coefficient
+          normal+=bin.normal[t]
+          skill+=coefficient*scale
+          row.basicDps+=bin.normal[t]*basicMult/seconds
+          row.skillDps+=coefficient*skillMult/seconds
+          critDmg+=bin.crit[t]*skillMult
+          if(healers)heals+=bin.heals[t]*levy+(row.id===1010?coefficient*skillMult*pct(val(1010,1,1)):0)
+        }
+        if(bins[0]?.skill[t])leadHits++
+        if(opts.rider&&t%9===0){
+          skill+=210*scale
+          rider+=210*skillMult
+        }
+        if(!roll){
+          for(const edge of [-1,1]){
+            const estimate=out*(normal*response(left,foe,'basic',edge)+skill*response(left,foe,'skill',edge))
+            if(edge<0)low+=estimate
+            else high+=estimate
+          }
+        }
+        normal*=basicMult
+        skill*=out*skillFactor
+        if(replay){
+          left=start+(end-start)*t/seconds
+        }else{
+          // One combined incoming packet per second, after outgoing actions.
+          const baseLoss=pressure*duel.incoming
+          const basicDef=def+(auto&&!duel.enemyRanged?val(1060,4,1):0)
+          let strikes=baseLoss*relief*(1-incomingSkill)*response(15000,basicDef,'basic')
+          let spells=baseLoss*relief*incomingSkill*response(15000,def,'skill')
+          if(auto){
+            for(const id of [1008,1037])if(after(id,t,1,6)){
+              const weakness=1-timed(id,t,val(id,1,4)+(id===1037?val(id,3):0))*chance(val(id,1,5))
+              strikes*=weakness
+              spells*=weakness
+            }
+          }
+          let incoming=strikes+spells
+          const beforeShields=incoming
+          const absorb=value=>{
+            const used=Math.min(incoming,value)
+            incoming-=used
+            block+=used
+            return value-used
+          }
+          const wasYellow=yellow
+          yellow=absorb(yellow)
+          ning=absorb(ning)
+          reserve=absorb(reserve)
+          if(periodZ&&(t-1)%periodZ+1>=val(1022,3,1))yellow=0
+          if(t>=ningEnd)ning=0
+          if(wasYellow&&!yellow)shieldEnded=t
+          if(auto&&incoming>0&&after(1028,t,1,6))incoming*=1-spells/beforeShields*chance(val(1028,1,2)*val(1028,1,1))
+          saved=Math.max(0,baseLoss-block-incoming)
+          lost=Math.min(left,incoming)
+          left-=lost
+          if(healers&&lost>0){
+            if(after(1007,t,1,6))heals+=proc(val(1007,1,4))*val(1007,1,5)*healBoost*levy
+            if(strikes>0&&after(1030,t,1,6))heals+=val(1030,1,4)*levy
+          }
+          heals=left>0?Math.min(start-left,heals+cap(opts.heal,0,99999)):0
+          left+=heals
+          restored+=heals
+          prevented+=saved
+          absorbed+=block
+        }
+      }
+      if(!roll)trace.push({t,initial,left,normal,skill,heals,block,lost,def,shield:reserve+yellow+ning})
+    }
+    for(const r of rows){
+      r.dps=r.basicDps+r.skillDps
+      for(const s of r.skills)s.indices.sort((a,b)=>a-b)
+    }
+    if(pang){
+      pang.dps=critDmg/seconds
+      pang.followUps=events.filter(e=>e.type==='chain'&&e.t<=alive).length
+    }
     events.sort((a,b)=>a.t-b.t||a.i-b.i)
     const total=key=>sum(rows,r=>r[key])
+    const extra=rider/seconds,riderCoef=opts.rider?Math.floor(alive/9)*210:0
+    const coefficient=total('coefficient')+riderCoef
     return {
-      rows,notes,effects,pang,events,dps:total('dps'),skillDps:total('skillDps'),basicDps:total('basicDps'),
-      coefficient:total('coefficient'),perSec:total('coefficient')/seconds,
+      rows,notes,effects,pang,events:events.filter(e=>e.t<=alive),extra,
+      dps:total('dps')+extra,skillDps:total('skillDps')+extra,basicDps:total('basicDps'),
+      coefficient,perSec:coefficient/seconds,
+      trace,restored,absorbed,prevented,left,alive,low:low/seconds,high:high/seconds,
       defPct:total('defPct'),conditionalDefPct:total('conditionalDefPct')
     }
   }
@@ -482,9 +681,9 @@ globalThis.simEngine = (() => {
     const data=new Float64Array(count)
     for(let i=0;i<count;i++)data[i]=run(team,opts,details,draw).dps
     data.sort()
-    return {low:data[Math.ceil(count*.1)-1],high:data[Math.ceil(count*.9)-1],count}
+    return {low:data[Math.ceil(count*.1)-1],high:data[Math.ceil(count*.9)-1],mean:sum(data,x=>x)/count,count}
   }
-  return {run,sample}
+  return {run,sample,response,matchup}
 })()
 
 // Use the same engine in a dedicated worker. Only the formation and the

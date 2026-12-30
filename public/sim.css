@@ -351,3 +351,62 @@ html:lang(en) .sqName small{display:block;margin:0;font-size:11px}
 #sim .sqChain b,#sim #sqTotalBand{color:var(--mint)}
 #sim .sqChain .sqInputs{max-width:640px;margin-bottom:6px}
 #sim .sqChain .sqCheck{margin:8px 0}
+
+/* Battle setup and per-second forecast */
+#sim .sqSetup{flex:1 1 100%;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;border-top:1px solid var(--ed);margin-top:8px}
+#sim .sqSide h4{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:9px 0 6px;flex-wrap:wrap;font:600 16px/1.5 system-ui;color:var(--g)}
+#sim .sqSide small{font:400 13px/1.4 system-ui;color:#b4d4cb}
+#sim .sqSide .sqCapacity{border:0;padding:0;margin:0;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
+#sim .sqSetup .sqSide label{grid-column:auto;line-height:1.4}
+#sim .sqCapacity :is(select,input){font-size:14px;padding-inline:5px}
+#sim #sqAid{flex-basis:100%;min-width:0;font-size:14px;padding-top:7px;border-top:1px solid var(--ed);margin:9px 0 2px}
+#sim #sqAid p{font-size:14px;line-height:1.6;margin:3px 0}
+#sim .sqFlow{margin-top:9px;padding:13px 17px}
+#sim .sqFlow h3{margin:0;font-size:18px}
+#sim .sqLegend,#sim #sqRead{display:flex;gap:5px 16px;flex-wrap:wrap;align-items:center;color:#cbe2de;font-size:13px}
+#sim .sqLegend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:var(--mint)}
+#sim .sqLegend span:nth-child(2):before{background:#f4c479}
+#sim .sqLegend span:nth-child(3):before{background:#72b7e5}
+.sqFlowStats{display:flex;flex-wrap:wrap;margin:10px 0;gap:12px 34px}
+#sim .sqFlowStats small{font:400 13px/1.45 system-ui;color:#b1c9c5}
+#sim .sqFlowStats b{display:block;font:600 18px/1.35 system-ui;color:#faf0c8}
+#sim .sqFlowStats>div:first-child b,#sim #sqRead b{color:var(--mint)}
+.sqChart{display:flex;gap:12px;padding:10px 4px 22px 0;align-items:stretch}
+.sqAxis,.sqTicks{color:#abc7c5;font-size:12px;line-height:1;font-variant-numeric:tabular-nums}
+.sqAxis{display:flex;flex-direction:column;justify-content:space-between;text-align:right}
+.sqAxis span:nth-child(2){margin-top:auto;margin-bottom:8px}
+.sqAxis span:nth-child(3){margin-bottom:auto}
+.sqTrack{position:relative;flex:auto;min-width:0;background:#0d2123;border-radius:5px}
+.sqTrack svg{display:block;width:100%;height:152px}
+.sqTrack i{position:absolute;left:var(--cursor);height:100%;top:0;border-left:1px dashed #fff9}
+.sqTrack i:before{position:absolute;content:"";width:9px;height:9px;border-radius:99px;background:var(--mint);top:-4px;left:-5px}
+#sim .sqTrack #sqScrub{position:absolute;opacity:0;cursor:crosshair;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;touch-action:pan-y}
+#sim .sqTrack:focus-within{outline:2px solid var(--g);outline-offset:3px}
+.sqTicks{position:absolute;inset:calc(100% + 6px) 0 auto;display:flex;justify-content:space-between}
+#sim #sqRead{background:#0c2326;padding:7px 10px;border-radius:6px;margin-top:6px;line-height:1.6}
+#sim #sqPath{font-size:14px;margin:6px 0 0;padding:0;border:0}
+#sim #sqPath .sqScroll{overflow:auto;max-height:275px}
+#sim #sqPath table{min-width:545px}
+#sim #sqPath p{font-size:14px;color:#bed8cf}
+#sim #sqRead:after{content:'↔';margin-left:auto;color:var(--mint)}
+#sim #sqDamageBand{overflow-wrap:anywhere}
+#sim .sqBand>*{min-width:0}
+@media (max-width:1250px){
+ #sim .sqSide .sqCapacity{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #sim .sqSetup{column-gap:18px}
+}
+@media(max-width:760px){
+ #sim .sqSetup{grid-template-columns:1fr}
+ #sim .sqSide+.sqSide{border-top:1px solid var(--ed);margin-top:8px}
+ #sim .sqFlow{padding:10px}
+ #sim .sqFlowStats{display:grid;grid-template-columns:1.25fr 1fr;gap:6px 10px}
+ #sim .sqFlowStats b{font-size:16px;overflow-wrap:anywhere}
+ #sim .sqLegend,#sim #sqRead{font-size:12px;gap:4px 9px}
+ #sim .sqLegend span:before{margin-right:3px}
+ #sim .sqTrack svg{height:136px}
+ #sim .sqChart{gap:7px}
+ #sim .sqAxis,#sim .sqTicks{font-size:11px}
+ #sim .sqFlow .sqTopLine{flex-wrap:wrap;gap:4px}
+ #sim .sqSide h4{font-size:15px}
+ #sim .sqSide small{font-size:12px}
+}
