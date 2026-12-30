@@ -36,7 +36,7 @@ const squadSim=(()=>{
    pressure:[300,0,99999],skillShare:[50,0,100],heal:[0,0,99999],shield:[0,0,999999],
    guard:[0,0,100,.1],aidScale:[1,0,1000,.01],autoSupport:true,
    mode:[0,0,3],uptime:[61,0,100],totalAtk:[-1,-1,1000,.1],defenders:[0,0,9999999],forces:[5,1,999],
-   def2:[-1,-1,1000,.1],def3:[-1,-1,1000,.1],def4:[-1,-1,1000,.1],def5:[-1,-1,1000,.1]
+   def2:[-1,-1,1000,.1],def3:[-1,-1,1000,.1],def4:[-1,-1,1000,.1],def5:[-1,-1,1000,.1],scenario:[0,0,3]
  }
  const defaults=()=>Object.fromEntries(Object.entries(config).map(([k,v])=>[k,typeof v==='boolean'?v:v[0]]))
  let state, pinned, activeSlot=0, detail, pending, loadedHash='', message=''
@@ -82,6 +82,7 @@ const squadSim=(()=>{
        o.uptime=100 // Existing links assumed uninterrupted contact.
        header.push(...keys.slice(header.length).map(k=>+o[k]))
      }
+     if(header.length===keys.indexOf('scenario'))header.push(o.scenario)
      const obs=members.length===4?members.pop():null
      const ready=header.length===keys.length&&header.every((v,j)=>{
        const key=keys[j],rule=config[key],bool=typeof rule==='boolean'
@@ -98,7 +99,7 @@ const squadSim=(()=>{
    message=t('連結格式無效，已保留目前編隊。','Invalid link. Your current squad was kept.')
  }
  const dep=src=>new Promise((ok,bad)=>{
-   const tag=document.createElement('script');tag.src='/'+src+'.js?v=25';tag.onload=ok;tag.onerror=()=>{tag.remove();bad()};document.head.append(tag)
+   const tag=document.createElement('script');tag.src='/'+src+'.js?v=26';tag.onload=ok;tag.onerror=()=>{tag.remove();bad()};document.head.append(tag)
  })
  async function show(hash){
    if(!state)preset(0)
@@ -331,11 +332,11 @@ const squadSim=(()=>{
    if(results.length)sumReport(results)
    return results
  }
- // V25 · empirical kill estimates, separate from the relative DPS scale.
+ // V26 · empirical kill estimates, separate from the relative DPS scale.
  // One multiplier per mode, the prediction-weighted median of actual / raw.
  const calibration={
-   forecast:[1.061180418,4.038417908,3.492898946,1.015843810],
-   replay:[.934205274,4.980082034,4.848851658,.895487944]
+   forecast:[1.061180418,4.868311641,3.492898946,1.015843810],
+   replay:[.934205274,5.004156986,4.848851658,.895487944]
  }
  const contact=[61,85,98,98]
  const sumBy=(rows,key)=>rows.reduce((s,r)=>s+r[key],0)
@@ -347,7 +348,40 @@ const squadSim=(()=>{
    const duration=o.mode===1?Math.sqrt(30/Math.max(9,Math.min(120,o.seconds))):1
    return unit*duration*(replay&&o.mode<2?size**.15:1)
  }
- const forecastRaw=(m,o)=>(m.combat.basicDps+m.combat.skillDps)*o.seconds*adjustment(o)
+ // V26. These corrections estimate kills only, never raw DPS or PvP damage.
+ // Scenario codes: solo NPC, group NPC, solo land, group land.
+ const landCounts=[[7,12000],[9,14000],[10,15500],[12,19000],[13,21500],[14,22500],[15,23000]]
+ function isNpcMail(mail){
+   return mail?.recType===5&&Array.isArray(mail.myForceList)&&mail.myForceList.some(f=>f?.eType===2)
+     &&Array.isArray(mail.enemyForceList)&&mail.enemyForceList.length>0
+     &&mail.enemyForceList.every(f=>Number.isInteger(f?.eType)&&f.eType!==2)
+ }
+ function npcContext(mail){
+   const foes=mail.enemyForceList
+   const allies=mail.myForceList.filter(f=>f?.eType===2&&f.beginSCnt>0)
+   const land=foes.every(f=>f.eType===41)
+   const tier=foes[0]?.soldierType%100
+   return {scenario:(land?2:0)+(allies.length>1?1:0),
+     rank:[1,3,5,7,9].includes(tier)&&foes.every(f=>f.soldierType%100===tier)?tier:7}
+ }
+ function npcFactors(o,n){
+   const solo=o.scenario%2===0,land=o.scenario>=2
+   const role=solo?.75:land&&o.unit===0?.55:1
+   const strength=land&&o.defenders?Math.max(.25,Math.min(1,n/(.9*o.defenders))):1
+   const duration=(30/Math.max(9,Math.min(120,o.seconds)))**.25
+   return {role,strength,duration}
+ }
+ function forecastRaw(m,o){
+   const raw=(m.combat.basicDps+m.combat.skillDps)*o.seconds*adjustment(o)
+   if(o.mode!==1)return raw
+   const {role,strength,duration}=npcFactors(o,m.counts.start)
+   return raw*role*strength*duration
+ }
+ function npcSplit(values,limit){
+   const total=values.reduce((a,b)=>a+b,0)
+   const ratio=limit>0&&total>limit?limit/total:1
+   return values.map(n=>n*ratio)
+ }
  const forecastKills=(m,o)=>Math.min(forecastRaw(m,o)*calibration.forecast[o.mode],
    o.mode===1&&o.defenders?o.defenders:Infinity)
  function buffValue(f,k){
@@ -418,14 +452,21 @@ const squadSim=(()=>{
    rec.end=o.endCount
    rec.atk=buffValue(f,'atk')
    rec.encounters=engagements(f,foes,battle,team)
+   const context=mode===1&&isNpcMail(mail)?npcContext(mail):{scenario:0,rank:7}
+   rec.npcRank=context.rank
    const defenders=mode===1&&foes.length&&foes.every(e=>valid(e.beginSCnt,1,999999))?sumBy(foes,'beginSCnt'):0
    // Only the PvP attack panel was comparable to the manual ATK input.
    // Never use actual casts, hits, round strength or end counts in forecastRaw.
-   Object.assign(o,{mode,uptime:contact[mode],byCount:0,endCount:-1,
+   Object.assign(o,{mode,scenario:context.scenario,uptime:contact[mode],byCount:0,endCount:-1,
      defenders:defenders<=9999999?defenders:0,forces:Math.min(999,foes.length||5),
      totalAtk:mode===0?rec.atk:-1})
-   o.recordCounts={startCount:o.startCount,endCount:-1,forces:o.forces,totalAtk:o.totalAtk,defenders:o.defenders}
+   o.recordCounts={startCount:o.startCount,endCount:-1,forces:o.forces,totalAtk:o.totalAtk,defenders:o.defenders,scenario:o.scenario}
    rec.forecastRaw=forecastRaw(measure({team,o}),o)
+   if(mode===1){
+     const preset={...o,seconds:30}
+     rec.preRaw=forecastRaw(measure({team,o:preset}),preset)
+     rec.remaining=foes.some(f=>f.endSCnt>0)
+   }
    rec.method='timeline'
    if(mode===0&&rec.encounters.length){
      rec.method='targets'
@@ -438,23 +479,18 @@ const squadSim=(()=>{
        basic*=sumBy(rec.rows,'hits')/(3*o.seconds)
        skill*=sumBy(rec.rows,'casts')/Math.max(1,sumBy(c.rows,'casts'))
      }
-     rec.replayRaw=(basic+skill)*adjustment(o,true)
+     rec.replayRaw=(basic+skill)*adjustment(o,true)*(mode===1?(7/context.rank)**.25:1)
    }
  }
  function sumReport(rows){
    // Apply the defender cap once to all squads together. PvP may include healing.
    const summary={kills:sumBy(rows,'kills')}
-   for(const key of ['forecast','replay']){
-     let total=0
-     for(const r of rows){
-       const o=r.state.o
-       r[key]=r[key+'Raw']*calibration[key][o.mode]
-       if(o.mode===1)total+=r[key]
-     }
-     for(const r of rows){
-       const o=r.state.o
-       if(o.mode===1&&o.defenders&&total>o.defenders)r[key]*=o.defenders/total
-     }
+   const metrics=rows.every(r=>r.state.o.mode===1)?['pre','forecast','replay']:['forecast','replay']
+   for(const key of metrics){
+     for(const r of rows)r[key]=r[key+'Raw']*calibration[key==='pre'?'forecast':key][r.state.o.mode]
+     const npc=rows.filter(r=>r.state.o.mode===1)
+     const shares=npcSplit(npc.map(r=>r[key]),npc[0]?.state.o.defenders)
+     npc.forEach((r,i)=>{r[key]=shares[i]})
      summary[key]=sumBy(rows,key)
    }
    for(const r of rows)r.report=summary
@@ -498,21 +534,25 @@ const squadSim=(()=>{
    if(!r.report)return ''
    const score=(s,k)=>{
      const delta=s[k]-s.kills,err=Math.abs(delta/s.kills)*100
-     return [k==='forecast'?t('同時長試算','Forecast'):t('戰報回放','Replay'),n(s[k],0),n(s.kills,0),
+     return [k==='pre'?t('戰前 30 秒','30s preset'):k==='forecast'?t('同時長試算','Matched time'):t('戰報回放','Replay'),n(s[k],0),n(s.kills,0),
        (delta>=.5?'+':'')+n(Math.round(delta),0),n(err,1)+'%']
    }
    const table=s=>gridTable([t('擊殺對照','Kills'),t('估計','Est.'),t('實際','Actual'),t('差額','Diff.'),t('誤差','Error')],
-     [score(s,'forecast'),score(s,'replay')])
+     [...(s.pre!=null?[score(s,'pre')]:[]),score(s,'forecast'),score(s,'replay')])
    const method=r.method==='targets'?t('依各將對各敵隊的出手、兵量與敵防回放。','Uses actions, strength and DEF by target.'):
      r.method==='counts'?t('依實際普攻與施放總數校正。','Uses squad attack and cast totals.'):
      t('特殊戰或出手資料不足，依首尾兵量和模擬節奏回放。','Special mode or missing actions. Uses a timeline with reported troop endpoints.')
    const atk=r.atk<0?'':t('開戰攻擊 +','Opening ATK +')+n(r.atk)+'%'+
      (r.state.o.mode===0?t('（已套用）',' (applied)'):t('（僅供核對）',' (reference)'))
-   const foes=r.encounters
-   return '<div class="sqScore"><b>'+modeName(r.state.o.mode)+' · '+t('本隊','Selected squad')+'</b>'+table(r)+
+   const foes=r.encounters,npc=r.state.o.mode===1
+   return '<div class="sqScore"><b>'+(npc?npcCaption(r.state.o.scenario):modeName(r.state.o.mode))+' · '+t('本隊','Selected squad')+'</b>'+table(r)+
      (records.length>1?'<details id="sqAllResults"><summary>'+t('全場可比部曲合計','All comparable squads')+' · '+records.length+'</summary>'+table(r.report)+
        (r.state.o.defenders?'<small>'+t('各隊按預估占比分配守軍兵量上限。','The defender cap is shared in proportion to predictions.')+'</small>':'')+'</details>':'')+
-     '<small>'+method+' '+atk+'</small><small>'+t('以上固定使用原編隊，試算已知交戰時間與敵隊總數。變更下方設定只會更新即時試算。','Fixed original lineup, known duration and enemy count. Edits below only change the live model.')+'</small>'+
+     (r.remaining?'<small class="sqCaution">'+t('此場仍有守軍存活，戰前試算可能大幅高估。','Defenders survived. Forecasts may overestimate kills substantially.')+'</small>':'')+
+     '<small>'+method+' '+atk+'</small><small>'+(npc?
+       t('戰前統一試算 30 秒，同時長則採原戰報回合數。兩者都對照整場擊殺。','The 30s preset and observed duration are both compared with final kills.'):
+       t('本模式保留既有試算，未納入 V26 驗證。','Legacy estimate. This mode was excluded from V26 validation.'))+
+       t(' 下方設定只更新即時試算。',' Edits below affect only the live model.')+'</small>'+
      (r.span!==r.state.o.seconds?'<small>'+t('試算時長已限制為 ','Duration limited to ')+r.state.o.seconds+t(' 秒。','s.')+'</small>':'')+
      (foes.length?'<details id="sqTargets"><summary>'+t('各敵隊交手明細','Opponent breakdown')+' · '+foes.length+'</summary>'+
        gridTable([t('敵隊','Opponent'),t('加防','DEF'),t('普攻','Hits'),t('施放','Casts'),t('我方均兵','Mean troops'),...(r.method==='targets'?[t('估計擊殺','Est. kills')]:[])],
@@ -524,15 +564,64 @@ const squadSim=(()=>{
    const v=state.o[k]
    return label(title,'<input type="number" inputmode="decimal" data-key="'+k+'" min="0" max="1000" step="0.1" value="'+(v<0?'':v)+'" placeholder="'+esc(hint)+'">')
  }
+ function npcCaption(i){
+   return t(['NPC・單隊','NPC・多隊','資源地・單隊','資源地・協攻'][i],
+     ['NPC · solo','NPC · group','Land · solo','Land · group'][i])
+ }
+ function npcPanel(m){
+   const o=state.o
+   if(o.mode!==1)return ''
+   const group=!!(o.scenario%2)
+   const list=[[0,t('手動填兵量','Manual count')],...landCounts.map(([lv,num])=>[lv,t(lv+' 級地','Lv. '+lv)+' · '+n(num)])]
+   const level=o.scenario>=2?landCounts.find(([,num])=>num===o.defenders)?.[0]||0:0
+   const quick=label(t('資源地兵量範例','Land preset'),select('landPreset',t('資源地兵量範例','Land preset'),level,list))
+   let note=o.scenario>=2?t('依戰報開戰兵量帶入，可按偵查結果修改。','Edit the starting count to match scouting.'):t('守軍會補兵時請留空。','Leave the cap blank if reinforcements arrive.')
+   if(group&&o.unit===0&&o.scenario===3)note+=t(' 協攻盾隊按前排承傷校正。',' Shield squads use the frontline adjustment.')
+   let duo=''
+   if(group&&m){
+     const overlap=pinned?.state.team.some(h=>m.members.some(j=>j.id===h.id))
+     if(!pinned||overlap)duo='<small>'+(!pinned?
+       t('用「設為比較基準」固定第一隊，再換第二隊，就能試算兩隊分攤。','Pin a baseline, then switch to a second squad to split kills.'):
+       t('兩隊有相同武將。換上不同的武將後即可合計。','Choose distinct generals for the two squads.'))+'</small>'
+     else{
+       const {team,o:other}=pinned.state
+       const opts={...other,mode:1,scenario:o.scenario,seconds:o.seconds,defenders:o.defenders,
+         uptime:other.mode===1?other.uptime:contact[1],totalAtk:other.mode===1?other.totalAtk:-1,
+         enemyDef:o.enemyDef,enemyUnit:o.enemyUnit,enemyTier:o.enemyTier,enemyType:o.enemyType,panels:o.panels,
+         targets:o.targets,def2:o.def2,def3:o.def3,def4:o.def4,def5:o.def5}
+       const raw=[forecastRaw(measure({team,o:opts}),opts),forecastRaw(m,o)].map(x=>x*calibration.forecast[1])
+       const [first,second]=npcSplit(raw,o.defenders)
+       const total=Math.round(first+second)
+       duo='<div class="sqJoint">'+readout(t('基準隊','Pinned')+' · '+memberTag(team[0].id),n(Math.round(first)))+
+         readout(t('目前隊','Current')+' · '+memberTag(m.members[0].id),n(total-Math.round(first)))+
+         readout(t('兩隊預估擊殺','Joint kills'),n(total))+'</div><small>'+
+         t('同時出戰，套用目前時長與敵方設定。有填守軍兵量時，兩隊按預估占比分攤上限。','Simultaneous engagement with current duration and enemy panel. The squads split the cap in proportion to estimated kills.')+'</small>'
+     }
+   }
+   return '<div class="sqNpc"><div class="sqNpcSetup">'+quick+'<small>'+note+'</small></div>'+duo+
+     '<small class="sqCaution">'+t('清不完守軍時誤差大，請勿用預估擊殺判定能否過關。','Estimates are less reliable against surviving defenders. They do not predict victory.')+'</small></div>'
+ }
+ function validationPanel(){
+   const table=gridTable([t('驗證情境','Scenario'),t('整場','Report'),t('逐隊','Squad'),t('誤差 ≤25%','Within 25%')],
+     [[t('戰前 30 秒','30s preset'),'20.18%','30.25%','32 / 44'],
+      [t('已知時長','Known duration'),'18.08%','27.74%','28 / 44'],
+      [t('戰報回放','Replay'),'9.93%','18.56%','31 / 44']])
+   return '<details id="sqValidation"><summary>'+t('V26 回測 · 44 份資源地／NPC 戰報','V26 validation · 44 land / NPC reports')+'</summary>'+
+     table+'<small>'+t('33 份資源地、11 份其他 NPC，共 95 隊。按交戰編號合併成 41 組，輪流留一組，用其餘組校正倍率。誤差是擊殺絕對差總和 ÷ 實際擊殺總和。最後一欄按整場計算。','33 land and 11 other NPC reports, 95 squads. Each of 41 connected groups was held out when fitting multipliers. WAPE divides total absolute error by total kills. The last column counts reports.')+'</small>'+
+     '<small>'+t('戰前一律假設 30 秒，與整場實際擊殺比。資源地誤差 14.53%，其他 NPC 27.72%。未清完的 14 場誤差高達 99.21%，全部 44 場中有 12 場誤差超過 50%。','The 30s preset is compared with final kills. Land WAPE was 14.53%, other NPC 27.72%. The 14 incomplete clears had 99.21% WAPE. In 12 of 44 reports the error exceeded 50%.')+'</small>'+
+     '<small>'+t('同批資料也用於選公式。開戰隊伍、守軍兵量取自戰報，套用無補兵上限。移除上限後，戰前誤差為 30.64%。本次未驗證 PvP 或特殊戰。','The same sample informed model design. Lineups and defender counts came from reports. Without the no-reinforcement cap, 30s WAPE was 30.64%. PvP and special battles were excluded.')+'</small></details>'
+ }
  function modeInputs(m){
    const o=state.o
    return '<div class="sqScenario">'+dropdown('mode',t('戰鬥模式','Battle mode'),first(0,3).map(i=>[i,modeName(i)]))+
      field('uptime',t('普攻接戰率 %','Basic uptime %'))+
      (o.mode===0?field('forces',t('全場敵隊數','Enemy squads')):'')+
+     (o.mode===1?dropdown('scenario',t('出戰方式','Engagement'),first(0,3).map(i=>[i,npcCaption(i)])):'')+
      (o.mode===1?label(t('守軍總兵量','Defender cap'),'<input type="number" inputmode="numeric" min="1" max="9999999" step="1" data-key="defenders" placeholder="'+t('選填','Optional')+'" value="'+(o.defenders||'')+'">'):'')+
      '<div class="sqEstimate" aria-live="polite"><small>'+t('單隊預估擊殺','Est. squad kills')+'</small><b>'+(m?'≈ '+n(forecastKills(m,o),0):'—')+'</b></div></div>'+
+     npcPanel(m)+
      '<div class="sqTroopNote sqUptime">'+t('普攻有效接戰約 ','Effective basic time ')+n(o.seconds*o.uptime/100,1)+' / '+o.seconds+t(' 秒，技能另按施放節奏計算。','s. Skills follow their own rotation.')+
-     (o.mode===1?t('無補兵時可填上限。多隊戰報按比例分攤，單隊試算則獨享上限。','Use the cap without reinforcements. Reports share it across squads. Live estimates use it for one squad.'):o.mode>=2?t('依戰報類型代碼區分，樣本較少。','Based on the report type code. Small sample.'):'')+
+     (o.mode===1?'':t('沿用既有試算，未納入 V26 驗證。','Legacy estimate, outside V26 validation.'))+
      (o.totalAtk>=0?t('固定開戰攻擊 +','Fixed opening ATK +')+n(o.totalAtk)+'% '+button('autoatk',t('改用武將加成','Use roster ATK')):'')+
      (o.uptime!==contact[o.mode]?button('contact',t('恢復建議值','Reset uptime')):'')+'</div>'
  }
@@ -744,7 +833,7 @@ const squadSim=(()=>{
    }
    try{
      runningKey=key
-     worker=new Worker('/sim-engine.js?v=25')
+     worker=new Worker('/sim-engine.js?v=26')
      worker.onmessage=({data})=>{
        if(key!==runningKey)return
        worker.terminate();worker=null;runningKey=''
@@ -832,11 +921,11 @@ const squadSim=(()=>{
  function method(){
    const paragraphs=t([
     '匯入戰報會在這個分頁解讀 warmailn 的單場紀錄或 JSON，不上傳檔案。自動帶入三將、星級、技能、可辨識的兵種和開戰／結束兵量。請核對加點與特殊兵種。複製編隊連結不包含戰報。',
-    'V25 同批內部回測用 138 份中的 134 份、185 隊。以交戰編號合併為 87 組，每次留一組、用其餘同模式資料估算倍率。擊殺加權絕對百分比誤差（絕對差總和 ÷ 實際總數）為同時長試算 29.17%、回放 19.72%。這批也用於選公式，無法保證新場次的誤差。',
-    '同時長試算使用開戰兵量、已知時長、敵隊總數及玩家戰報的開戰攻擊。預設單一主目標、敵防 +100%，不讀結束兵量或實際出手。普攻接戰率只縮放普攻輸出。全場敵隊數影響玩家戰規模校正，目標數則限制一次群攻的命中隊數。',
-    '玩家回放按武將、對手與出手次數分算，以 15,000 兵為基準，兵量指數取原值的 75%，敵防指數減半，兵種對位倍率開平方。NPC 回放按整隊出手校正，時長乘 √(30 ÷ 秒數)，秒數限 9～120。特殊戰 6、7 沿用首尾兵量推演。各模式以預估值加權的實際／估計中位數換算擊殺。這些都是經驗估算。',
+    'V26 僅用資源地和 NPC 戰報驗證擊殺估計。戰前固定 30 秒，另以原戰報時長與實際出手回放比較。資源地的兵量範例取自樣本，仍需依偵查結果核對。各隊的預估合計不超過無補兵守軍的開戰兵量。',
+    'NPC 預估擊殺以未校正總輸出乘 √(10 ÷ 兵種攻擊)、(30 ÷ 秒數)^0.75 和經驗倍率 4.868。秒數校正限 9～120 秒。單隊乘 0.75，資源地協攻盾隊乘 0.55，其餘為 1。資源地另乘我方開戰兵量 ÷ 守軍開戰兵量的 90%，限制在 0.25～1。這些倍率只用於估計擊殺，不會改變 DPS 或技能係數。',
+    'NPC 回放依實際普攻與施放數校正輸出，缺少紀錄時依首尾兵量推演。時長指數為 0.5，另乘 (7 ÷ 守軍兵種代碼末兩位)^0.25 和經驗倍率 5.004。代碼混合或無法辨認時免除此項修正。玩家對戰僅沿用舊版模型。',
     '係數以台服技能表、武將星數和兵書星數計算，含模型支援的額外觸發與期望暴擊。主動技預設第 3、6、9 秒由主將、副將一、副將二依序施放，循環至設定秒數。普攻暫以每將每秒 1 次、係數 10 試算，可自行調整。',
-    '從 138 份戰報篩選玩家對戰。普攻取 9,648 次，單體主動技取 833 次。各按 21 組交戰輪流留一組驗證，非零擊殺的相對誤差中位數為 24.4% 與 33.0%。戰報僅提供擊殺數。以下用每次擊殺的相對變化調整面板輸出，無法還原伺服器原始傷害。',
+    '普攻、單體技能的相對輸出沿用既有兵量與防禦曲線。戰報僅能核對擊殺，無法還原伺服器的原始傷害。',
     'N 為每秒開始時兵量，D 為敵方開戰防禦加成，輸入 100% 代入 1。普攻乘 (N/15000)^0.382 ÷ (1+D)^1.752，技能乘 (N/15000)^0.500 ÷ (1+D)^1.450。群攻、持續傷害與特殊兵種傷害暫套技能模型。超過 24,000 兵、野怪與比武均屬延伸試算。',
     '每秒分開累計普攻與技能係數，各乘兵量與敵防倍率、面板攻擊 ÷ 10、攻擊增益、兵種增傷、對位倍率和自訂倍率。總和除以指定秒數即平均 DPS。逐次技能表列的是換算前的係數，持續傷害分秒計入。',
     '一般出戰滿兵估算 ＝ 900 ＋ 三將等級總和 × 100 ＋ 軍事府等級 × 450。未計天賦、專武或特殊模式調整。比武大會與殘兵請填畫面上的出戰兵量，清空即可自動估算。',
@@ -847,11 +936,11 @@ const squadSim=(()=>{
     '防禦依技能面板百分比加總。若勾選試套用屬性曲線，會用遊戲參數分段估算，箭頭右側為估值。未完整模擬控制、召喚、傷害分攤、部分追加技、專武、天賦及賽季增益。'
    ],[
     'Import reads a single warmailn record or JSON locally in this tab. It loads generals, stars, skill levels, supported troop types and starting / ending troop counts. Check stat points and specialty manually. Copied squad links exclude the record.',
-    'V25 internal backtest used 134 of 138 reports, 185 squads. Each of 87 connected battle groups was held out while fitting mode multipliers. WAPE (sum of absolute errors divided by total actual kills) was 29.17% for matched duration and 19.72% for replay. Model choices used these data too. Performance on new battles may differ.',
-    'Forecast uses starting troops, known duration, enemy squad count and PvP opening ATK. It assumes a single target and +100% DEF without observed end strength or action counts. Uptime scales basic damage only. Enemy squad count affects PvP scale. Targets limits individual area hits.',
-    'PvP replay uses actions by general and opponent at a 15k reference. Troop exponents are scaled by 75%, DEF exponents halved and matchup multipliers square-rooted. NPC replay uses squad actions with a √(30 / seconds) factor clamped to 9–120s. Types 6 and 7 use a timeline with troop endpoints. Mode multipliers are prediction-weighted medians of actual / predicted kills. These are empirical estimates.',
+    'V26 validation covers land and NPC kills only. It compares a fixed 30s preset, matched duration, and replay with actual actions. Land presets are observed starting counts. Check scouting. For non-reinforced defenders, all squads share one opening-strength cap.',
+    'NPC estimates multiply total output by √(10 / troop ATK), (30 / seconds)^0.75 and 4.868. Clamp the time factor to 9–120s. Solo attacks use ×0.75. Group land shields use ×0.55. Other squads use ×1. Land also uses starting troops divided by 90% of the garrison, limited to 0.25–1. These empirical factors affect kill estimates only.',
+    'NPC replay uses observed actions, or troop endpoints if actions are missing. It uses a 0.5 time exponent, (7 / NPC troop code suffix)^0.25 and a 5.004 multiplier. Mixed or unknown codes use a neutral factor. PvP retains the previous model.',
     'Coefficients use TW skill data, general and book stars, modeled triggers and expected critical hits. By default the lead and deputies cast at 3, 6 and 9 seconds in rotation. Basic attacks assume 10 coefficient per general every second. Timing is editable.',
-    'PvP subset of 138 reports. 9,648 basic hits and 833 single-target casts. Leaving one of 21 battle groups out at a time, median absolute relative errors for nonzero kills were 24.4% and 33.0%. Relative kills per action are a proxy for damage. Actual server damage is unknown.',
+    'Basic and skill output retain the existing troop and defense curves. Reports measure kills. Raw server damage is unknown.',
     'N is strength at the start of each second and D is the opening enemy DEF bonus (100% = 1). Basic × (N/15000)^0.382 ÷ (1+D)^1.752. Skill × (N/15000)^0.500 ÷ (1+D)^1.450. Area, delayed and special attacks use the skill fit by assumption. PvE, tournament fights and counts above 24,000 are extrapolations.',
     'Multiply basic and skill coefficients separately each second by these factors, troop ATK / 10, ATK bonuses, specialty, matchup and custom scale. Divide total damage by the selected time for mean DPS. Listed coefficients precede scaling. Delayed damage is assigned to the relevant seconds.',
     'Estimated regular capacity = 900 + 100 × sum of general levels + 450 × Military Hall level. Talents, weapons and special mode rules excluded. Enter the displayed count for tournament or damaged units. Clear to use the estimate.',
@@ -861,10 +950,8 @@ const squadSim=(()=>{
     'Stats use starting values and growth. TW data assigns 20 points at 2★ and 50 total at 4★, allocated to the main stat by default. Other ranks boost specific effects. Two / three same-faction generals add 2% / 5% ATK and DEF. Aptitude is displayed only. Extra stats default to zero.',
     'Defense adds skill percentages. Optional experimental curves estimate stat scaling, shown after arrows. Control, summons, damage sharing, some follow-ups, weapons, talents and seasonal buffs are not fully modeled.'
    ])
-   const errors=gridTable([t('模式','Mode'),t('份數','Reports'),t('同時長試算','Forecast'),t('回放','Replay')],
-     [[0,64,'41.46%','27.10%'],[1,44,'23.46%','14.15%'],[2,18,'8.75%','8.80%'],[3,8,'35.51%','44.40%']].map(([i,...row])=>[modeName(i),...row]))
    return '<details id="sqMethod"><summary>'+t('試算公式與限制','Model and limitations')+'</summary>'+
-     paragraphs.map((p,i)=>'<p>'+p+'</p>'+(i===1?errors:'')).join('')+
+     paragraphs.map(p=>'<p>'+p+'</p>').join('')+
      '<a href="https://str.uj.com.tw/news-content.php?class=10&amp;news=11237" target="_blank" rel="noopener">'+t('兵種特性說明 ↗','Troop roles ↗')+'</a>　'+
      '<a href="https://str.uj.com.tw/guide.php?class=192&amp;id=971" target="_blank" rel="noopener">'+t('台服武將養成指南 ↗','TW general guide ↗')+'</a></details>'
  }
@@ -1140,7 +1227,7 @@ const squadSim=(()=>{
    
    const match=samples.findIndex(a=>a[2]===o.unit&&a[3].every((v,j)=>v===team[j]?.id))
    const selected=langIndex=>samples.map((s,i)=>button('preset-'+i,s[langIndex],'aria-pressed="'+(i===match)+'"')).join('')
-   root.innerHTML='<header class="sqHeader"><h2>'+t('編隊模擬器','Squad Simulator')+' <span class="sqVersion">V25</span></h2><div class="sqActions">'+button('war',t('匯入戰報','Import'),'title="'+t('在本機讀取 warmailn 的單場戰報或 JSON，不上傳檔案','Read a warmailn record or JSON locally. No file upload.')+'"')+'<input id="sqFile" type="file" hidden>'+button('share',t('複製連結','Copy link'),m?'':'disabled')+button('reset',t('重設','Reset'))+'</div></header>'+
+   root.innerHTML='<header class="sqHeader"><h2>'+t('編隊模擬器','Squad Simulator')+' <span class="sqVersion">V26</span></h2><div class="sqActions">'+button('war',t('匯入戰報','Import'),'title="'+t('在本機讀取 warmailn 的單場戰報或 JSON，不上傳檔案','Read a warmailn record or JSON locally. No file upload.')+'"')+'<input id="sqFile" type="file" hidden>'+button('share',t('複製連結','Copy link'),m?'':'disabled')+button('reset',t('重設','Reset'))+'</div></header>'+
    '<div class="sqSamples"><small>'+t('套用範例','Presets')+'</small>'+selected(+en)+'</div>'+
    '<div id="sqMessage" role="status">'+esc(message)+'</div>'+
    stage()+observedPanel(m)+
@@ -1152,7 +1239,7 @@ const squadSim=(()=>{
    '<div class="sqCompare"><span>'+t('即時試算','Live model')+' · '+(m.s.camp?campName(m.s.camp)+' × '+m.s.count+' '+t('攻防','ATK / DEF')+' '+plus(m.s.campPct):t('無陣營加成','No faction bonus'))+'</span><div class="sqActions">'+
    (pinned?button('restore',t('還原對照隊','Restore'))+button('unpin',t('清除對照','Clear')):button('pin',t('設為比較基準','Set baseline')))+'</div></div>'+
    (pinned?'<small class="sqPinned">'+t('比較基準　','Baseline · ')+pinned.state.team.map(h=>memberTag(h.id)).join(' / ')+' · '+unitName(pinned.state.o.unit)+' · '+pinned.state.o.seconds+'s · '+n(pinned.dps,1)+' DPS</small>':'')+
-   metrics(m)+bandPanel(m)+flowPanel(m)+
+   metrics(m)+(o.mode===1?validationPanel():'')+bandPanel(m)+flowPanel(m)+
    comparePang(m,records[recordIndex])+
    '<div class="sqExplanation"><small>'+t('DPS 用來比較相對輸出。預估擊殺另按模式校正，匯入戰報可看實際落差。','DPS compares relative output. Kills use a separate mode calibration. Import a report to check the error.')+'</small>'+button('formula',t('看公式','Formula'))+'</div>'+
    (o.tier<3?'<p>'+t('特殊兵種從三階開放。','Specialties unlock at tier 3.')+'</p>':'')+
@@ -1211,6 +1298,12 @@ const squadSim=(()=>{
    const key=e.target.dataset.key||e.target.dataset.fast
    if(!key)return
    if(key==='record'){loadRecord(+e.target.value);return}
+   if(key==='landPreset'){
+     const entry=landCounts.find(([lv])=>lv===+e.target.value)
+     if(entry)state.o.scenario=2+state.o.scenario%2
+     state.o.defenders=entry?.[1]||0
+     render();return
+   }
    const el=e.target
    message=''
    if(/^h[012]\./.test(key)){
