@@ -30,7 +30,8 @@ const squadSim=(()=>{
    speedDiff:[0,0,5000],extraAtk:[0,0,500,.1],extraDef:[0,0,500,.1],interval:[3,1,12,.1],
    basicInterval:[1,.1,10,.1],scale:[1,.01,1000,.01],distance:[0,0,3,.1],elephants:[0,0,10],
    hit:true,chain:false,wild:false,attributeScale:false,terrain:false,behind:false,normal:true,stationary:true,beacon:false,
-   critBonus:[0,0,500,.01],chainDelay:[3,1,6],opening:[0,0,12,.1],pangNpc:false
+   critBonus:[0,0,500,.01],chainDelay:[3,1,6],opening:[0,0,12,.1],pangNpc:false,
+   hall:[0,0,18],startCount:[0,0,999999],endCount:[-1,-1,999999],byCount:[0,0,1],enemyTroops:[0,0,999999],windowLoss:[0,0,999999]
  }
  const defaults=()=>Object.fromEntries(Object.entries(config).map(([k,v])=>[k,typeof v==='boolean'?v:v[0]]))
  let state, pinned, activeSlot=0, detail, pending, loadedHash='', message=''
@@ -51,7 +52,11 @@ const squadSim=(()=>{
  }
  // Share only explicitly requested numeric configurations in a URL fragment.
  function encode(){
-   const head=Object.keys(config).map(k=>+state.o[k]).join(',')
+   const source=records[recordIndex]?.state.o
+   const head=Object.keys(config).map(k=>{
+     if(source && (k==='startCount'||k==='endCount') && source[k]===state.o[k])return config[k][0]
+     return +state.o[k]
+   }).join(',')
    return '#sim-v1-'+[head,...state.team.map(h=>[h.id,h.lv,h.star,...h.skills,h.book,prefs.indexOf(h.spec)].join(','))].join('~')
  }
  const valid=(v,min,max,step=1)=>Number.isFinite(v)&&v>=min&&v<=max&&Math.abs(v/step-Math.round(v/step))<.00001
@@ -65,7 +70,8 @@ const squadSim=(()=>{
    if(/^sim-v1-[0-9.,~-]{1,550}$/.test(hash)){
      const [header,...members]=hash.slice(7).split('~').map(r=>r.split(',').map(Number))
      const o=defaults(),keys=Object.keys(config)
-     if(header.length===keys.length-4)header.push(0,3,0,0)
+     if(header.length===keys.length-10)header.push(0,3,0,0)
+      if(header.length===keys.length-6)header.push(0,0,-1,0,0,0)
      const obs=members.length===4?members.pop():null
      const ready=header.length===keys.length&&header.every((v,j)=>{
        const key=keys[j],rule=config[key],bool=typeof rule==='boolean'
@@ -82,7 +88,7 @@ const squadSim=(()=>{
    message=t('連結格式無效，已保留目前編隊。','Invalid link. Your current squad was kept.')
  }
  const dep=src=>new Promise((ok,bad)=>{
-   const tag=document.createElement('script');tag.src='/'+src+'.js?v=21';tag.onload=ok;tag.onerror=()=>{tag.remove();bad()};document.head.append(tag)
+   const tag=document.createElement('script');tag.src='/'+src+'.js?v=23';tag.onload=ok;tag.onerror=()=>{tag.remove();bad()};document.head.append(tag)
  })
  async function show(hash){
    if(!state)preset(0)
@@ -111,6 +117,44 @@ const squadSim=(()=>{
    const [,lo,hi,step=1]=config[k]
    return label(title,'<input type="number" inputmode="'+(step===1?'numeric':'decimal')+'" min="'+lo+'" max="'+hi+'" step="'+step+'" value="'+v+'" data-key="'+k+'">')
  }
+ // Empty input follows the roster. A manual or reported count already includes the hall.
+ function troops(o=state.o,team=state.team) {
+   const stats=team.filter(Boolean).map(h=>simStats.get(h.id,h.lv,h.star,front[o.unit]))
+   const max=simStats.team(stats,o.hall).troops
+   const start=o.startCount||max
+   const end=o.endCount<0?start:o.endCount
+   return {max,start,end,scale:o.byCount?(start+end)/30000:1}
+ }
+ function troopInput(key,title,placeholder,empty) {
+   const val=state.o[key]
+   return label(title,'<input inputmode="numeric" type="number" min="'+(key==='endCount'?0:1)+'" max="999999" step="1" value="'+(val===empty?'':val)+'" placeholder="'+esc(placeholder)+'" data-key="'+key+'">')
+ }
+ function capacityControls() {
+   const o=state.o,a=troops()
+   return '<div class="sqCapacity">'+
+     dropdown('hall',t('軍事府','Military Hall'),first(0,18).map(i=>[i,i?'Lv. '+i+'  (+'+n(i*450)+')':t('未計入','Excluded')]))+
+     troopInput('startCount',t('出戰兵量','Starting troops'),t('自動 ','Auto ')+n(a.max),0)+
+     dropdown('byCount',t('兵量與傷害','Troop scaling'),[[0,t('固定基準','Standard')],[1,t('等比例假設','Linear test')]])+
+     (o.byCount?troopInput('endCount',t('結束兵量','End troops'),t('同開戰','Same as start'),-1):'')+
+     '</div><div class="sqTroopNote"><span>'+
+     (o.startCount?t('已用實填兵量，未另加軍事府。','Manual count includes Hall. '):t('估計滿兵 ','Est. capacity ')+n(a.max)+t('，含軍事府 +',' · Hall +')+n(o.hall*450)+t('。',' · '))+
+     (o.byCount?t('按首尾平均兵量 ÷ 15,000，輸出 ×','Mean of start and end ÷ 15,000 · output ×')+n(a.scale,3)+t('（假設，未驗證）。',' (unverified).'):t('兵量未乘入 DPS，可切換「等比例假設」。','Troop count excluded from DPS. Choose Linear test to compare.'))+
+     '</span>'+(o.startCount||o.endCount>=0?button('autotroops',t('恢復滿兵','Use full strength')):'')+'</div>'
+ }
+ // Players can supply the reference troop count and measured loss in
+ // the mark window. Never compare modeled coefficients against HP.
+ const chainActive=o=>o.enemyTroops?20*o.windowLoss>o.enemyTroops:o.chain
+ function chainSettings(o){
+   if(!state.team.some(h=>h?.id===1032))return ''
+   return '<div class="sqChain"><b>'+t('龐統 · 鐵索二段','Pang Tong · Iron Chain')+'</b>'+
+     '<div class="sqInputs">'+troopInput('enemyTroops',t('敵方主目標基準兵量','Enemy reference troops'),t('留空手動判斷','Blank = manual'),0)+
+     (o.enemyTroops?field('windowLoss',t('6 秒內累計兵損','Troops lost in 6s')):'')+
+     (chainActive(o)?field('chainDelay',t('達標秒數 1–6','Trigger time, 1–6s')):'')+'</div>'+
+     (o.enemyTroops?'<p>'+t('超過 5% 至少要損失 ','Over 5% requires at least ')+n(Math.floor(o.enemyTroops/20)+1)+
+        (chainActive(o)?t(' 兵，已計入二段。',' losses. Follow-up enabled.'):t(' 兵，未達門檻。',' losses. Below threshold.'))+
+        t('假設每次鐵索戰況相同，基準兵量由你指定。',' Each mark uses the same scenario and the supplied reference count.')+'</p>':
+        field('chain',t('假設敵方主目標 6 秒內累計損失超過 5% 兵力','Assume the primary target loses over 5% in 6s')))+'</div>'
+ }
  function settings(){
    const o=state.o,u=kind(o)
    return '<div class="sqInputs">'+
@@ -118,7 +162,6 @@ const squadSim=(()=>{
     field('nearby',t('身邊敵隊數','Enemies nearby'))+field('stacks',t('已擊潰隊數','Defeats so far'))+
     field('speedDiff',t('移速優勢','Speed advantage'))+field('interval',t('主動技間隔（秒）','Skill interval (s)'))+
     field('opening',t('首次主動技秒數（0 自動）','First cast in s (0 = auto)'))+
-    (o.chain?field('chainDelay',t('鐵索達標秒數 1–6','Chain delay, 1–6s')):'')+
     field('basicInterval',t('普攻間隔（秒）','Basic interval (s)'))+
     field('scale',t('每係數傷害倍率','Damage scale'))+
     field('extraAtk',t('額外攻擊 %','Extra ATK %'))+field('extraDef',t('額外防禦 %','Extra DEF %'))+
@@ -127,17 +170,16 @@ const squadSim=(()=>{
     '</div><div class="sqFlags">'+field('normal',t('計入普攻','Include basic attacks'))+
     field('hit',t('受到普攻','Taking basic hits'))+
     field('wild',t('對野怪','Monster target'))+field('beacon',t('在烽火臺範圍','Within beacon range'))+
-    field('chain',t('假設鐵索 6 秒內累計傷害超過 5% 兵力','Assume Chain exceeds 5% troop loss within 6s'))+
     field('attributeScale',t('試套用屬性曲線','Experimental stat curves'))+
     (u===6?field('stationary',t('原地持續作戰','Stationary combat')):'')+
     (u===14?field('terrain',t('特殊地形','Special terrain')):'')+
     (u===18?field('behind',t('背後普攻','Rear attacks')):'')+
-    '</div><p>'+t('額外攻防可填兵營與科技的合計，不含武將和陣營。變更戰鬥條件也會改變可觸發的加成。','Enter combined barracks and research bonuses, excluding generals and faction. Conditions determine which effects can trigger.')+'</p>'
+    '</div>'+chainSettings(o)+'<p>'+t('額外攻防可填兵營與科技的合計，不含武將和陣營。變更戰鬥條件也會改變可觸發的加成。','Enter combined barracks and research bonuses, excluding generals and faction. Conditions determine which effects can trigger.')+'</p>'
  }
  function measure(){
    const o=state.o,u=kind(o),unit=front[o.unit],base=soldier(o)
    const members=state.team.map(h=>({...h,stats:simStats.get(h.id,h.lv,h.star,unit,{spec:h.spec})}))
-   const s=simStats.team(members.map(h=>h.stats))
+   const s=simStats.team(members.map(h=>h.stats),o.hall),counts=troops()
    const atk=s.atkPct+o.extraAtk, defense=s.defPct+o.extraDef
    let bonus=0,reduce=0
    if(u===6){
@@ -147,16 +189,16 @@ const squadSim=(()=>{
    if(u===14&&o.terrain)bonus=8
    if(u===15)reduce=bonus=.4*o.elephants
    // Normalize one coefficient at 10 base ATK. Optional scale is a calibration, not a server damage formula.
-   const factor=base[0]/10*o.scale*(1+bonus/100)
+   const factor=base[0]/10*o.scale*(1+bonus/100)*counts.scale
    const basic=o.normal?10*factor/o.basicInterval*(u===18&&o.behind?1.75:1):0
-   const params={...o,unit,scale:factor,basic,attackPct:atk}
+   const params={...o,chain:chainActive(o),unit,scale:factor,basic,attackPct:atk}
    const combat=simEngine.run(members,params,detail)
    if(combat.pang)combat.rows[combat.pang.slot].support=combat.pang.dps
    const rider=u===8?Math.floor(o.seconds/9)*210:0
    const extra=rider*factor*(1+atk/100)/o.seconds
    const dps=combat.dps+extra, coef=combat.coefficient+rider
    const def=defense+combat.defPct, conditional=combat.conditionalDefPct
-   return {s,members,combat,params,base,atk,bonus,reduce,extra,dps,coef,def,conditional,combined:def+conditional,defense}
+   return {s,counts,members,combat,params,base,atk,bonus,reduce,extra,dps,coef,def,conditional,combined:def+conditional,defense}
  }
 
  const button=(key,title,attr='')=>'<button type="button" data-do="'+key+'" '+attr+'>'+title+'</button>'
@@ -233,7 +275,11 @@ const squadSim=(()=>{
      if(team.length!==3||new Set(team.map(h=>h.id)).size!==3)continue
      const unit=[1,2,4].indexOf(Math.floor(f.soldierType/1000)),tier=f.soldierType%100
      if(unit<0||!valid(tier,1,5))continue
-     const o={...defaults(),unit,tier,type:0,seconds:Math.max(3,Math.min(counts[0],300))}
+     const special=Math.floor(f.soldierType/100)%10
+     const type=tier>=3 && special>=1 && special<=3 ? special : 0
+     const startCount=valid(f.beginSCnt,1,999999)?f.beginSCnt:0
+     const endCount=startCount&&valid(f.endSCnt,0,999999)?f.endSCnt:-1
+     const o={...defaults(),unit,tier,type,startCount,endCount,seconds:Math.max(3,Math.min(counts[0],300))}
      const rec=record({team,o},counts)
      if(rec)results.push(rec)
    }
@@ -284,6 +330,7 @@ const squadSim=(()=>{
    const show=records.length>1?select('record',t('部曲','Squad'),recordIndex,records.map((a,i)=>[i,(i+1)+' · '+a.rows.map(row=>name(byId.get(row.id))).join(' / ')])):''
    return '<div id="sqActual" class="sqPanel sqAudit"><div class="sqTopLine"><b>'+title+' · '+r.span+t(' 回合',' rounds')+'</b><div class="sqActions">'+
      button('loadrecord',t('還原戰報陣容','Restore lineup'))+button('forget',t('移除戰報','Remove record'))+'</div></div>'+show+
+     (r.state.o.startCount?line(t('戰報兵量 · 開戰 → 結束','Reported troops · Start → End'),n(r.state.o.startCount)+' → '+(r.state.o.endCount<0?'—':n(r.state.o.endCount))):'')+
      '<div class="sqTriplet">'+readout(t('戰報每回合擊殺','Kills / round'),n(rate,1))+readout(t('主將技能擊殺占比','Lead skill kill share'),n(share)+'%')+
      readout(t('目前主將技能試算占比','Modeled lead skill share'),compare==null?'—':n(compare)+'%')+'</div>'+
      '<details id="sqHistory"><summary>'+t('三將擊殺與施放次數','Kills and casts by general')+' · '+n(r.kills)+t(' 擊殺',' kills')+'</summary>'+
@@ -356,6 +403,66 @@ const squadSim=(()=>{
      '<p>'+t('按施放時間列出期望係數，已計入追加機率與暴擊。普攻及獨立被動傷害另計。','Expected coefficients include crits and follow-up chances. Basic hits and independent passives are separate.')+'</p><div class="sqScroll">'+
      gridTable([t('秒','Time'),t('武將','General'),t('事件','Action'),t('期望係數','Mean coeff.')],ev.map(e=>[n(e.t)+'s',memberTag(c.rows[e.i].id),e.type==='chain'?t('鐵索二段','Chain'):e.type==='recast'?t('八卦陣 ','Recast ')+n(e.weight*100)+'%':t('主動技','Active'),n(e.mean*e.weight)]))+'</div></details>'
  }
+ // Distinguish the full proc envelope from the middle 80% of sampled fights.
+ let worker=null, runningKey='', lastKey='', lastBand
+ const rangeText=(lo,hi)=>n(lo,1)===n(hi,1)?n(lo,1):n(lo,1)+' – '+n(hi,1)
+ function envelope(m){
+   const run=x=>simEngine.run(m.members,m.params,detail,()=>x).dps+m.extra
+   const low=run(0),high=run(1)
+   return {low,high,variable:high-low>1e-7}
+ }
+ function bandPanel(m){
+   const b=m.bounds=envelope(m)
+   return '<section class="sqBand" aria-live="polite">'+
+     '<div><small id="sqBandTitle">'+(b.variable?t('技能觸發範圍','Proc range'):t('已建模觸發無浮動','No modeled variation'))+'</small>'+
+     '<strong id="sqBandValue">'+rangeText(b.low,b.high)+'</strong> <small>DPS</small></div>'+
+     '<div class="sqPlot" aria-hidden="true"><span></span><i></i></div>'+
+     '<div><small>'+t('觸發情境低點與高點','Proc extremes')+'</small><b>'+rangeText(b.low,b.high)+'</b></div>'+
+     '<details id="sqSpread"><summary>'+t('區間怎麼看','How to read this')+'</summary>'+
+     '<p id="sqTotalBand"></p><p>'+t('常見區間取 512 場全隊試算的第 10 至 90 百分位。每次主將主動技分開判定暴擊，諸葛亮再施放會另判暴擊，孫權同次易傷共用判定。金線標示期望值。','The middle band uses the 10th and 90th percentiles of 512 squad fights. Each lead cast, including a recast, rolls its own crit. Sun Quan’s debuff shares one roll per cast. Gold marks the expected value.')+'</p>'+
+     '<p>'+t('兩端情境分別讓可選的輸出機率效果全部落空或全觸發，必定生效的技能保留。可能只有單一數值。未套用未知的每擊浮動、敵防或伺服器傷害公式。','Extremes show no optional procs vs all optional procs. Guaranteed effects always apply. A single result is possible. Enemy DEF, hidden hit variance and server damage rules are unknown.')+'</p></details></section>'
+ }
+ function refreshBand(m){
+   const b=m?.bounds
+   const key=b?.variable?JSON.stringify([m.members,m.params]):''
+   if(worker && runningKey!==key){worker.terminate();worker=null;runningKey=''}
+   if(!b)return
+   const plot=root.querySelector('.sqPlot')
+   if(!key){
+     plot.style.visibility='hidden'
+     root.querySelector('#sqTotalBand').textContent=t('模擬總傷害 ','Modeled total damage ')+n(m.dps*m.params.seconds,1)
+     return
+   }
+   const pos=x=>Math.min(100,Math.max(0,100*(x-b.low)/(b.high-b.low)))+'%'
+   plot.style.setProperty('--mean',pos(m.dps))
+   const show=x=>{
+     const low=x.low+m.extra,high=x.high+m.extra
+     root.querySelector('#sqBandValue').textContent=rangeText(low,high)
+     root.querySelector('#sqBandTitle').textContent=t('常見 DPS · P10–P90','Typical DPS · P10–P90')
+     const seconds=m.params.seconds
+     root.querySelector('#sqTotalBand').textContent=seconds+t(' 秒模擬總傷害 · 常見區間 ','s modeled total damage · P10–P90 ')+rangeText(low*seconds,high*seconds)
+     plot.style.setProperty('--lo',pos(low));plot.style.setProperty('--hi',pos(high))
+   }
+   if(key===lastKey){show(lastBand);return}
+   if(worker)return
+   const fail=()=>{
+     if(runningKey!==key)return
+     worker?.terminate();worker=null;runningKey=''
+     const el=root.querySelector('#sqBandTitle')
+     if(el)el.textContent=t('抽樣暫不可用 · 情境值','Sampling unavailable · extremes')
+   }
+   try{
+     runningKey=key
+     worker=new Worker('/sim-engine.js?v=23')
+     worker.onmessage=({data})=>{
+       if(key!==runningKey)return
+       worker.terminate();worker=null;runningKey=''
+       lastKey=key;lastBand=data;show(data)
+     }
+     worker.onerror=fail
+     worker.postMessage({team:m.members,opts:m.params,details:Object.fromEntries(m.members.map(h=>[h.id,detail[h.id]]))})
+   }catch{fail()}
+ }
  function metrics(m){
    const o=state.o
    function tile(k,title,suffix,caption){
@@ -365,7 +472,7 @@ const squadSim=(()=>{
        '<small>'+caption+'</small></div>'
    }
    return '<div class="sqMetrics" aria-live="polite">'+
-     tile('dps',t('試算 DPS','Modeled DPS'),'',t('技能 ','Skills ')+n(m.combat.skillDps+m.extra,1)+t(' · 普攻 ',' · Basic ')+n(m.combat.basicDps,1))+
+     tile('dps',o.byCount?t('期望 DPS · 兵量假設','Mean DPS · linear'):t('期望 DPS · 基準','Mean DPS · baseline'),'',t('技能 ','Skills ')+n(m.combat.skillDps+m.extra,1)+t(' · 普攻 ',' · Basic ')+n(m.combat.basicDps,1))+
      tile('coef',t('技能傷害係數','Skill coefficient'),'',o.seconds+t(' 秒累計','s total'))+
      tile('def',t('常駐防禦加成','Steady DEF'),'%','+'+n(m.conditional)+t('% 條件加成','% conditional'))+
      tile('combined',t('含條件防禦','Triggered DEF'),'%',t('各項同時觸發時','If all effects trigger'))+'</div>'
@@ -389,7 +496,7 @@ const squadSim=(()=>{
      line(t('每秒技能係數','Skill coeff. / s'),n(m.coef/o.seconds))+
      line(t('部曲攻擊加成','Squad ATK'),plus(m.atk))+
      line(t('攻城加成','Siege bonus'),plus(s.siegePct))+
-     line(t('估計帶兵（未含軍事府）','Est. troops before Hall'),n(s.troops))+
+     line(t('推估上限 ／ 出戰兵量','Est. cap / troops deployed'),n(s.troops)+' / '+n(m.counts.start))+
      '</div><div><h3>'+t('防禦加成明細','Defense breakdown')+'</h3>'+
      line(t('統率合計','Combined CMD bonus'),plus(s.defPct-s.campPct))+
      line(t('同陣營攻防','Faction ATK & DEF')+(s.camp?' · '+campName(s.camp)+' × '+s.count:''),plus(s.campPct))+
@@ -433,15 +540,19 @@ const squadSim=(()=>{
  }
  function method(){
    const paragraphs=t([
-    '匯入戰報會在這個分頁解讀 warmailn 的單場紀錄或 JSON，不上傳檔案。自動帶入三將、星級、技能等級和基本兵種。未列出的屬性分配以預設值試算，特殊兵種請另選。複製編隊連結不包含戰報。',
+    '匯入戰報會在這個分頁解讀 warmailn 的單場紀錄或 JSON，不上傳檔案。自動帶入三將、星級、技能、可辨識的兵種和開戰／結束兵量。請核對加點與特殊兵種。複製編隊連結不包含戰報。',
     '係數以台服技能表、武將星數和兵書星數計算，含模型支援的額外觸發與期望暴擊。主動技預設第 3、6、9 秒由主將、副將一、副將二依序施放，循環至設定秒數。普攻暫以每將每秒 1 次、係數 10 試算，可自行調整。',
-    '基準 DPS ＝（每秒技能係數 ＋ 每秒普攻係數）× 兵種面板基礎攻擊 ÷ 10 × 攻擊加成倍率 × 兵種增傷倍率 × 自訂倍率。基準為攻擊 10、每點係數 1 傷害。適合在相同條件下比較編隊，未代入敵防、兵力衰減與伺服器傷害換算。',
+    '基準 DPS ＝（每秒技能係數 ＋ 每秒普攻係數）× 兵種面板基礎攻擊 ÷ 10 × 攻擊加成倍率 × 兵種增傷倍率 × 自訂倍率。基準為攻擊 10、每點係數 1 傷害。適合在相同條件下比較編隊，未代入敵防與伺服器傷害換算。',
+    '一般出戰滿兵估算 ＝ 900 ＋ 三將等級總和 × 100 ＋ 軍事府等級 × 450。未計天賦、專武或特殊模式調整。比武大會與殘兵請填畫面上的出戰兵量，清空即可自動估算。',
+    '等比例假設只用來測試兵量的影響。假設輸出正比於兵量，以 15,000 兵為比較基準，按開戰與結束兵量的平均值縮放。沒填結束兵量則視為全程維持開戰兵量。尚未驗證實際戰損曲線，兵量不改動技能面板係數。',
     '武將屬性按初值與成長值推算。依台服版本，武將 2 星有 20 點、4 星累計 50 點可分配，另有指定星數強化技能。預設集中於主屬性。同陣營兩人攻防各加 2%，三人各加 5%。兵種適性只顯示評級。額外攻防預設為 0。',
     '防禦依技能面板百分比加總。若勾選試套用屬性曲線，會用遊戲參數分段估算，箭頭右側為估值。假設全程交戰，未完整模擬控制、召喚、傷害分攤、部分追加技、專武、天賦及賽季增益。'
    ],[
-    'Import reads a single warmailn record or JSON locally in this tab. It loads generals, stars, skill levels and the base troop type. Check stat points and specialty manually. Copied squad links exclude the record.',
+    'Import reads a single warmailn record or JSON locally in this tab. It loads generals, stars, skill levels, supported troop types and starting / ending troop counts. Check stat points and specialty manually. Copied squad links exclude the record.',
     'Coefficients use TW skill data, general and book stars, modeled triggers and expected critical hits. By default the lead and deputies cast at 3, 6 and 9 seconds in rotation. Basic attacks assume 10 coefficient per general every second. Timing is editable.',
-    'Modeled DPS = (skill + basic coefficients per second) × base troop ATK / 10 × ATK multiplier × troop damage multiplier × custom scale. At 10 base ATK one point is one benchmark damage. Compare under identical conditions. Enemy DEF, losses, and server damage conversion are unknown.',
+    'Modeled DPS = (skill + basic coefficients per second) × base troop ATK / 10 × ATK multiplier × troop damage multiplier × custom scale. At 10 base ATK one point is one benchmark damage. Compare under identical conditions. Enemy DEF and server damage conversion are unknown.',
+    'Estimated regular capacity = 900 + 100 × sum of general levels + 450 × Military Hall level. Talents, weapons and special mode rules excluded. Enter the displayed count for tournament or damaged units. Clear to use the estimate.',
+    'Linear test scales output by the mean of the starting and ending troops divided by a 15,000 reference. Leave the end blank for constant troop strength. This is a sensitivity test. The actual scaling is unknown. Skill coefficients stay the same.',
     'Stats use starting values and growth. TW data assigns 20 points at 2★ and 50 total at 4★, allocated to the main stat by default. Other ranks boost specific effects. Two / three same-faction generals add 2% / 5% ATK and DEF. Aptitude is displayed only. Extra stats default to zero.',
     'Defense adds skill percentages. Optional experimental curves estimate stat scaling, shown after arrows. Assumes continuous combat. Control, summons, damage sharing, some follow-ups, weapons, talents and seasonal buffs are not fully modeled.'
    ])
@@ -727,14 +838,14 @@ const squadSim=(()=>{
    '<div class="sqPanel sqFight"><div class="sqConfig">'+
     dropdown('seconds',t('戰鬥時間','Duration'),[...new Set([9,15,30,60,90,120,180,300,o.seconds])].sort((a,b)=>a-b).map(v=>[v,v+t(' 秒','s')]))+
     dropdown('targets',t('目標數','Targets'),first(1,5).map(v=>[v,v+t(' 隊','')]))+'</div>'+
-   '<details id="sqAdjust"><summary>'+t('戰鬥設定 · 敵方屬性、觸發條件與科技','Combat settings · Enemy stats, conditions and research')+'</summary>'+settings()+'</details></div>'+
+   '<details id="sqAdjust"><summary>'+t('戰鬥設定 · 敵方屬性、觸發條件與科技','Combat settings · Enemy stats, conditions and research')+'</summary>'+settings()+'</details>'+capacityControls()+'</div>'+
    (!m?'<div class="sqIncomplete" role="status">'+t('再選 '+team.filter(v=>!v).length+' 位武將，即可試算傷害與防禦。','Choose '+team.filter(v=>!v).length+' more to calculate damage and defense.')+(pinned?button('restore',t('還原對照隊','Restore baseline')):'')+'</div>':
    '<div class="sqCompare"><span>'+t('即時試算','Live model')+' · '+(m.s.camp?campName(m.s.camp)+' × '+m.s.count+' '+t('攻防','ATK / DEF')+' '+plus(m.s.campPct):t('無陣營加成','No faction bonus'))+'</span><div class="sqActions">'+
    (pinned?button('restore',t('還原對照隊','Restore'))+button('unpin',t('清除對照','Clear')):button('pin',t('設為比較基準','Set baseline')))+'</div></div>'+
    (pinned?'<small class="sqPinned">'+t('比較基準　','Baseline · ')+pinned.state.team.map(h=>memberTag(h.id)).join(' / ')+' · '+unitName(pinned.state.o.unit)+' · '+pinned.state.o.seconds+'s · '+n(pinned.dps,1)+' DPS</small>':'')+
-   metrics(m)+
+   metrics(m)+bandPanel(m)+
    observedPanel(m)+comparePang(m,records[recordIndex])+
-   '<div class="sqExplanation"><small>'+t('DPS 供同條件比較，尚未還原伺服器傷害公式、敵防與戰損。','Benchmark damage for like-for-like comparisons. Enemy DEF and losses excluded.')+'</small>'+button('formula',t('看公式','Formula'))+'</div>'+
+   '<div class="sqExplanation"><small>'+t('DPS 僅供比較，未驗證伺服器傷害公式、敵方防禦與每擊浮動。','Compare like conditions. Server conversion, enemy DEF and per-hit variance remain unverified.')+'</small>'+button('formula',t('看公式','Formula'))+'</div>'+
    (o.tier<3?'<p>'+t('特殊兵種從三階開放。','Specialties unlock at tier 3.')+'</p>':'')+
    (c.rows.some(r=>r.unavailable)?'<p class="sqAlert">'+t('呂蒙的技能係數尚未確認，只計基本屬性與普攻。','Lü Meng’s skill values are unavailable. Only stats and basic attacks are counted.')+'</p>':'')+
    '<div class="sqMini" hidden><span>DPS <b>'+n(m.dps,1)+'</b></span><span>'+t('係數','Coeff.')+' <b>'+n(m.coef,1)+'</b></span><span>'+t('常駐防禦','DEF')+' <b>'+n(m.def)+'%</b></span></div>'+
@@ -747,6 +858,7 @@ const squadSim=(()=>{
    paintShelf()
    for(const k of before){const d=root.querySelector('#'+k);if(d)d.open=true}
    floatMetrics()
+   refreshBand(m)
    if(hadFocus){
      const key=focused.key?'key':focused.fast?'fast':focused.do?'do':null
      if(key)root.querySelector('[data-'+key+'="'+focused[key]+'"]')?.focus({preventScroll:true})
@@ -799,7 +911,8 @@ const squadSim=(()=>{
      else h.skills[+f]=+el.value
    }else{
      const rule=config[key]
-     if(typeof rule==='boolean')state.o[key]=el.checked
+     if(['startCount','endCount','enemyTroops'].includes(key)&&el.value===''&&!el.validity.badInput)state.o[key]=rule[0]
+     else if(typeof rule==='boolean')state.o[key]=el.checked
      else if(el.value!==''&&valid(+el.value,...rule.slice(1)))state.o[key]=+el.value
      else{el.value=state.o[key];message=t('請輸入範圍內的數值。','Use a value within the indicated range.')}
      if(key==='unit'){roster.page=0;state.o.type=state.o.tier<3?0:[2,1,1][state.o.unit]}
@@ -813,6 +926,7 @@ const squadSim=(()=>{
    const [k,a,b]=btn.dataset.do.split('-')
    message=''
    if(edit(k,a,b))return
+   if(k==='autotroops'){state.o.startCount=0;state.o.endCount=-1;render();return}
    if(k==='retry'){show(loadedHash);return}
    if(k==='pick'){picker(+a);return}
    if(k==='close'){root.querySelector('dialog').close();return}
@@ -823,16 +937,16 @@ const squadSim=(()=>{
    }
    if(k==='swap'){place(state.team[+a].id,+b);return}
    if(k==='war'){root.querySelector('#sqFile').click();return}
-   if(k==='forget'){clearRecords();render();return}
+   if(k==='forget'){clearRecords();state.o.startCount=0;state.o.endCount=-1;render();return}
    if(k==='loadrecord'){loadRecord(recordIndex);return}
-   if(k==='preset'){clearRecords();state.o.critBonus=0;state.o.pangNpc=false;previous=null;roster.page=0;preset(+a)}
+   if(k==='preset'){if(records.length){state.o.startCount=0;state.o.endCount=-1}clearRecords();state.o.critBonus=0;state.o.pangNpc=false;previous=null;roster.page=0;preset(+a)}
    if(k==='reset'){clearRecords();state=null;pinned=null;archive.clear();previous=null;Object.assign(roster,{camp:'',arm:'',query:'',page:0});preset(0)}
    if(k==='pin')pinned={...measure(),state:structuredClone(state)}
    if(k==='restore'){state=structuredClone(pinned.state);previous=null}
    if(k==='unpin')pinned=null
    if(k==='share'){
      const url=location.href.split('#')[0]+encode()
-     try{await navigator.clipboard.writeText(url);root.querySelector('#sqMessage').textContent=t('已複製含武將與戰鬥設定的連結。','Link copied with squad and combat settings.')}
+     try{await navigator.clipboard.writeText(url);root.querySelector('#sqMessage').textContent=t('已複製編隊與設定。戰報原始兵量不隨連結分享。','Link copied. Imported troop counts stay private.')}
      catch{const input=document.createElement('input');input.value=url;input.readOnly=true;input.setAttribute('aria-label',t('複製連結','Copy link'));root.querySelector('#sqMessage').replaceChildren(input);input.select()}
      return
    }

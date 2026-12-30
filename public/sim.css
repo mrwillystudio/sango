@@ -317,3 +317,37 @@ html:lang(en) .sqName small{display:block;margin:0;font-size:11px}
  html:lang(en) #sim .sqHeader .sqActions button{padding:6px 5px;font-size:12px}
 }
 
+
+/* Deployment size and simulated output */
+#sim .sqCapacity{flex:1 0 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:10px;border-top:1px solid var(--ed);margin-top:9px;padding-top:9px}
+#sim .sqCapacity label{min-width:0}
+#sim .sqCapacity input::placeholder{color:#b3d2cc;opacity:1}
+#sim .sqTroopNote{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;line-height:1.5;color:#bfd5ce;margin:6px 0 0}
+#sim .sqTroopNote button{min-height:26px;padding:2px 8px;font-size:13px}
+#sim .sqBand{display:grid;grid-template-columns:auto minmax(60px,1fr) auto auto;align-items:center;gap:18px;padding:11px 16px;background:var(--teal);border:1px solid var(--ed);border-radius:11px;margin-top:8px}
+#sim .sqBand small{display:block;font:14px/1.45 system-ui;color:#c7ded9}
+#sim .sqBand strong{font:600 clamp(18px,2vw,24px)/1.4 system-ui;color:var(--mint);letter-spacing:-.03em}
+#sim .sqBand strong+small{display:inline;font-size:12px}
+#sim .sqBand b{font:500 16px/1.5 system-ui;color:var(--ink)}
+#sim .sqBand details{border:0;padding:0;margin:0}
+#sim .sqBand details[open]{grid-column:1/-1}
+#sim .sqBand summary{font:14px/1.5 system-ui;cursor:pointer}
+#sim .sqBand p{font-size:14px;margin:6px 0}
+#sim .sqPlot{height:7px;position:relative;border-radius:20px;background:#0c2122}
+#sim .sqPlot span,#sim .sqPlot i{position:absolute;top:0;bottom:0;left:var(--lo,0%);right:calc(100% - var(--hi,100%));background:var(--mint);border-radius:20px;min-width:2px}
+#sim .sqPlot i{left:var(--mean,50%);width:3px;right:auto;top:-5px;bottom:-5px;background:var(--g);box-shadow:0 0 0 1px #183335}
+@media(max-width:850px){
+ #sim .sqBand{grid-template-columns:1fr 1fr;gap:5px 12px;padding:9px 11px}
+ #sim .sqPlot{grid-column:1/-1;grid-row:2;margin:5px 2px}
+ #sim .sqBand details{grid-column:1/-1}
+ #sim .sqBand small,#sim .sqBand summary{font-size:13px}
+ #sim .sqCapacity{grid-template-columns:1fr 1fr;gap:7px}
+ #sim .sqCapacity label:last-child:nth-child(3){grid-column:1/-1}
+ #sim .sqCapacity :is(input,select){font-size:14px;padding:4px}
+}
+@media(max-width:420px){#sim .sqBand strong+small{display:none}#sim .sqBand strong{font-size:16px}#sim .sqBand b{font-size:14px}}
+
+#sim .sqChain{border-top:1px solid var(--ed);margin-top:12px;padding:12px 0 4px}
+#sim .sqChain b,#sim #sqTotalBand{color:var(--mint)}
+#sim .sqChain .sqInputs{max-width:640px;margin-bottom:6px}
+#sim .sqChain .sqCheck{margin:8px 0}

@@ -1,7 +1,7 @@
 /* Formation model: expected values over a user-selected uninterrupted fight.
    Panel data comes from heroes/details.json. Direct damage, damage modifiers and
    conditional DEF are intentionally separated. No server or persistent storage. */
-window.simEngine = (() => {
+globalThis.simEngine = (() => {
   'use strict'
   // MuMu Skill.attrEff, indexed by skill ID. Each entry is
   // [parameter index, stat (STR/INT/CMD), knee, lower slope, cap, upper slope].
@@ -44,7 +44,10 @@ window.simEngine = (() => {
     }
     return {slot,level,values,base,included:false,indices:[]}
   }
-  function run(team, opts={}, details={}) {
+  function run(team, opts={}, details={}, roll=null) {
+    // With no roll callback this is the analytic expectation. A roll returns
+    // zero or one, including deterministic results at 0% and 100%.
+    const proc=roll ? x=>{const p=chance(x);return p===0||p===1?p:roll(p)} : chance
     const seconds = Math.round(cap(opts.seconds,1,1800,30))
     const interval = cap(opts.interval,1,60,3)
     // An ongoing battle can start for this squad in the middle of a cycle.
@@ -252,16 +255,25 @@ window.simEngine = (() => {
 
     // Model one primary target plus nearby targets. All independent chances
     // use their expectation. Unmodeled conditions remain visible in skill details.
-    const sunTaken=t=>after(1047,t,3,2)?chance(val(1047,3))*val(1047,3,1):0
+    // One result per triggering cast, shared by all hits in its active window.
+    const windows=new Map()
+    function timed(id,t,rate,castNow=false) {
+      if(!roll)return chance(rate)
+      const cycle=Math.ceil((t-opening-index(id)*interval)/(3*interval)-1e-9)-1
+      const key=id*10000+cycle+Number(castNow)
+      if(!windows.has(key))windows.set(key,proc(rate))
+      return windows.get(key)
+    }
+    const sunTaken=t=>after(1047,t,3,2)?timed(1047,t,val(1047,3))*val(1047,3,1):0
     const vulnerability=t=>{
       let amount=0
-      if(rounds&&t>period && val(1005,2))amount+=chance(val(1005,2)+val(1005,4))*val(1005,2,1)
-      if(rounds&&t>period && after(1060,t,1,6))amount+=chance(val(1060,1,4))*chance(val(1060,3)+val(1060,4))*val(1060,3,1)
+      if(rounds&&t>period && val(1005,2))amount+=proc(val(1005,2)+val(1005,4))*val(1005,2,1)
+      if(rounds&&t>period && after(1060,t,1,6))amount+=timed(1060,t,val(1060,1,4))*proc(val(1060,3)+val(1060,4))*val(1060,3,1)
       amount+=sunTaken(t)
       if(after(1072,t,1,3))amount+=val(1072,1,1)
-      if(active(1011,t,val(1011,1,3)+val(1011,4,1)))amount+=chance(val(1011,1,1)+val(1011,3))*val(1011,1,2)
-      if(after(2018,t,2,2))amount+=chance(val(2018,2))*val(2018,2,1)
-      if(after(1009,t,4,3))amount+=chance(val(1009,4,1))*val(1009,4,2)
+      if(active(1011,t,val(1011,1,3)+val(1011,4,1)))amount+=timed(1011,t,val(1011,1,1)+val(1011,3))*val(1011,1,2)
+      if(after(2018,t,2,2))amount+=timed(2018,t,val(2018,2))*val(2018,2,1)
+      if(after(1009,t,4,3))amount+=timed(1009,t,val(1009,4,1))*val(1009,4,2)
       return 1+pct(amount)
     }
     const universal=ranged ? val(1074,2)+val(1047,5,3) : 0
@@ -269,7 +281,7 @@ window.simEngine = (() => {
       const id=rows[i].id, x=(s,j=0)=>v(i,s,j)
       let plus=universal + val(1007,2,1) + val(1007,4,2)*Math.min(front,val(1007,4,3))
       if(hit)plus+=val(1013,2,1)
-      if(after(2001,t,4,3))plus+=chance(val(2001,4))*val(2001,4,1)
+      if(after(2001,t,4,3))plus+=timed(2001,t,val(2001,4))*val(2001,4,1)
       if(id===1071||i===jiangAlly)plus+=val(1071,4,2)*Math.min(Math.max(0,Math.ceil((t-opening)/interval-1e-9)),val(1071,4,4))
       if(i===highStr){
         plus+=val(1034,2)+val(1036,4)+val(1058,3)+val(1069,2)+val(1069,4)
@@ -322,13 +334,13 @@ window.simEngine = (() => {
         for(let k=1;k<=count;k++)
           later+=x(1,2)*(1+pct(x(4)*Math.min(x(4,1),k)))
       }
-      if([1005,1007,1066,2001].includes(id))main+=chance(x(1,1))*x(1,2)
-      if(id===2002)main+=chance(x(3))*x(3,1)
-      if([1006,1039,2005,2006,2020].includes(id))main+=chance(x(4))*x(4,1)
-      if([1065,2004].includes(id))main+=chance(x(4,2))*x(4,3)
+      if([1005,1007,1066,2001].includes(id))main+=proc(x(1,1))*x(1,2)
+      if(id===2002)main+=proc(x(3))*x(3,1)
+      if([1006,1039,2005,2006,2020].includes(id))main+=proc(x(4))*x(4,1)
+      if([1065,2004].includes(id))main+=proc(x(4,2))*x(4,3)
       if(id===1012){
         main+=int*x(1,4)
-        later+=chance(x(2))*x(2,1)*ticks(x(2,2))
+        later+=timed(1012,t,x(2),true)*x(2,1)*ticks(x(2,2))
       }
       if(id===1014)main+=Math.max(0,str-targetStr)*x(1,1)
       if(id===1025)main+=Math.floor(speed/(x(1,1)||Infinity))*x(1,2)
@@ -337,12 +349,12 @@ window.simEngine = (() => {
       if(id===1035)later+=x(1,2)*x(1,3)*ticks(x(1,4))*(1+(opts.wild?pct(x(2,1)):0))
       if(id===1047)main+=x(2)
       if(id===1057){
-        const fire1=after(1012,t,2,2)?chance(val(1012,2)):0
-        const fire2=after(1060,t,1,6)?chance(val(1060,1,4)):0
+        const fire1=after(1012,t,2,2)?timed(1012,t,val(1012,2)):0
+        const fire2=after(1060,t,1,6)?timed(1060,t,val(1060,1,4)):0
         main+=x(2)*(1-(1-fire1)*(1-fire2))
       }
-      if(id===1060)later+=chance(x(1,4))*x(1,5)*ticks(x(1,6))
-      if(id===1067)main+=chance(x(1,1)+x(4))*x(1,2)*x(1,3)
+      if(id===1060)later+=timed(1060,t,x(1,4),true)*x(1,5)*ticks(x(1,6))
+      if(id===1067)main+=proc(x(1,1)+x(4))*x(1,2)*x(1,3)
       if(id===1071) {
         const boost=highInt!==i ? Math.min(x(4,1),pct(x(4))*peak('int')) : 0
         if(str>targetStr)main+=x(1,1)
@@ -352,16 +364,17 @@ window.simEngine = (() => {
       if(id===2018)main+=speed*x(1,1)
       let crit=1
 
-      if(id===1074)crit+=chance(Math.min(stacks,x(4,4))*x(4,1))*pct(x(4,2))
+      if(id===1074)crit+=proc(Math.min(stacks,x(4,4))*x(4,1))*pct(x(4,2))
       // Skill 2233 affects all enemies hit. Assume the same ordered targets.
       if(extra && sun>=0 && collateral)
         collateral*=1+pct(sunTaken(t))*Math.min(extra,Math.max(0,nHits(sun)-1))/extra
       const boosted=skillBoost(i,t), direct=(main*vulnerability(t)+collateral)*boosted
       const plain=direct*crit+later*boosted
       const critDelta=i===0?direct*pct(critBonus):0
-      const mean=plain+critDelta*mainCrit
-      if(i===0 && pang)pang.extra+=weight*critDelta*mainCrit
-      events.push({i,t:round(t),type:weight===1?'cast':'recast',weight,plain,critical:plain+critDelta,mean})
+      const critHit=critDelta && roll && mainCrit>0 && mainCrit<1 ? roll(mainCrit) : mainCrit
+      const mean=plain+critDelta*critHit
+      if(i===0 && pang)pang.extra+=weight*critDelta*critHit
+      if(!roll)events.push({i,t:round(t),type:weight===1?'cast':'recast',weight,plain,critical:plain+critDelta,mean})
       return weight*mean
     }
     // Normal coefficient is 10 in skill 5001. The 'basic' input permits
@@ -389,7 +402,7 @@ window.simEngine = (() => {
       if(id===1019)bonus+=x(4,10)
       if((id===2029||id===2030)&&beaconSkill(id))bonus+=x(4,1)
       if(id===2016&&beacon)extra+=x(2)
-      if(id===1023&&after(id,t,1,3))bonus+=chance(x(1,1))*x(1,2)
+      if(id===1023&&after(id,t,1,3))bonus+=proc(x(1,1))*x(1,2)
       if(id===2002)bonus+=x(4,1)
       if([1036,2004,2006,2009].includes(id))bonus+=x(3)
       if(id===1063&&i===0)rate+=x(3)
@@ -397,16 +410,16 @@ window.simEngine = (() => {
       if(id===1066)bonus+=x(4,1)
       if(id===1077){bonus+=x(3)+x(3,1)*Math.min(team.length*(turn-1),x(3,2));rate+=x(4)}
       if(id===2007)rate+=x(4)
-      if([2016,2022].includes(id)&&after(id,t,1,3))extra+=chance(x(1,1))*x(1,2)
+      if([2016,2022].includes(id)&&after(id,t,1,3))extra+=proc(x(1,1))*x(1,2)
       if(id===2021&&hit)bonus+=x(4,1)
       if(id===2025)bonus+=x(2)
-      const crit=id===1077 ? 1+chance(x(4,1))*pct(x(4,2)):1
+      const crit=id===1077 ? 1+proc(x(4,1))*pct(x(4,2)):1
       // Zhao Yun's book: subProb=0.03 and clientMaxRepeat includes the first pursuit.
-      let pursuitHits=chance(rate)
+      let pursuitHits=proc(rate)
       if(id===1001&&x(2)>0){
         let p=pursuitHits
         for(let repeat=1;repeat<x(4);repeat++){
-          p*=chance(rate-3*repeat)
+          p*=proc(rate-3*repeat)
           pursuitHits+=p
         }
       }
@@ -421,8 +434,10 @@ window.simEngine = (() => {
         let chainUntil=-1
         for(const t of times(i)){
           row.coefficient+=activeCoefficient(i,t)
-          if(row.id===1003&&t+1<=seconds&&v(i,4)>0)
-            row.coefficient+=activeCoefficient(i,t+1,chance(v(i,4)))
+          if(row.id===1003&&t+1<=seconds&&v(i,4)>0){
+            const repeat=proc(v(i,4))
+            if(repeat)row.coefficient+=activeCoefficient(i,t+1,repeat)
+          }
           // Skill 2156 has a non-stacking mark. Damage must exceed the
           // troop-loss threshold before expiry. We do not infer HP from ATK.
           if(row.id===1032 && opts.chain && t>=chainUntil){
@@ -456,7 +471,28 @@ window.simEngine = (() => {
       defPct:total('defPct'),conditionalDefPct:total('conditionalDefPct')
     }
   }
-  return {run}
+  // Percentiles of whole squads, including correlated effects. Reusing the
+  // same sequence avoids changes caused by merely redrawing a formation.
+  function sample(team,opts,details,count=512) {
+    let state=0x76ac24d1
+    const draw=p=>{
+      state^=state<<13;state^=state>>>17;state^=state<<5
+      return (state>>>0)/4294967296<p ? 1 : 0
+    }
+    const data=new Float64Array(count)
+    for(let i=0;i<count;i++)data[i]=run(team,opts,details,draw).dps
+    data.sort()
+    return {low:data[Math.ceil(count*.1)-1],high:data[Math.ceil(count*.9)-1],count}
+  }
+  return {run,sample}
 })()
+
+// Use the same engine in a dedicated worker. Only the formation and the
+// three skill tables are received. Battle files never enter this worker.
+if(typeof document==='undefined' && typeof self!=='undefined' && typeof self.postMessage==='function'){
+  self.onmessage=({data:{team,opts,details}})=>{
+    self.postMessage(globalThis.simEngine.sample(team,opts,details))
+  }
+}
 
 

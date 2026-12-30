@@ -110,8 +110,9 @@ window.simStats = (() => {
     const spec = opts.spec === 'none' || attrs.includes(opts.spec) ? opts.spec : main
     const points = starPoints(star, opts.star2)
     const grade = grades[unitIndex.get(unit) ?? grades.indexOf('S')]
-    // Troops is this general's level component only. The table has no increases after 45.
-    const m = {id, lv, star, camp, main, spec, points, grade, forceType, troops: Math.min(lv, 45) * 100}
+    // The troop editor uses grade × HeroUpgrade.Const[6] across all 50 levels.
+    // The separate Level.Troops column is blank for levels 46–50.
+    const m = {id, lv, star, camp, main, spec, points, grade, forceType, troops: lv * 100}
     attrs.forEach((key, n) => {
       m[key] = round(growth[2*n] + (lv - 1) * growth[2*n+1] + (key === spec ? points : 0))
     })
@@ -123,7 +124,8 @@ window.simStats = (() => {
     m.siegePct = round(m.siege * .012)
     return m
   }
-  function team(members) {
+  // TW S2: troop editor adds Const[1022] once, plus BuildingUpgrade[39].SoldierNum.
+  function team(members, hall = 0) {
     const active = members.filter(Boolean).slice(0, 3)
     const groups = new Map()
     let count = 0, camp = ''
@@ -140,7 +142,7 @@ window.simStats = (() => {
     const sum = (key, base = 0) => round(active.reduce((a, m) => a + m[key], base))
     return {
       camp, count, campPct, atkPct: sum('atkPct', campPct), defPct: sum('defPct', campPct),
-      siegePct: sum('siegePct'), troops: sum('troops', active.length ? 900 : 0)
+      siegePct: sum('siegePct'), troops: active.length ? 900 + 450*limit(hall,0,18) + sum('troops') : 0
     }
   }
   return Object.freeze({get, team, bookLevel, starPoints})
