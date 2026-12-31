@@ -40,11 +40,29 @@ const squadSim=(()=>{
  }
  const defaults=()=>Object.fromEntries(Object.entries(config).map(([k,v])=>[k,typeof v==='boolean'?v:v[0]]))
  let state, pinned, activeSlot=0, detail, pending, loadedHash='', message=''
- const inputHero=(id,i,sk)=>({id,lv:38,star:id===1003?2:1,skills:sk?sk.slice():[7,7,7],book:0,spec:'auto'})
+ // Keep the chosen resonance level even with all three seats empty.
+ // Old links and reports can predate resonance. Keep their individual levels
+ // until the player explicitly selects a shared level in the editable draft.
+ const defaultLevel=38
+ function draft(o,team){
+   const lv=team[0].lv
+   return {o,team,sharedLv:team.every(h=>h.lv===lv)?lv:0}
+ }
+ const sharedLevel=()=>state?.sharedLv??defaultLevel
+ function setLevel(lv){
+   if(!valid(lv,1,50))return
+   if(!state)preset(0)
+   if(lv===state.sharedLv)return
+   remember()
+   state.sharedLv=lv
+   for(const h of state.team)if(h)h.lv=lv
+ }
+ const inputHero=(id,lv,sk)=>({id,lv,star:id===1003?2:1,skills:sk?sk.slice():[7,7,7],book:0,spec:'auto'})
  function useTeam(i,ids,levels,kind){
    const o=state?.o||defaults()
    o.unit=i;o.type=o.tier>=3?kind:0
-   state={o,team:ids.map((id,j)=>inputHero(id,j,levels?.[j]))}
+   const lv=sharedLevel()||Math.max(...state.team.map(h=>h?.lv||1))
+   state=draft(o,ids.map((id,j)=>inputHero(id,lv,levels?.[j])))
    activeSlot=0
  }
  function preset(j){const s=samples[j];useTeam(...s.slice(2))}
@@ -91,7 +109,7 @@ const squadSim=(()=>{
      })
      if(ready&&(o.enemyType===0||o.enemyTier>=3)&&(o.type===0||o.tier>=3)&&members.length===3&&new Set(members.map(r=>r[0])).size===3&&members.every(a=>
        a.length===8&&byId.has(a[0])&&valid(a[1],1,50)&&valid(a[2],0,5)&&a.slice(3,6).every(v=>valid(v,1,10))&&valid(a[6],-1,5)&&valid(a[7],0,prefs.length-1))){
-       state={o,team:members.map(a=>({id:a[0],lv:a[1],star:a[2],skills:a.slice(3,6),book:a[6],spec:prefs[a[7]]}))}
+       state=draft(o,members.map(a=>({id:a[0],lv:a[1],star:a[2],skills:a.slice(3,6),book:a[6],spec:prefs[a[7]]})))
        if(obs){const r=record(state,obs);if(r){records=[r];recordIndex=0}}
        return
      }
@@ -107,7 +125,7 @@ const squadSim=(()=>{
    if(!detail){
      root.textContent=t('正在載入武將與技能…','Loading generals and skills…')
      try{
-       if(!pending)pending=Promise.all([fetch('/heroes/details.json').then(r=>{if(!r.ok)throw Error();return r.json()}),dep('sim-stats'),dep('sim-engine')])
+       if(!pending)pending=Promise.all([fetch('/heroes/details.json').then(r=>{if(!r.ok)throw Error();return r.json()}),dep('sim-engine')])
        detail=(await pending)[0]
      }catch{
        pending=null;root.innerHTML='<button data-do="retry">'+t('無法載入，點此重試','Could not load. Retry')+'</button>';return
@@ -131,10 +149,10 @@ const squadSim=(()=>{
  // Empty input follows the roster. A manual or reported count already includes the hall.
  function troops(o=state.o,team=state.team) {
    const stats=team.filter(Boolean).map(h=>simStats.get(h.id,h.lv,h.star,front[o.unit]))
-   const max=simStats.team(stats,o.hall).troops
+   const {troops:max,baseTroops,heroTroops,hallBonus}=simStats.team(stats,o.hall)
    const start=o.startCount||max
    const end=o.endCount<0?start:o.endCount
-   return {max,start,end}
+   return {max,start,end,baseTroops,heroTroops,hallBonus}
  }
  function troopInput(key,title,placeholder,empty) {
    const val=state.o[key]
@@ -153,12 +171,12 @@ const squadSim=(()=>{
      duel.armorIn<1?t('我方鐵甲兵抵擋 30% 遠傷','Your Ironclads block 30% ranged damage'):t('依射程與專精判定','Range and specialty apply')
    return '<div class="sqSetup"><div class="sqSide"><h4>'+t('我方兵力','Our troops')+'<small>'+
      t('上限約 ','Est. cap ')+n(a.max)+'</small></h4><div class="sqCapacity">'+
-     dropdown('hall',t('軍事府','Military Hall'),first(0,18).map(i=>[i,i?'Lv. '+i+'  (+'+n(i*450)+')':t('未計入','Excluded')]))+
+     dropdown('hall',t('軍事府','Military Hall'),first(0,18).map(i=>[i,i?'Lv. '+i+'  (+'+n(simStats.hallTroops(i))+')':t('未計入','Excluded')]))+
      troopInput('startCount',t('開戰兵量','Start troops'),t('滿兵 ','Full ')+n(a.max),0)+
      dropdown('byCount',t('兵量變化','Troop model'),[[0,t('逐秒推演','Simulate')],[1,t('指定首尾','Start / end')]])+
      (o.byCount?troopInput('endCount',t('結束兵量','End troops'),t('同開戰','Same as start'),-1):field('pressure',t('每秒基準兵損','Base loss / s')))+
      '</div><div class="sqTroopNote">'+
-     (o.startCount?t('實填已含軍事府。','Start count includes Hall. '):'')+
+     (o.startCount?t('開戰兵量已指定，調整共鳴或軍事府只改變上限。','Starting count is fixed. Level and Hall changes only affect the cap. '):'')+
      (o.byCount?t('按首尾線性推算，略過治療與承傷。','Linear troop path. Losses and healing already included.'):
        t('基準兵損為減傷前假設。填 0 可固定兵量。','Loss before defenses. Set 0 for constant strength.'))+
      (o.startCount||o.endCount>=0?button('autotroops',t('恢復滿兵','Full strength')):'')+'</div></div>'+
@@ -266,7 +284,7 @@ const squadSim=(()=>{
     '<strong>'+title+'</strong><div class="sqActions">'+button('pick-'+i,t('換將','Change'))+
     (i?button('swap-'+i+'-0',t('任主將','Lead')):'')+
     (i===1?button('swap-1-2','⇄','aria-label="'+t('交換副將','Swap deputies')+'" title="'+t('交換副將','Swap deputies')+'"'):'')+'</div></div></div>'+
-    '<div class="sqBuild"><div class="sqPair">'+label(t('等級','Level'),sel('lv',t('等級','level'),m.lv,first(1,50).map(v=>[v,v])))+
+    '<div class="sqBuild"><div class="sqPair">'+'<div class="sqMemberCount"><small>Lv. '+m.lv+' · '+t('帶兵','Troops')+'</small><b>+'+n(s.troops)+'</b></div>'+
     label(t('星數','Stars'),sel('star',t('星數','stars'),m.star,first(0,5).map(v=>[v,v+' ★'])))+'</div>'+
     skillRows+
     '<div class="sqPoints">'+label(t('加點','Points')+' +'+s.points,sel('spec',t('加點','stat'),m.spec,prefs.map(k=>[k,k==='auto'?t('主屬 · ','Auto · ')+attribute(s.main):attribute(k)])))+'</div>'+
@@ -527,7 +545,8 @@ const squadSim=(()=>{
  }
  function loadRecord(i){
    const rec=records[i];if(!rec)return
-   recordIndex=i;state=structuredClone(rec.state);activeSlot=0;previous=null
+   const {o,team}=structuredClone(rec.state)
+   recordIndex=i;state=draft(o,team);activeSlot=0;previous=null
    archive.clear();message='';render()
  }
  function scorePanel(r){
@@ -928,7 +947,7 @@ const squadSim=(()=>{
     '普攻、單體技能的相對輸出沿用既有兵量與防禦曲線。戰報僅能核對擊殺，無法還原伺服器的原始傷害。',
     'N 為每秒開始時兵量，D 為敵方開戰防禦加成，輸入 100% 代入 1。普攻乘 (N/15000)^0.382 ÷ (1+D)^1.752，技能乘 (N/15000)^0.500 ÷ (1+D)^1.450。群攻、持續傷害與特殊兵種傷害暫套技能模型。超過 24,000 兵、野怪與比武均屬延伸試算。',
     '每秒分開累計普攻與技能係數，各乘兵量與敵防倍率、面板攻擊 ÷ 10、攻擊增益、兵種增傷、對位倍率和自訂倍率。總和除以指定秒數即平均 DPS。逐次技能表列的是換算前的係數，持續傷害分秒計入。',
-    '一般出戰滿兵估算 ＝ 900 ＋ 三將等級總和 × 100 ＋ 軍事府等級 × 450。未計天賦、專武或特殊模式調整。比武大會與殘兵請填畫面上的出戰兵量，清空即可自動估算。',
+    '開啟武將共鳴時，初始等級取最高武將等級，之後所有武將共用等級。每位上陣武將每級帶兵 +100，三人每級共 +300。一般部曲滿兵 ＝ 基礎 900 ＋ 各將帶兵總和 ＋ 軍事府每級 450。舊連結或戰報若等級不同，會保留各將等級，選擇共鳴等級後才統一試算。未計天賦、專武或特殊模式調整。比武大會與殘兵請填畫面上的出戰兵量，清空即可自動估算。',
     '面板換算是可關閉的試算。以三階普通騎兵為基準，輸出乘 7.2 ÷ 敵兵面板防禦 × 1.452 ÷ 敵兵生命。敵方攻勢依面板攻擊 ÷ 16.2 和我方對應的防禦、生命倍率換算。沒有固定兵種相剋，另算鐵甲對遠程減傷 30%，白馬義從按射程視為遠程。控場與走位不換算為傷害。',
     '逐秒推演預設來襲 300 兵／秒、技能占 50%，可自行調整。這是假設敵軍持續施壓，套用我方常駐及支援的條件防禦，按相同公式估算減損，再結算減傷、護盾及治療。取消「受到普攻」視為只受技能攻擊。指定首尾則線性內插每秒兵量，沒有還原逐擊戰損。',
     '武將支援包含劉備治療與仁澤、張角週期護盾、于吉符癒、左慈分身、張飛虛弱、龐統鐵索加防等。每秒來襲合併一次。張角兵書暫按護盾週期末觸發，馬超倒戈暫按技能輸出換算。治療、護盾每點係數預設折算 1 兵，未經戰報校準。條件防禦總表僅供核對，不會全程疊滿。',
@@ -943,7 +962,7 @@ const squadSim=(()=>{
     'Basic and skill output retain the existing troop and defense curves. Reports measure kills. Raw server damage is unknown.',
     'N is strength at the start of each second and D is the opening enemy DEF bonus (100% = 1). Basic × (N/15000)^0.382 ÷ (1+D)^1.752. Skill × (N/15000)^0.500 ÷ (1+D)^1.450. Area, delayed and special attacks use the skill fit by assumption. PvE, tournament fights and counts above 24,000 are extrapolations.',
     'Multiply basic and skill coefficients separately each second by these factors, troop ATK / 10, ATK bonuses, specialty, matchup and custom scale. Divide total damage by the selected time for mean DPS. Listed coefficients precede scaling. Delayed damage is assigned to the relevant seconds.',
-    'Estimated regular capacity = 900 + 100 × sum of general levels + 450 × Military Hall level. Talents, weapons and special mode rules excluded. Enter the displayed count for tournament or damaged units. Clear to use the estimate.',
+    'Resonance starts at the highest general level and shares it across generals. Each deployed general adds 100 troops per level, or 300 per level for three. Regular capacity = 900 base + all general contributions + 450 per Military Hall level. Reports and links with different levels retain them until you select a shared level. Talents, weapons and special mode rules excluded. Enter the displayed count for tournament or damaged units. Clear to use the estimate.',
     'Optional tier estimate relative to tier-3 cavalry. Outgoing × 7.2 / enemy base DEF × 1.452 / enemy HP. Incoming × enemy ATK / 16.2 and the equivalent factors for our own DEF and HP. No generic counter triangle. Ironclads take 30% less ranged damage, including White Horse attacks. Movement and control are excluded.',
     'The simulation assumes constant enemy pressure of 300 troops/s by default, 50% skills. Incoming damage follows the same DEF fits with steady and selected conditional bonuses, then mitigation, shields and healing apply. Turn off Taking basic hits for skill-only incoming damage. Start / end mode interpolates counts and skips loss modeling.',
     'Modeled support includes Liu Bei healing, Zhang Jiao shields, Yu Ji heals, Zuo Ci clones, Zhang Fei weakness and Pang Tong DEF. One incoming packet per second. Zhang Jiao’s book uses scheduled shield expiry. Ma Chao lifesteal uses modeled skill damage. Healing and shields assume one troop per coefficient by default. Conditional DEF is only partially simulated.',
@@ -967,7 +986,7 @@ const squadSim=(()=>{
  const nativeOff=' draggable="false"'
  const tileArt=h=>pic(h).replace('<img','<img'+nativeOff)+swatch(h).replace('<img','<img'+nativeOff)
  function remember(){
-   previous={team:structuredClone(state.team),slot:activeSlot}
+   previous={team:structuredClone(state.team),sharedLv:state.sharedLv,slot:activeSlot}
    for(const h of state.team)if(h)archive.set(h.id,structuredClone(h))
  }
  function place(id,dest){
@@ -979,7 +998,9 @@ const squadSim=(()=>{
      const held=team[dest];team[dest]=team[source];team[source]=held
    }else{
      const sample=samples.find(s=>s[4]&&s[3].includes(id))
-     team[dest]=archive.has(id)?structuredClone(archive.get(id)):inputHero(id,dest,sample?.[4][sample[3].indexOf(id)])
+     const lv=state.sharedLv||team[dest]?.lv||defaultLevel
+     team[dest]=archive.has(id)?structuredClone(archive.get(id)):inputHero(id,lv,sample?.[4][sample[3].indexOf(id)])
+     team[dest].lv=lv
    }
    const next=team.indexOf(null)
    activeSlot=next<0?dest:next
@@ -1048,22 +1069,41 @@ const squadSim=(()=>{
    const label=esc(roles(i)+' · '+title+t('，點選或拖曳換位',', select or drag to exchange'))
    const flag='<span class="sqFlag">'+roles(i)+'</span>'
    const art=h?tileArt(h):'<span class="sqVacancy"><b>＋</b>'+t('拖到此處','Drop here')+'</span>'
-   return '<div class="sqSeatBox">'+
+   return '<div class="sqSeatBox"><div class="sqSeatArt">'+
      button('seat-'+i,flag+art,'class="sqSeat" data-seat="'+i+'" data-id="'+(h?h.id:'')+'" aria-pressed="'+(activeSlot===i)+'" aria-label="'+label+'"')+
      (h?'<div class="sqFoot"><div class="sqToolLine">'+
        '<span class="sqRank">'+mark(badges[state.o.unit])+h.grades[front[state.o.unit]]+'</span>'+
        button('out-'+i,'×','class="sqOut" title="'+esc(t('卸下','Remove ')+title)+'" aria-label="'+esc(t('卸下','Remove ')+title)+'"')+
        '</div>'+starRow(m,i,title)+
        '<span class="sqName"><small>Lv.'+m.lv+'</small>'+esc(title)+'</span></div>':'')+
-     '</div>'
+     '</div><div class="sqContribution">'+(h?t('帶兵 ','Troops ')+'<b>+'+n(simStats.troopsForLevel(m.lv))+'</b>':'—')+'</div></div>'
+ }
+ function levelBar(filled,cap){
+   const lv=sharedLevel()
+   const title=t('共鳴等級','Resonance')
+   const options=first(1,50).map(i=>[i,'Lv. '+i])
+   if(!lv)options.unshift([0,t('各自等級','Mixed')])
+   const gain=lv&&lv<50?filled*(simStats.troopsForLevel(lv+1)-simStats.troopsForLevel(lv)):0
+   const hint=!lv?t('選擇等級同步全隊','Pick a level to sync'):lv===50?t('已滿級','Max level'):
+     gain?t('下級 +','Next +')+n(gain):t('每將每級 +100','+100 per level each')
+   return '<div class="sqLevels">'+label(title,select('sharedLv',title,lv,options))+
+     '<small>'+hint+'</small><div class="sqFull">'+t('滿兵','Full')+' <b>'+n(cap.max)+'</b></div></div>'
+ }
+ function capLine(cap){
+   return '<div class="sqCapLine" role="status">'+
+     '<span>'+t('基礎','Base')+' <b>'+n(cap.baseTroops)+'</b></span>＋'+
+     '<span>'+t('武將','Generals')+' <b>'+n(cap.heroTroops)+'</b></span>＋'+
+     '<span>'+t('軍事府','Hall')+' <b>'+n(cap.hallBonus)+'</b></span></div>'+
+     (state.o.startCount?'<div class="sqFixed">'+t('固定開戰兵量 ','Fixed start ')+n(cap.start)+' '+
+       button('autotroops',t('恢復滿兵','Use full strength'))+'</div>':'')
  }
  function stage(){
-   const team=state.team,filled=team.filter(Boolean).length
+   const team=state.team,filled=team.filter(Boolean).length,cap=troops()
    return '<div class="sqStage"><div class="sqField">'+
      '<div class="sqBarHead"><h3>'+t('出戰部曲','Active squad')+' <small>'+filled+' / 3</small></h3><div class="sqActions">'+
      button('undo',t('復原','Undo'),previous?'':'disabled')+
      button('empty',t('清空','Clear'),filled?'':'disabled')+'</div></div>'+
-     '<div class="sqSeats">'+team.map(seat).join('')+'</div>'+
+     levelBar(filled,cap)+'<div class="sqSeats">'+team.map(seat).join('')+'</div>'+capLine(cap)+
      '<div class="sqTip">'+t('拖曳換將或換位，點星星調整，再點同一顆歸零。','Drag to swap. Tap a star to set it, tap it again to reset.')+'</div>'+
      '<div class="sqFormation">'+dropdown('unit',t('兵種','Unit'),front.map((a,i)=>[i,unitName(i)]))+
      dropdown('tier',t('兵階','Tier'),first(1,5).map(i=>[i,t(i+' 階','Tier '+i)]))+
@@ -1201,12 +1241,14 @@ const squadSim=(()=>{
    if(k==='recruit'){place(+a,activeSlot);return true}
    if(k==='empty'||k==='out'){
      remember()
+     const highest=Math.max(...state.team.map(h=>h?.lv||1))
      if(k==='empty'){state.team=[null,null,null];activeSlot=0}
      else{state.team[+a]=null;activeSlot=+a}
+     if(!state.team.some(Boolean))state.sharedLv=highest
      render();return true
    }
    if(k==='undo'&&previous){
-     state.team=previous.team;activeSlot=previous.slot;previous=null;render();return true
+     state.team=previous.team;state.sharedLv=previous.sharedLv;activeSlot=previous.slot;previous=null;render();return true
    }
    if(k==='backpage'||k==='nextpage'){
      roster.page+=k==='backpage'?-1:1
@@ -1227,7 +1269,7 @@ const squadSim=(()=>{
    
    const match=samples.findIndex(a=>a[2]===o.unit&&a[3].every((v,j)=>v===team[j]?.id))
    const selected=langIndex=>samples.map((s,i)=>button('preset-'+i,s[langIndex],'aria-pressed="'+(i===match)+'"')).join('')
-   root.innerHTML='<header class="sqHeader"><h2>'+t('編隊模擬器','Squad Simulator')+' <span class="sqVersion">V26</span></h2><div class="sqActions">'+button('war',t('匯入戰報','Import'),'title="'+t('在本機讀取 warmailn 的單場戰報或 JSON，不上傳檔案','Read a warmailn record or JSON locally. No file upload.')+'"')+'<input id="sqFile" type="file" hidden>'+button('share',t('複製連結','Copy link'),m?'':'disabled')+button('reset',t('重設','Reset'))+'</div></header>'+
+   root.innerHTML='<header class="sqHeader"><h2>'+t('編隊模擬器','Squad Simulator')+' <span class="sqVersion">V27</span></h2><div class="sqActions">'+button('war',t('匯入戰報','Import'),'title="'+t('在本機讀取 warmailn 的單場戰報或 JSON，不上傳檔案','Read a warmailn record or JSON locally. No file upload.')+'"')+'<input id="sqFile" type="file" hidden>'+button('share',t('複製連結','Copy link'),m?'':'disabled')+button('reset',t('重設','Reset'))+'</div></header>'+
    '<div class="sqSamples"><small>'+t('套用範例','Presets')+'</small>'+selected(+en)+'</div>'+
    '<div id="sqMessage" role="status">'+esc(message)+'</div>'+
    stage()+observedPanel(m)+
@@ -1298,6 +1340,11 @@ const squadSim=(()=>{
    const key=e.target.dataset.key||e.target.dataset.fast
    if(!key)return
    if(key==='record'){loadRecord(+e.target.value);return}
+   if(key==='sharedLv'){
+     setLevel(+e.target.value);message='';render()
+     announce(t('共鳴等級 ','Resonance ')+sharedLevel()+t('，滿兵 ', ', full strength ')+n(troops().max))
+     return
+   }
    if(key==='landPreset'){
      const entry=landCounts.find(([lv])=>lv===+e.target.value)
      if(entry)state.o.scenario=2+state.o.scenario%2
@@ -1310,7 +1357,7 @@ const squadSim=(()=>{
      const [k,f]=key.slice(1).split('.'),h=state.team[+k]
      activeSlot=+k
      if(f==='spec')h.spec=el.value
-     else if(['lv','star','book'].includes(f))h[f]=+el.value
+     else if(['star','book'].includes(f))h[f]=+el.value
      else h.skills[+f]=+el.value
    }else{
      const rule=config[key]
@@ -1363,5 +1410,5 @@ const squadSim=(()=>{
    if(k==='formula'){const el=root.querySelector('#sqMethod');el.open=true;el.scrollIntoView({block:'center'});return}
    render()
  })
- return {link,show}
+ return {link,show,sharedLevel,setLevel}
 })()

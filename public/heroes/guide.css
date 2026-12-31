@@ -299,3 +299,9 @@
  .artNames li{padding:9px}
  .artNames ul{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+.hResonance,.hResonance label{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.hResonance{margin-top:12px;padding-top:10px;border-top:1px solid var(--hLine);font-size:14px;justify-content:space-between}
+#heroes .hResonance select{min-height:34px;padding:3px 5px;color:var(--hGold)}
+.hResonance b{color:#8fe1c7;font-size:16px}
+.hResonance small{flex-basis:100%;color:var(--hSoft);font-size:13px;line-height:1.55}
+.hResonance a{color:var(--hGold);text-decoration:underline;text-underline-offset:3px}

@@ -101,6 +101,9 @@ window.simStats = (() => {
     const n = limit(star, 0, 5)
     return star2 ? [0, 0, 20, 20, 50, 50][n] : n * 10
   }
+  // TW help 129068, HeroUpgrade.Const[6] and S2 BuildingUpgrade[39].
+  const troopsForLevel = lv => 100 * limit(lv, 1, 50)
+  const hallTroops = lv => 450 * limit(lv, 0, 18)
   function get(id, lv, star, unit, opts = {}) {
     id = Number(id)
     if (!Object.hasOwn(rows, id)) return null
@@ -112,7 +115,7 @@ window.simStats = (() => {
     const grade = grades[unitIndex.get(unit) ?? grades.indexOf('S')]
     // The troop editor uses grade × HeroUpgrade.Const[6] across all 50 levels.
     // The separate Level.Troops column is blank for levels 46–50.
-    const m = {id, lv, star, camp, main, spec, points, grade, forceType, troops: lv * 100}
+    const m = {id, lv, star, camp, main, spec, points, grade, forceType, troops: troopsForLevel(lv)}
     attrs.forEach((key, n) => {
       m[key] = round(growth[2*n] + (lv - 1) * growth[2*n+1] + (key === spec ? points : 0))
     })
@@ -140,10 +143,14 @@ window.simStats = (() => {
     // Ordinary faction effect, independent of later-season bonds.
     const campPct = [0, 0, 2, 5][count]
     const sum = (key, base = 0) => round(active.reduce((a, m) => a + m[key], base))
+    const baseTroops = active.length ? 900 : 0
+    const heroTroops = sum('troops')
+    const hallBonus = active.length ? hallTroops(hall) : 0
     return {
+      baseTroops, heroTroops, hallBonus,
       camp, count, campPct, atkPct: sum('atkPct', campPct), defPct: sum('defPct', campPct),
-      siegePct: sum('siegePct'), troops: active.length ? 900 + 450*limit(hall,0,18) + sum('troops') : 0
+      siegePct: sum('siegePct'), troops: baseTroops + heroTroops + hallBonus
     }
   }
-  return Object.freeze({get, team, bookLevel, starPoints})
+  return Object.freeze({get, team, bookLevel, starPoints, troopsForLevel, hallTroops})
 })()

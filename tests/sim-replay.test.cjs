@@ -5,10 +5,12 @@ const path=require('node:path')
 const fs=require('node:fs')
 const vm=require('node:vm')
 const read=name=>fs.readFileSync(path.join(__dirname,'../public',name),'utf8')
-const space=vm.createContext({document:{getElementById:()=>({})},window:{},en:false,
+// Load the editor (including its real level and undo logic) without a browser.
+const events={addEventListener(){}}
+const space=vm.createContext({document:{...events,getElementById:()=>events},window:{...events},matchMedia:()=>events,en:false,
   details:JSON.parse(read('heroes/details.json')),structuredClone})
-const entry=read('sim.js').split(' async function importRecord(')[0]+
-  ' detail=details;return {parseWarMail,isNpcMail,npcFactors,npcSplit,defaults,measure,forecastKills,share(s){state=s;return encode()},load(hash){decode(hash.slice(1));return state}}})();'
+const entry=read('sim.js').split(' return {link,show')[0]+
+  ' detail=details;return {parseWarMail,isNpcMail,npcFactors,npcSplit,defaults,measure,forecastKills,troops,preset,setLevel,sharedLevel,share(s){state=s;return encode()},load(hash){decode(hash.slice(1));return state}}})();'
 const sim=vm.runInContext(read('heroes/catalog.js')+';'+read('sim-stats.js')+
   ';const simStats=window.simStats;'+read('sim-engine.js')+';'+entry+'squadSim',space)
 function fixture(pvp=true){
@@ -18,6 +20,63 @@ function fixture(pvp=true){
  return [{myForceList:[force],enemyForceList:['a','b'].map((fid,i)=>({fid,beginSCnt:1000,eType:pvp?2:41,soldierType:4103,beginBuff:[{k:'def',v:i?2000:500}]})),recType:5},
  {ours:{roundTbl:{a:[{myRoundInfo:{roundStartCnt:12000},enemyRoundInfo:{fid:'a'}}],b:[{myRoundInfo:{roundStartCnt:12000},enemyRoundInfo:{fid:'b'}}]}}}]
 }
+
+test('Only deployed generals contribute. Base and Military Hall apply once per nonempty squad',()=>{
+  const heroes=fixture()[0].myForceList[0].heroTbl
+  for(const [level,hall] of [[1,0],[38,12],[50,18]]){
+    for(let size=0;size<=3;size++){
+      const team=heroes.map(({heroType},i)=>i<3-size?null:{id:heroType,lv:level,star:i})
+      const cap=sim.troops({...sim.defaults(),hall},team)
+      assert.equal(cap.baseTroops,size?900:0)
+      assert.equal(cap.heroTroops,size*level*100)
+      assert.equal(cap.hallBonus,size?hall*450:0)
+      assert.equal(cap.max,cap.baseTroops+cap.heroTroops+cap.hallBonus)
+      assert.equal(cap.start,cap.max)
+      assert.equal(cap.end,cap.start)
+    }
+  }
+})
+
+test('Shared levels drive every member, skill gates, presets and opening strength',()=>{
+  const [r]=sim.parseWarMail(fixture(false))
+  const s=sim.load(sim.share(r.state))
+  assert.equal(sim.sharedLevel(),38)
+  s.o.hall=12
+  assert.equal(sim.measure().params.start,17700)
+  for(const lv of [14,15,24,25,50]){
+    sim.setLevel(lv)
+    const m=sim.measure()
+    assert.equal(m.params.start,6300+300*lv)
+    for(const [i,h] of m.members.entries()){
+      assert.equal(h.lv,lv)
+      assert.equal(h.stats.troops,lv*100)
+      assert.equal(m.combat.rows[i].skills[1].level,lv>=15?7:0)
+      assert.equal(m.combat.rows[i].skills[2].level,lv>=25?7:0)
+    }
+  }
+  sim.preset(1)
+  assert.equal(sim.sharedLevel(),50)
+  assert.equal(sim.measure().params.start,21300)
+})
+
+test('Mixed reports and links retain original levels until a shared level is chosen',()=>{
+  const pair=fixture(false)
+  const levels=[38,34,31]
+  pair[0].myForceList[0].heroTbl.forEach((h,i)=>{h.heroGrade=levels[i]})
+  const [r]=sim.parseWarMail(pair)
+  assert.equal(sim.measure(r.state).params.start,15000)
+  const s=sim.load(sim.share(r.state))
+  assert.equal(s.sharedLv,0)
+  assert.deepEqual(Array.from(s.team,h=>h.lv),levels)
+  assert.equal(sim.troops().max,11200)
+  Object.assign(s.o,{startCount:8900,endCount:6200,hall:12})
+  sim.setLevel(40)
+  assert.equal(sim.troops().max,18300)
+  assert.equal(sim.measure().params.start,8900)
+  assert.equal(sim.troops().end,6200)
+  assert.deepEqual(Array.from(r.state.team,h=>h.lv),levels)
+  assert.equal(sim.load(sim.share(s)).sharedLv,40)
+})
 
 test('Predictions are independent of reported kills. Only replay uses actual actions',()=>{
   const pair=fixture(),[r]=sim.parseWarMail(pair)

@@ -541,11 +541,22 @@ const heroGuide = (() => {
   }
   function renderProfile(h,skills) {
     const fourth=skills.find(s=>s.slot==='4')
+    const lv=squadSim.sharedLevel()
+    const levelOptions=Array.from({length:50},(_,i)=>`<option value="${i+1}" ${lv===i+1?'selected':''}>Lv. ${i+1}</option>`).join('')
+    const troopsText=level=>level?'+'+simStats.troopsForLevel(level).toLocaleString('en-US'):'—'
+    const resonance=`<div class="hResonance">
+      <label>${t('共鳴等級','Resonance')}<select id="heroResonance">
+        ${lv?'':`<option selected disabled value="0">${t('各自等級','Mixed')}</option>`}${levelOptions}
+      </select></label>
+      <span>${t('帶兵量','Troops')} <b id="heroTroops" aria-live="polite">${troopsText(lv)}</b></span>
+      <small>${t('每級 +100 · ','+100/lv · ')}<a href="#sim">${t('與編隊同步','Syncs with squad')} ↗</a></small>
+    </div>`
     const side=`<div class="hBio">
        ${card(h,true)}
        <div class="hStats">
         <div class="hMeta">${t(h.camp+' · '+h.tier,camps[h.camp][1]+' · '+tiers[h.tier])} · ${t(h.ft,traits[h.ft])}</div>
         <div class="hGrades">${grades(h)}</div>
+        ${resonance}
         <p class="hTags">${(en?h.tagsEn:h.tags).map(esc).join(' · ')}</p>
        </div>
       </div>`
@@ -578,6 +589,10 @@ const heroGuide = (() => {
         ${sources()}</details>
       </div></div>`
     bindShare()
+    byId('heroResonance').onchange=e=>{
+      squadSim.setLevel(Number(e.target.value))
+      byId('heroTroops').textContent=troopsText(squadSim.sharedLevel())
+    }
     if(h.incomplete)return
     const host=byId('hSkillList')
     function renderAll(){host.innerHTML=skills.map(s=>skillCard(h,s)).join('')}
